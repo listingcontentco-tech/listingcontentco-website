@@ -1,0 +1,50 @@
+// Cloudflare Pages Function: receives the website contact form and passes it
+// to the Make scenario "LCC - Website contact form to inbox", which emails
+// byron@listingcontentco.com through Zoho. The visitor never needs an email app.
+const HOOK = "https://hook.us2.make.com/ofmq1dujlyxvk3qis2lwnj24o58jlssc";
+const TOKEN = "lcc-form-2026";
+
+const clip = (v, n) => String(v ?? "").trim().slice(0, n);
+
+export async function onRequestPost({ request }) {
+  const wantsJson = (request.headers.get("accept") || "").includes("application/json");
+  let data = {};
+  try {
+    const type = request.headers.get("content-type") || "";
+    if (type.includes("application/json")) data = await request.json();
+    else data = Object.fromEntries(await request.formData());
+  } catch (e) { data = {}; }
+
+  const reply = (ok, msg, status) => wantsJson
+    ? new Response(JSON.stringify({ ok, error: msg || undefined }), { status, headers: { "Content-Type": "application/json" } })
+    : Response.redirect(new URL(ok ? "/?sent=1#contact" : "/?sent=0#contact", request.url).toString(), 303);
+
+  // Honeypot: real people never fill this hidden field. Pretend it worked.
+  if (clip(data.website, 200)) return reply(true, null, 200);
+
+  const lead = {
+    token: TOKEN,
+    name: clip(data.name, 120),
+    email: clip(data.email, 200),
+    phone: clip(data.phone, 40),
+    contact_by: clip(data.contact_by, 40),
+    plan: clip(data.plan, 60),
+    message: clip(data.message, 4000),
+    page: clip(data.page, 100),
+  };
+  if (!lead.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) {
+    return reply(false, "Please add your name and a valid email.", 400);
+  }
+
+  try {
+    const r = await fetch(HOOK, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(lead) });
+    if (!r.ok) return reply(false, "Something went wrong. Please email us instead.", 502);
+  } catch (e) {
+    return reply(false, "Something went wrong. Please email us instead.", 502);
+  }
+  return reply(true, null, 200);
+}
+
+export function onRequestGet() {
+  return new Response("Method not allowed", { status: 405 });
+}

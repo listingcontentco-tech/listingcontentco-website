@@ -190,6 +190,18 @@ footer{border-top:1px solid var(--line);font-size:14px}
 .plan{justify-content:flex-start;padding-top:60px}
 @media (max-width:1000px){.dots{display:flex}}
 @media (max-width:700px){.hero::after{background:linear-gradient(180deg,rgba(25,15,30,.45) 0%,rgba(25,15,30,.62) 60%,rgba(25,15,30,.55) 100%)}.cards .card{aspect-ratio:16/9}}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:700px){.form-row{grid-template-columns:1fr}}
+select{font:inherit;font-size:16px;padding:14px 16px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--plum) 50%),linear-gradient(135deg,var(--plum) 50%,transparent 50%);background-position:calc(100% - 22px) 52%,calc(100% - 16px) 52%;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
+select:focus{outline:none;border-color:var(--plum);box-shadow:0 0 0 4px rgba(86,43,94,.12)}
+.opt{font-weight:400;color:var(--muted)}
+.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+.form-status{font-size:15px;min-height:0}
+.form-status.err{color:#b00045;font-weight:600}
+.form-done{background:#fff;border-radius:var(--radius);padding:36px;box-shadow:0 10px 30px rgba(40,15,50,.08);border-left:5px solid var(--pink)}
+.form-done h3{font-family:var(--head);font-size:24px;color:var(--plum)}
+.form-done p{color:var(--muted);margin-top:10px}
+input.bad,textarea.bad{border-color:#b00045}
 .form-alt{font-size:14px;color:var(--muted)}.form-alt a{color:var(--plum);font-weight:600;text-decoration:underline}
 .plan-track{grid-auto-columns:minmax(0,1fr)}
 .plan{padding:44px 34px;min-height:0}
@@ -298,21 +310,21 @@ footer{border-top:1px solid var(--line);font-size:14px}
           <div class="price"><b>$99</b><span>/month</span></div>
           <h3>One trade, one metro area</h3>
           <ul class="plan-list"><li>1 trade in one metro area</li><li>Weekly list with a short summary of each bid</li><li>Same-day text when a mandatory pre-bid meeting is announced</li></ul>
-          <a class="btn btn-pink" href="mailto:byron@listingcontentco.com?subject=Sign%20me%20up%3A%20Starter%20plan&amp;body=Hi%2C%20I%20would%20like%20the%20Starter%20plan.%0A%0AMy%20trade%28s%29%3A%0AArea%20I%20work%20in%3A%0ABusiness%20name%3A">Choose Starter <span class="arr">&rarr;</span></a>
+          <a class="btn btn-pink" href="#contact" data-plan="Starter">Choose Starter <span class="arr">&rarr;</span></a>
         </article>
         <article class="plan plan-feat">
           <span class="tag">Pro</span>
           <div class="price"><b>$199</b><span>/month</span></div>
           <h3>Whole states plus federal jobs</h3>
           <ul class="plan-list"><li>Up to 3 trades</li><li>Whole states plus federal jobs</li><li>Twice-weekly list with a go/no-go note on every bid</li><li>Shared deadline calendar</li></ul>
-          <a class="btn btn-pink" href="mailto:byron@listingcontentco.com?subject=Sign%20me%20up%3A%20Pro%20plan&amp;body=Hi%2C%20I%20would%20like%20the%20Pro%20plan.%0A%0AMy%20trade%28s%29%3A%0AArea%20I%20work%20in%3A%0ABusiness%20name%3A">Choose Pro <span class="arr">&rarr;</span></a>
+          <a class="btn btn-pink" href="#contact" data-plan="Pro">Choose Pro <span class="arr">&rarr;</span></a>
         </article>
         <article class="plan">
           <span class="tag">Done-with-you</span>
           <div class="price"><b>$349</b><span>/month</span></div>
           <h3>Everything in Pro, plus hands-on help</h3>
           <ul class="plan-list"><li>Everything in Pro</li><li>Help registering with each buyer</li><li>A checklist for every bid packet</li><li>Who won past bids and at what price</li></ul>
-          <a class="btn btn-pink" href="mailto:byron@listingcontentco.com?subject=Sign%20me%20up%3A%20Done-with-you%20plan&amp;body=Hi%2C%20I%20would%20like%20the%20Done-with-you%20plan.%0A%0AMy%20trade%28s%29%3A%0AArea%20I%20work%20in%3A%0ABusiness%20name%3A">Choose Done-with-you <span class="arr">&rarr;</span></a>
+          <a class="btn btn-pink" href="#contact" data-plan="Done-with-you">Choose Done-with-you <span class="arr">&rarr;</span></a>
         </article>
       </div>
       <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -338,7 +350,7 @@ footer{border-top:1px solid var(--line);font-size:14px}
         </details>
         <details>
           <summary>Can I ask a question before I decide?</summary>
-          <p>Of course. Send your question through the form and we'll reply to the email you give us.</p>
+          <p>Of course. Send your question through the form and we'll get back to you the way you pick.</p>
         </details>
       </div>
     </div>
@@ -362,12 +374,20 @@ footer{border-top:1px solid var(--line);font-size:14px}
         <p>Send ListingContent Co a message through the form. Tell us your trade and the area you work in, and we'll get back to you.</p>
         <p class="note">Summaries are for convenience. Always check the official posting and its addenda before you bid.</p>
       </div>
-      <form class="reveal" id="contact-form" action="mailto:byron@listingcontentco.com?subject=Free%20sample%20report%20request" method="post" enctype="text/plain">
+      <form class="reveal" id="contact-form" action="/api/contact" method="post" novalidate>
         <label>Your name<input type="text" name="name" autocomplete="name" required></label>
-        <label>Email<input type="email" name="email" autocomplete="email" required></label>
-        <label>Message<textarea name="message" placeholder="Your trade and the area you work in" required></textarea></label>
+        <label>Email<input type="email" name="email" autocomplete="email" inputmode="email" required></label>
+        <div class="form-row">
+          <label>Phone <span class="opt">(optional)</span><input type="tel" name="phone" autocomplete="tel" inputmode="tel"></label>
+          <label>Best way to reach you<select name="contact_by"><option>Email</option><option>Phone call</option><option>Text</option></select></label>
+        </div>
+        <label>What are you interested in?<select name="plan" id="plan-select"><option>Free sample report</option><option value="Starter">Starter plan ($99/month)</option><option value="Pro">Pro plan ($199/month)</option><option value="Done-with-you">Done-with-you plan ($349/month)</option><option>Just a question</option></select></label>
+        <label>Message<textarea name="message" placeholder="Your trade and the area you work in"></textarea></label>
+        <label class="hp" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        <input type="hidden" name="page" value="homepage">
         <button class="btn btn-pink" type="submit">Send <span class="arr">&rarr;</span></button>
-        <p class="form-alt">Or email us at <a href="mailto:byron@listingcontentco.com?subject=Free%20sample%20report%20request">byron@listingcontentco.com</a></p>
+        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+        <p class="form-alt">Or email us at <a href="mailto:byron@listingcontentco.com">byron@listingcontentco.com</a></p>
       </form>
     </div>
   </section>
@@ -389,12 +409,40 @@ footer{border-top:1px solid var(--line);font-size:14px}
 </footer>
 
 <script>
-document.getElementById('contact-form').addEventListener('submit',function(e){
-  e.preventDefault();
-  var f=e.target, n=f.name.value.trim(), m=f.email.value.trim(), t=f.message.value.trim();
-  var body='Name: '+n+'\nEmail: '+m+'\n\n'+t;
-  window.location.href='mailto:byron@listingcontentco.com?subject='+encodeURIComponent('Free sample report request from '+n)+'&body='+encodeURIComponent(body);
-});
+(function(){
+  var f=document.getElementById('contact-form'), st=document.getElementById('form-status'), sel=document.getElementById('plan-select');
+  document.querySelectorAll('a[data-plan]').forEach(function(a){
+    a.addEventListener('click',function(){ sel.value=a.getAttribute('data-plan'); });
+  });
+  function done(name){
+    var d=document.createElement('div'); d.className='form-done'; d.setAttribute('role','status');
+    d.innerHTML='<h3>Thanks'+(name?', '+name.replace(/[<>&"]/g,''):'')+'. We got your message.</h3><p>We\'ll get back to you the way you asked. If you don\'t hear from us, email <a href="mailto:byron@listingcontentco.com">byron@listingcontentco.com</a>.</p>';
+    f.replaceWith(d);
+  }
+  var q=new URLSearchParams(location.search);
+  if(q.get('sent')==='1'){ done(''); }
+  else if(q.get('sent')==='0'){ st.className='form-status err'; st.textContent='That didn\'t go through. Please try again or email us.'; }
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    st.className='form-status'; st.textContent='';
+    var name=f.name.value.trim(), email=f.email.value.trim(), bad=false;
+    [f.name,f.email].forEach(function(i){i.classList.remove('bad');});
+    if(!name){f.name.classList.add('bad');bad=true;}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){f.email.classList.add('bad');bad=true;}
+    if(bad){ st.className='form-status err'; st.textContent='Please add your name and a valid email.'; return; }
+    var btn=f.querySelector('button'); btn.disabled=true; btn.firstChild.nodeValue='Sending ';
+    fetch(f.action,{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)})
+      .then(function(r){return r.json().then(function(j){return {ok:r.ok&&j.ok,j:j};});})
+      .then(function(res){
+        if(res.ok){ done(name); }
+        else { throw new Error(res.j&&res.j.error); }
+      })
+      .catch(function(err){
+        btn.disabled=false; btn.firstChild.nodeValue='Send ';
+        st.className='form-status err'; st.textContent=(err&&err.message)||'That didn\'t go through. Please try again or email us.';
+      });
+  });
+})();
 </script>
 </body>
 </html>
