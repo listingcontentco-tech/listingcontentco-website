@@ -1,733 +1,366 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Automated, conversion-focused SEO overhaul for your Shopify, WooCommerce &amp; BigCommerce product listings — delivered in under 48 hours. Titles, meta descriptions, keyword tags, and more.">
-<meta name="keywords" content="ecommerce SEO, product listing optimization, Shopify SEO, catalog optimization, meta description writing, product title optimization">
-<meta name="author" content="ListingContent Co">
-<meta name="robots" content="index, follow">
-<link rel="canonical" href="https://listingcontentco.com/">
-
-<!-- Open Graph -->
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://listingcontentco.com/">
-<meta property="og:title" content="ListingContent Co — E-Commerce Catalog SEO Engine">
-<meta property="og:description" content="Turn dead Shopify listings into organic revenue engines. AI-powered catalog SEO delivered in 48 hours.">
-<meta property="og:site_name" content="ListingContent Co">
-<meta property="og:image" content="https://listingcontentco.com/assets/og-image.png">
-<meta name="twitter:image" content="https://listingcontentco.com/assets/og-image.png">
-
-<!-- Twitter Card -->
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ListingContent Co — E-Commerce Catalog SEO Engine">
-<meta name="twitter:description" content="Turn dead Shopify listings into organic revenue engines. AI-powered catalog SEO delivered in 48 hours.">
-
-<!-- Schema Markup -->
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  "name": "ListingContent Co",
-  "description": "AI-powered e-commerce catalog SEO optimization service. We transform unoptimized product listings into SEO-ready catalog entries delivered in 48 hours.",
-  "url": "https://listingcontentco.com",
-  "email": "support@listingcontentco.com",
-  "priceRange": "97",
-  "serviceType": "E-Commerce SEO Optimization",
-  "areaServed": "Worldwide",
-  "offers": {
-    "@type": "Offer",
-    "name": "Full Catalog SEO Overhaul",
-    "price": "497",
-    "priceCurrency": "USD",
-    "description": "Complete SEO optimization for up to 100 products. Delivered in 48 hours.",
-    "url": "https://buy.stripe.com/5kQ7sM8Rt3lE7GLabHfrW05"
-  },
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": "5",
-    "reviewCount": "1"
-  }
-}
-</script>
-
-<title>ListingContent Co — E-Commerce Catalog SEO Engine</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ListingContent Co · Government bid listings, read for you</title>
+<meta name="description" content="We search city, county, school, state and federal bids across the US and send small contractors the ones worth bidding on, in plain English.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --plum:#562b5e; --plum-dark:#3f1f46; --pink:#da0074; --pink-dark:#b80062;
+  --ink:#2a2c2a; --muted:#5b5d5b; --line:#e7e3e8; --soft:#f6f4f7; --white:#fff;
+  --radius:10px; --wrap:1220px;
+  --head:'Outfit',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);color:var(--ink);background:var(--white);line-height:1.6;font-size:17px;-webkit-font-smoothing:antialiased}
+img,video{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(var(--wrap),100% - 48px);margin-inline:auto}
+h1,h2,h3,h4{font-family:var(--head);line-height:1.15;font-weight:600;letter-spacing:-.01em}
 
-:root {
-  --bg: #090D16;
-  --bg2: #0F172A;
-  --bg3: #1E293B;
-  --border: rgba(255,255,255,0.08);
-  --border2: rgba(255,255,255,0.12);
-  --white: #F8FAFC;
-  --muted: #94A3B8;
-  --accent: #10B981;
-  --accent2: #6366F1;
-  --accent-glow: rgba(16,185,129,0.15);
-  --indigo-glow: rgba(99,102,241,0.15);
-  --red: #EF4444;
-  --yellow: #F59E0B;
-}
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;font-family:var(--head);font-weight:500;font-size:16px;transition:background .25s ease,transform .25s ease,box-shadow .25s ease}
+.btn-pink{background:var(--pink);color:#fff}
+.btn-pink:hover{background:var(--pink-dark);transform:translateY(-2px);box-shadow:0 10px 24px rgba(218,0,116,.32)}
+.btn-plum{background:var(--plum);color:#fff;padding:12px 22px}
+.btn-plum:hover{background:var(--plum-dark);transform:translateY(-2px)}
+.btn .arr{display:inline-block;transition:transform .25s ease}
+.btn:hover .arr{transform:translateX(4px)}
 
-html { scroll-behavior: smooth; }
+/* nav */
+.nav{position:absolute;top:16px;left:0;right:0;z-index:20;animation:dropIn .8s cubic-bezier(.2,.8,.2,1) both}
+.nav-box{background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(20,10,25,.12);display:flex;align-items:center;justify-content:space-between;padding:20px 30px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:700;font-size:22px;color:var(--plum);letter-spacing:-.02em}
+.logo-mark{width:30px;height:30px;border-radius:8px;background:var(--plum);position:relative;overflow:hidden;flex:none}
+.logo-mark::before{content:"";position:absolute;left:7px;top:7px;width:16px;height:3px;background:#fff;border-radius:2px;box-shadow:0 6px 0 #fff,0 12px 0 var(--pink)}
+.logo small{display:block;font-family:var(--body);font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:-2px}
+.nav-links{display:flex;align-items:center;gap:34px;list-style:none}
+.nav-links a{font-family:var(--head);font-weight:500;font-size:15px;color:var(--ink);position:relative;padding:4px 0}
+.nav-links a:not(.btn)::after{content:"";position:absolute;left:0;bottom:-4px;height:2px;width:100%;background:var(--pink);transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
+.nav-links a:not(.btn):hover::after{transform:scaleX(1)}
+.nav-links .btn{color:#fff;padding:12px 22px}
 
-body {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  background: var(--bg);
-  color: var(--white);
-  font-size: 16px;
-  line-height: 1.6;
-  overflow-x: hidden;
-}
+/* hero */
+.hero{position:relative;height:clamp(520px,64vh,640px);overflow:hidden;background:#222 url("https://res.cloudinary.com/x1od7suy/video/upload/so_2,w_1600,q_auto/v1796464535/listingcontent/site/hero-aerial-site.jpg") center/cover no-repeat;color:#fff}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:slowZoom 22s ease-in-out infinite alternate}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(25,15,30,.62) 0%,rgba(25,15,30,.35) 55%,rgba(25,15,30,.15) 100%)}
+.hero-inner{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;padding-top:110px}
+.hero-title{position:relative;padding-left:30px;max-width:720px}
+.hero-title::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:4px;background:var(--pink);border-radius:2px;transform-origin:top;animation:barGrow .9s .3s cubic-bezier(.2,.8,.2,1) both}
+.hero h1{font-size:clamp(36px,4.4vw,56px);font-weight:600;animation:fadeUp .9s .45s cubic-bezier(.2,.8,.2,1) both}
+.hero p{font-size:clamp(17px,1.4vw,20px);max-width:600px;margin-top:18px;color:rgba(255,255,255,.92);animation:fadeUp .9s .6s cubic-bezier(.2,.8,.2,1) both}
+.hero .btn{margin-top:34px;align-self:flex-start;animation:fadeUp .9s .75s cubic-bezier(.2,.8,.2,1) both}
 
-/* GRID BG */
-body::before {
-  content: '';
-  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-  background-image:
-    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
-  background-size: 60px 60px;
-  pointer-events: none; z-index: 0;
-}
+/* feature cards */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:32px}
+.card{position:relative;border-radius:var(--radius);overflow:hidden;aspect-ratio:3/2;color:#fff;isolation:isolate;box-shadow:0 2px 6px rgba(0,0,0,.06);transition:transform .35s ease,box-shadow .35s ease}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1);z-index:-2}
+.card::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(20,10,25,.78) 100%);z-index:-1;transition:background .35s ease}
+.card:hover{transform:translateY(-6px);box-shadow:0 18px 36px rgba(40,15,50,.22)}
+.card:hover img{transform:scale(1.08)}
+.card:hover::before{background:linear-gradient(180deg,rgba(86,43,94,.15) 20%,rgba(63,31,70,.88) 100%)}
+.card-text{position:absolute;left:18px;right:18px;bottom:18px}
+.card h3{font-size:20px}
+.card p{font-size:14px;opacity:.9;margin-top:4px;line-height:1.4}
 
-/* NAV */
-nav {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 1rem 2rem;
-  background: rgba(9,13,22,0.85);
-  backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--border);
-}
-.nav-logo {
-  font-size: 1rem; font-weight: 800; color: var(--white);
-  text-decoration: none; letter-spacing: -0.02em;
-}
-.nav-logo span { color: var(--accent); }
-.nav-links { display: flex; gap: 2rem; align-items: center; }
-.nav-links a {
-  color: var(--muted); font-size: 0.875rem; font-weight: 500;
-  text-decoration: none; transition: color 0.2s;
-}
-.nav-links a:hover { color: var(--white); }
-.nav-cta {
-  background: var(--accent); color: #000 !important;
-  padding: 0.55rem 1.25rem; border-radius: 8px;
-  font-weight: 700 !important; font-size: 0.875rem !important;
-  transition: opacity 0.2s !important;
-}
-.nav-cta:hover { opacity: 0.85 !important; color: #000 !important; }
-@media(max-width:768px){ .nav-links { display: none; } }
+/* facts + intro */
+.intro{display:grid;grid-template-columns:1.05fr 1fr;gap:60px;padding:90px 0 80px;align-items:start}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:46px 40px}
+.fact b{display:block;font-family:var(--head);font-weight:500;font-size:clamp(52px,6vw,84px);line-height:1;color:var(--plum);letter-spacing:-.03em}
+.fact b sup{font-size:.5em;vertical-align:top;position:relative;top:.15em}
+.fact span{display:block;margin-top:12px;font-family:var(--head);font-weight:600;font-size:15px;color:var(--plum)}
+.intro h2{font-size:clamp(24px,2.3vw,30px);color:var(--ink);margin-bottom:18px}
+.intro p{color:var(--muted);margin-bottom:16px}
+.intro p strong{color:var(--ink);font-weight:600}
 
-/* HERO */
-.hero {
-  position: relative; z-index: 1;
-  min-height: 100vh;
-  display: flex; flex-direction: column;
-  justify-content: center; align-items: center;
-  text-align: center;
-  padding: 8rem 2rem 5rem;
-}
-.hero::before {
-  content: '';
-  position: absolute; top: 10%; left: 50%; transform: translateX(-50%);
-  width: 800px; height: 500px;
-  background: radial-gradient(ellipse, rgba(16,185,129,0.12) 0%, transparent 70%);
-  pointer-events: none;
-}
-.hero-badge {
-  display: inline-flex; align-items: center; gap: 0.5rem;
-  background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25);
-  color: var(--accent); font-size: 0.75rem; font-weight: 600;
-  letter-spacing: 0.08em; text-transform: uppercase;
-  padding: 0.4rem 1rem; border-radius: 100px; margin-bottom: 2rem;
-}
-.hero-badge::before { content: '●'; font-size: 0.5rem; animation: pulse 2s infinite; }
-@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+/* how it works tiles */
+.section-title{text-align:center;font-size:clamp(24px,2.2vw,28px);font-weight:600;margin-bottom:28px}
+.how{padding:30px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr)}
+.tile{position:relative;height:clamp(300px,30vw,420px);overflow:hidden;color:#fff;isolation:isolate}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.tile::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(15,8,20,.82) 100%);z-index:-1}
+.tile::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--pink);transform:scaleX(0);transform-origin:left;transition:transform .45s ease}
+.tile:hover img{transform:scale(1.07)}
+.tile:hover::after{transform:scaleX(1)}
+.tile-text{position:absolute;left:28px;right:28px;bottom:26px}
+.tile .num{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--pink);align-items:center;justify-content:center;font-family:var(--head);font-weight:600;font-size:15px;margin-bottom:12px}
+.tile h3{font-size:21px}
+.tile p{font-size:15px;opacity:.9;margin-top:6px;max-width:360px;line-height:1.45;max-height:0;overflow:hidden;transition:max-height .5s ease,opacity .5s ease;opacity:0}
+.tile:hover p,.tile:focus-within p{max-height:120px;opacity:.92}
 
-.hero h1 {
-  font-size: clamp(2.4rem, 6vw, 4.5rem);
-  font-weight: 800; line-height: 1.1;
-  letter-spacing: -0.03em;
-  max-width: 900px; margin-bottom: 1.5rem;
-}
-.hero h1 .grad {
-  background: linear-gradient(135deg, #10B981, #6366F1);
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-.hero-sub {
-  font-size: clamp(1rem, 2vw, 1.2rem);
-  color: var(--muted); max-width: 600px;
-  margin: 0 auto 2.5rem; line-height: 1.7; font-weight: 400;
-}
-.hero-actions {
-  display: flex; gap: 1rem; justify-content: center;
-  flex-wrap: wrap; margin-bottom: 4rem;
-}
-.btn-primary {
-  background: var(--accent); color: #000;
-  padding: 0.9rem 2rem; border-radius: 10px;
-  font-size: 1rem; font-weight: 700;
-  text-decoration: none; transition: all 0.2s;
-  box-shadow: 0 0 30px rgba(16,185,129,0.3);
-}
-.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 40px rgba(16,185,129,0.5); }
-.btn-ghost {
-  background: transparent; color: var(--white);
-  padding: 0.9rem 2rem; border-radius: 10px;
-  font-size: 1rem; font-weight: 600;
-  text-decoration: none; border: 1px solid var(--border2);
-  transition: all 0.2s;
-}
-.btn-ghost:hover { border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.05); }
+/* plans (plum cards, swipeable) */
+.plans{padding:90px 0 40px}
+.plan-track{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:none}
+.plan-track::-webkit-scrollbar{display:none}
+.plan{scroll-snap-align:start;background:var(--plum);color:#fff;border-radius:var(--radius);padding:56px 48px;min-height:330px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;transition:transform .35s ease,box-shadow .35s ease}
+.plan::after{content:"";position:absolute;right:-90px;top:-90px;width:280px;height:280px;border-radius:50%;border:40px solid rgba(255,255,255,.05);transition:transform .8s ease}
+.plan:hover{transform:translateY(-6px);box-shadow:0 22px 40px rgba(63,31,70,.35)}
+.plan:hover::after{transform:scale(1.25) rotate(20deg)}
+.plan .tag{font-family:var(--head);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#ff9ccd}
+.plan h3{font-size:30px;margin:10px 0 14px}
+.plan p{color:rgba(255,255,255,.88);max-width:440px;margin-bottom:28px}
+.plan .btn{align-self:flex-start;padding:12px 22px;font-size:15px}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:22px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#d9d4db}
+.dots i:first-child{background:var(--plum)}
 
-/* INTEGRATIONS BAR */
-.integrations {
-  display: flex; align-items: center; gap: 0.75rem;
-  flex-wrap: wrap; justify-content: center;
-}
-.integrations-label {
-  font-size: 0.75rem; color: var(--muted); font-weight: 500;
-  text-transform: uppercase; letter-spacing: 0.08em;
-  margin-right: 0.5rem;
-}
-.int-badge {
-  display: flex; align-items: center; gap: 0.5rem;
-  background: var(--bg3); border: 1px solid var(--border);
-  padding: 0.4rem 0.9rem; border-radius: 8px;
-  font-size: 0.8rem; font-weight: 600; color: var(--muted);
-}
-.int-badge svg { width: 16px; height: 16px; }
+/* questions */
+.faq{padding:70px 0 90px}
+.faq-list{max-width:860px;margin:0 auto;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line);padding:22px 4px}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;font-family:var(--head);font-weight:600;font-size:19px;color:var(--ink)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";width:12px;height:12px;border-right:2.5px solid var(--pink);border-bottom:2.5px solid var(--pink);transform:rotate(45deg);transition:transform .3s ease;flex:none;margin-top:-6px}
+.faq details[open] summary::after{transform:rotate(-135deg);margin-top:6px}
+.faq summary:hover{color:var(--plum)}
+.faq details p{color:var(--muted);margin-top:12px;max-width:760px;animation:fadeUp .4s ease both}
 
-/* SECTION COMMONS */
-section { position: relative; z-index: 1; }
-.section-inner { max-width: 1100px; margin: 0 auto; padding: 6rem 2rem; }
-.section-eyebrow {
-  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em;
-  text-transform: uppercase; color: #34D399;
-  margin-bottom: 0.75rem;
-}
-.section-title {
-  font-size: clamp(1.8rem, 4vw, 2.8rem);
-  font-weight: 800; letter-spacing: -0.02em;
-  margin-bottom: 1rem;
-}
-.section-sub { color: var(--muted); max-width: 560px; line-height: 1.7; }
+/* plum video band */
+.band{position:relative;overflow:hidden;color:#fff;text-align:center;padding:120px 0;background:var(--plum)}
+.band video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;mix-blend-mode:luminosity}
+.band::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(86,43,94,.92),rgba(63,31,70,.78))}
+.band::after{content:"";position:absolute;inset:-50%;background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 70px);animation:drift 30s linear infinite}
+.band .wrap{position:relative;z-index:2}
+.band h2{font-size:clamp(30px,3.4vw,44px)}
+.band p{max-width:600px;margin:16px auto 30px;color:rgba(255,255,255,.88)}
 
-/* BEFORE / AFTER */
-.ba-section { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-.ba-grid {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
-  margin-top: 3rem;
-}
-@media(max-width:700px){ .ba-grid { grid-template-columns: 1fr; } }
-.ba-card {
-  border-radius: 16px; padding: 2rem;
-  border: 1px solid var(--border);
-}
-.ba-card.before { background: rgba(239,68,68,0.05); border-color: rgba(239,68,68,0.15); }
-.ba-card.after { background: rgba(16,185,129,0.05); border-color: rgba(16,185,129,0.2); }
-.ba-tag {
-  display: inline-flex; align-items: center; gap: 0.4rem;
-  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em;
-  text-transform: uppercase; padding: 0.3rem 0.75rem;
-  border-radius: 100px; margin-bottom: 1.5rem;
-}
-.before .ba-tag { background: rgba(239,68,68,0.1); color: #F87171; }
-.after .ba-tag { background: rgba(16,185,129,0.1); color: var(--accent); }
-.ba-field-label {
-  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em;
-  text-transform: uppercase; color: var(--muted);
-  margin-bottom: 0.35rem; margin-top: 1rem;
-}
-.ba-field-label:first-of-type { margin-top: 0; }
-.ba-field-value { font-size: 0.95rem; line-height: 1.5; }
-.before .ba-field-value { color: #94A3B8; }
-.after .ba-field-value { color: var(--white); }
-.ba-tags-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
-.tag-pill {
-  background: rgba(99,102,241,0.15); border: 1px solid rgba(99,102,241,0.25);
-  color: #A5B4FC; font-size: 0.72rem; font-weight: 600;
-  padding: 0.25rem 0.65rem; border-radius: 100px;
-}
+/* contact */
+.contact{background:var(--soft);padding:90px 0}
+.contact-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:60px;align-items:start}
+.contact h2{font-size:clamp(28px,2.8vw,36px);color:var(--plum)}
+.contact-copy p{color:var(--muted);margin-top:14px;max-width:420px}
+.contact-copy .note{font-size:14px;margin-top:26px;padding-left:16px;border-left:3px solid var(--pink)}
+form{background:#fff;border-radius:var(--radius);padding:36px;box-shadow:0 10px 30px rgba(40,15,50,.08);display:grid;gap:16px}
+label{font-family:var(--head);font-weight:500;font-size:14px;color:var(--ink);display:grid;gap:6px}
+input,textarea{font:inherit;font-size:16px;padding:14px 16px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);transition:border-color .2s ease,box-shadow .2s ease}
+input:focus,textarea:focus{outline:none;border-color:var(--plum);box-shadow:0 0 0 4px rgba(86,43,94,.12)}
+textarea{min-height:130px;resize:vertical}
+form .btn{justify-self:start;border:0;cursor:pointer}
 
-/* HOW IT WORKS */
-.steps-grid {
-  display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem;
-  margin-top: 3rem;
-}
-@media(max-width:700px){ .steps-grid { grid-template-columns: 1fr; } }
-.step-card {
-  background: var(--bg2); border: 1px solid var(--border);
-  border-radius: 16px; padding: 2rem;
-  position: relative; overflow: hidden;
-  transition: border-color 0.2s;
-}
-.step-card:hover { border-color: var(--border2); }
-.step-card::before {
-  content: '';
-  position: absolute; top: 0; left: 0; right: 0; height: 2px;
-  background: linear-gradient(90deg, var(--accent), var(--accent2));
-}
-.step-num {
-  font-size: 2.5rem; font-weight: 800;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  background-clip: text; line-height: 1; margin-bottom: 1rem;
-  opacity: 0.85;
-}
-.step-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; }
-.step-card p { font-size: 0.875rem; color: var(--muted); line-height: 1.6; }
-.step-icon {
-  width: 44px; height: 44px; background: var(--bg3);
-  border: 1px solid var(--border); border-radius: 10px;
-  display: flex; align-items: center; justify-content: center;
-  margin-bottom: 1.25rem; font-size: 1.2rem;
-}
+/* footer */
+footer{border-top:1px solid var(--line);font-size:14px}
+.foot-top{display:flex;flex-wrap:wrap;gap:16px 46px;padding:26px 0;border-bottom:1px solid var(--line)}
+.foot-top a{font-family:var(--head);font-weight:500;color:var(--ink)}
+.foot-top a:hover{color:var(--pink)}
+.foot-bottom{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 0 36px;color:var(--muted);flex-wrap:wrap}
 
-/* WHAT YOU GET */
-.get-section { background: var(--bg2); border-top: 1px solid var(--border); }
-.get-grid {
-  display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem;
-  margin-top: 3rem;
+/* motion */
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes dropIn{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
+@keyframes barGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes slowZoom{from{transform:scale(1)}to{transform:scale(1.08)}}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(140px)}}
+.cards .card{animation:fadeUp .9s cubic-bezier(.2,.8,.2,1) both}
+.cards .card:nth-child(1){animation-delay:.85s}.cards .card:nth-child(2){animation-delay:.95s}.cards .card:nth-child(3){animation-delay:1.05s}.cards .card:nth-child(4){animation-delay:1.15s}
+@supports (animation-timeline: view()){
+  .reveal{animation:fadeUp linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
+  .fact b{animation:popIn linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
+  @keyframes popIn{from{opacity:0;transform:translateY(30px) scale(.92)}to{opacity:1;transform:none}}
 }
-@media(max-width:900px){ .get-grid { grid-template-columns: repeat(2,1fr); } }
-@media(max-width:600px){ .get-grid { grid-template-columns: 1fr; } }
-.get-card {
-  background: var(--bg); border: 1px solid var(--border);
-  border-radius: 12px; padding: 1.5rem;
-  transition: border-color 0.2s, transform 0.2s;
-}
-.get-card:hover { border-color: var(--border2); transform: translateY(-2px); }
-.get-icon {
-  width: 40px; height: 40px; border-radius: 10px;
-  background: var(--accent-glow); border: 1px solid rgba(16,185,129,0.2);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 1.1rem; margin-bottom: 1rem;
-}
-.get-card h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.4rem; }
-.get-card p { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 
-/* PRICING */
-.pricing-section { border-top: 1px solid var(--border); }
-.pricing-inner { max-width: 640px; margin: 0 auto; padding: 6rem 2rem; text-align: center; }
-.pricing-card {
-  background: var(--bg2); border: 1px solid var(--border2);
-  border-radius: 20px; padding: 3rem 2.5rem;
-  position: relative; overflow: hidden; text-align: left;
-  margin-top: 3rem;
+/* responsive */
+@media (max-width:1000px){
+  .nav-links li:not(:last-child){display:none}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .intro,.contact-grid{grid-template-columns:1fr;gap:44px}
+  .tiles{grid-template-columns:1fr}
+  .tile p{max-height:none;opacity:.9}
+  .plan-track{grid-auto-columns:88%}
 }
-.pricing-card::before {
-  content: '';
-  position: absolute; top: 0; left: 0; right: 0; height: 1px;
-  background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+@media (max-width:600px){
+  body{font-size:16px}
+  .nav-box{padding:14px 18px}
+  .logo{font-size:19px}
+  .logo small{display:none}
+  .nav-links .btn{padding:10px 16px;font-size:14px}
+  .hero-title{padding-left:20px}
+  .cards{grid-template-columns:1fr;gap:14px}
+  .facts{gap:34px 20px}
+  .plan{padding:40px 28px}
+  form{padding:24px}
 }
-.pricing-glow {
-  position: absolute; top: -50%; left: 50%; transform: translateX(-50%);
-  width: 400px; height: 300px;
-  background: radial-gradient(ellipse, rgba(16,185,129,0.08) 0%, transparent 70%);
-  pointer-events: none;
-}
-.price-amount {
-  font-size: 4rem; font-weight: 800; letter-spacing: -0.04em;
-  line-height: 1; margin-bottom: 0.25rem;
-}
-.price-amount span { font-size: 1.5rem; font-weight: 400; color: var(--muted); }
-.price-period { color: var(--muted); font-size: 0.875rem; margin-bottom: 2rem; }
-.price-divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
-.price-features { list-style: none; margin-bottom: 2rem; }
-.price-features li {
-  display: flex; align-items: flex-start; gap: 0.75rem;
-  padding: 0.6rem 0; font-size: 0.9rem; color: #CBD5E1;
-  border-bottom: 1px solid var(--border);
-}
-.price-features li:last-child { border-bottom: none; }
-.price-features li::before {
-  content: '✓'; color: var(--accent); font-weight: 700;
-  font-size: 0.85rem; margin-top: 2px; flex-shrink: 0;
-}
-.btn-buy {
-  display: block; text-align: center;
-  background: linear-gradient(135deg, var(--accent), #059669);
-  color: #000; padding: 1.1rem 2rem;
-  border-radius: 12px; font-size: 1rem; font-weight: 800;
-  text-decoration: none; transition: all 0.2s;
-  box-shadow: 0 0 30px rgba(16,185,129,0.25);
-}
-.btn-buy:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(16,185,129,0.4); }
-.guarantee {
-  display: flex; align-items: center; gap: 0.5rem;
-  justify-content: center; margin-top: 1.25rem;
-  font-size: 0.8rem; color: var(--muted);
-}
-
-/* FAQ */
-.faq-section { background: var(--bg2); border-top: 1px solid var(--border); }
-.faq-inner { max-width: 760px; margin: 0 auto; padding: 6rem 2rem; }
-.faq-list { margin-top: 3rem; }
-.faq-item {
-  border-bottom: 1px solid var(--border);
-  padding: 1.5rem 0;
-}
-.faq-q {
-  font-size: 1rem; font-weight: 600; cursor: pointer;
-  display: flex; justify-content: space-between; align-items: center;
-  gap: 1rem; user-select: none;
-}
-.faq-q::after {
-  content: '+'; font-size: 1.25rem; color: var(--accent);
-  flex-shrink: 0; transition: transform 0.2s;
-}
-.faq-item.open .faq-q::after { transform: rotate(45deg); }
-.faq-a {
-  font-size: 0.9rem; color: var(--muted); line-height: 1.7;
-  max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s;
-}
-.faq-item.open .faq-a { max-height: 300px; padding-top: 0.75rem; }
-
-/* CTA BANNER */
-.cta-banner {
-  border-top: 1px solid var(--border);
-  padding: 6rem 2rem; text-align: center; position: relative; z-index: 1;
-}
-.cta-banner::before {
-  content: '';
-  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
-  width: 600px; height: 300px;
-  background: radial-gradient(ellipse, rgba(99,102,241,0.1) 0%, transparent 70%);
-  pointer-events: none;
-}
-.cta-banner h2 {
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  font-weight: 800; letter-spacing: -0.03em;
-  max-width: 700px; margin: 0 auto 1rem; position: relative;
-}
-.cta-banner p { color: var(--muted); margin-bottom: 2.5rem; font-size: 1.05rem; }
-
-/* FOOTER */
-footer {
-  background: var(--bg); border-top: 1px solid var(--border);
-  padding: 3rem 2rem 2rem;
-}
-.footer-inner {
-  max-width: 1100px; margin: 0 auto;
-  display: grid; grid-template-columns: 1fr auto; gap: 2rem;
-  align-items: start;
-}
-@media(max-width:600px){ .footer-inner { grid-template-columns: 1fr; } }
-.footer-brand { font-weight: 800; font-size: 1rem; margin-bottom: 0.5rem; }
-.footer-brand span { color: var(--accent); }
-.footer-tagline { font-size: 0.8rem; color: var(--muted); margin-bottom: 1rem; }
-.footer-contact { font-size: 0.8rem; color: var(--muted); }
-.footer-contact a { color: var(--accent); text-decoration: none; }
-.footer-links { display: flex; gap: 1.5rem; flex-wrap: wrap; }
-.footer-links a { font-size: 0.8rem; color: var(--muted); text-decoration: none; transition: color 0.2s; }
-.footer-links a:hover { color: var(--white); }
-.footer-bottom {
-  max-width: 1100px; margin: 2rem auto 0;
-  padding-top: 1.5rem; border-top: 1px solid var(--border);
-  font-size: 0.75rem; color: var(--muted); text-align: center;
-}
-
-/* STRIPE NOTICE */
-.stripe-notice {
-  display: inline-flex; align-items: center; gap: 0.5rem;
-  font-size: 0.75rem; color: var(--muted);
-  margin-top: 0.75rem;
-}
+.dots{display:none}
+.plan{justify-content:flex-start;padding-top:60px}
+@media (max-width:1000px){.dots{display:flex}}
+@media (max-width:700px){.hero::after{background:linear-gradient(180deg,rgba(25,15,30,.45) 0%,rgba(25,15,30,.62) 60%,rgba(25,15,30,.55) 100%)}.cards .card{aspect-ratio:16/9}}
 </style>
-<!-- PostHog analytics (ListingContent Co, project 546436) -->
-<script>
-!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
-posthog.init('phc_r2tvqaX3HvP7NoYHidWo4aBsHb8V2Yp7mzw38kGynnGj',{api_host:'https://us.i.posthog.com',person_profiles:'always'})
-</script>
 </head>
 <body>
 
-<!-- NAV -->
-<nav>
-  <a href="/" class="nav-logo" style="display:flex;align-items:center;gap:0.6rem"><img src="/assets/logo.png" alt="ListingContent Co Logo" style="width:32px;height:32px;border-radius:6px;object-fit:cover">Listing<span>Content</span> Co</a>
-  <div class="nav-links">
-    <a href="#how">How It Works</a>
-    <a href="https://buy.stripe.com/5kQ7sM8Rt3lE7GLabHfrW05">Pricing</a>
-    <a href="/audit">Free Audit</a>
-          <a href="#faq">FAQ</a>
-    <a href="https://buy.stripe.com/5kQ7sM8Rt3lE7GLabHfrW05" class="nav-cta">Get Started</a>
+<header class="nav">
+  <div class="wrap nav-box">
+    <a class="logo" href="#top"><span class="logo-mark" aria-hidden="true"></span><span>ListingContent Co<small>Bid finder for contractors</small></span></a>
+    <ul class="nav-links">
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#plans">Plans</a></li>
+      <li><a href="#questions">Questions</a></li>
+      <li><a class="btn btn-plum" href="#contact">Free sample report</a></li>
+    </ul>
   </div>
-</nav>
+</header>
 
-<!-- HERO -->
-<section>
-  <div class="hero">
-    <div class="hero-badge">AI-POWERED SEO ENGINE · 48-HOUR DELIVERY · IMPORT-READY CSV</div>
-    <h1>Turn Dead Shopify & E-Commerce Listings into <span class="grad">Organic Revenue Engines</span></h1>
-    <p class="hero-sub">Done-for-you SEO overhaul for your product titles, HTML descriptions, meta tags, and image alt text — delivered import-ready in under 48 hours.</p>
-    <div class="hero-actions">
-      <a href="https://buy.stripe.com/5kQ7sM8Rt3lE7GLabHfrW05" class="btn-primary">Get Your Catalog Optimized →</a>
-      <a href="/audit" class="btn-ghost">Run a Free Audit on Your Store</a>
+<main id="top">
+  <section class="hero">
+    <video autoplay muted loop playsinline preload="auto" poster="https://res.cloudinary.com/x1od7suy/video/upload/so_2,w_1600,q_auto/v1796464535/listingcontent/site/hero-aerial-site.jpg">
+      <source src="https://res.cloudinary.com/x1od7suy/video/upload/w_1600,q_auto:good,vc_h264,ac_none,du_15/f_mp4/v1796464535/listingcontent/site/hero-aerial-site.mp4" type="video/mp4">
+    </video>
+    <div class="wrap hero-inner">
+      <div class="hero-title">
+        <h1>Government bid listings, read for you</h1>
+        <p>We search city, county, school, state and federal bids across the US and send small contractors the ones worth bidding on, in plain English.</p>
+      </div>
+      <a class="btn btn-pink" href="#contact">Get a free sample report <span class="arr">&rarr;</span></a>
     </div>
-    <p style="color:var(--muted);font-size:0.8rem;margin-top:1rem;letter-spacing:0.02em">1-Click Shopify &amp; Store Import &nbsp;•&nbsp; Standard CSV Mapping Guaranteed</p>
-    <div class="integrations">
-      <span class="integrations-label">Works with</span>
-      <div class="int-badge">
-        <svg viewBox="0 0 24 24" fill="#96BF48"><path d="M15.337 23.979l7.656-1.338L18.5 0s-2.9.08-3.163 3.5c-.263 3.42 0 20.479 0 20.479z"/><path d="M11 23.979L3.344 22.64 5.5 7.5S3 7 2 5c-1-2 .5-5 .5-5H11v23.979z" fill="#5A863E"/></svg>
-        Shopify
-      </div>
-      <div class="int-badge">
-        <svg viewBox="0 0 24 24" fill="#7F54B3"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm-.5 17.5h-3v-7h3v7zm-1.5-8c-.828 0-1.5-.672-1.5-1.5S9.172 6.5 10 6.5s1.5.672 1.5 1.5S10.828 9.5 10 9.5zm7.5 8h-3v-3.5c0-.828-.672-1.5-1.5-1.5s-1.5.672-1.5 1.5V17.5h-1v-7h1v.96c.44-.614 1.155-1.21 2.25-1.21 1.5 0 3 1 3 3.25V17.5z"/></svg>
-        WooCommerce
-      </div>
-      <div class="int-badge">
-        <svg viewBox="0 0 24 24" fill="#003087"><rect width="24" height="24" rx="4" fill="#003087"/><text x="4" y="16" fill="white" font-size="8" font-weight="bold">BC</text></svg>
-        BigCommerce
-      </div>
-      <div class="int-badge">
-        <svg viewBox="0 0 24 24"><rect width="24" height="24" rx="4" fill="#EE672F"/><text x="5" y="16" fill="white" font-size="8" font-weight="bold">Mg</text></svg>
-        Magento
-      </div>
+  </section>
+
+  <div class="wrap">
+    <div class="cards">
+      <a class="card" href="#how">
+        <img src="https://images.unsplash.com/photo-1607378861368-39c9fed81c2e?w=900&q=75&auto=format&fit=crop" alt="City hall building with a dome">
+        <div class="card-text"><h3>City and county bids</h3><p>Local jobs posted by the places near you</p></div>
+      </a>
+      <a class="card" href="#how">
+        <img src="https://images.unsplash.com/photo-1529792083865-d23889753466?w=900&q=75&auto=format&fit=crop" alt="Worker on a city street job">
+        <div class="card-text"><h3>School district bids</h3><p>Repairs, grounds and cleaning work</p></div>
+      </a>
+      <a class="card" href="#how">
+        <img src="https://images.unsplash.com/photo-1759542878135-bc80368e74ef?w=900&q=75&auto=format&fit=crop" alt="Crew working together on a public works job">
+        <div class="card-text"><h3>State bids</h3><p>Statewide contracts that fit small crews</p></div>
+      </a>
+      <a class="card" href="#plans">
+        <img src="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=900&q=75&auto=format&fit=crop" alt="Construction crew standing on a large job site">
+        <div class="card-text"><h3>Federal jobs</h3><p>Included in the Pro plan</p></div>
+      </a>
     </div>
+
+    <section class="intro">
+      <div class="facts">
+        <div class="fact reveal"><b>5</b><span>Levels of government we search</span></div>
+        <div class="fact reveal"><b>US</b><span>City, county, school, state and federal</span></div>
+        <div class="fact reveal"><b>1</b><span>Short list of the bids worth your time</span></div>
+        <div class="fact reveal"><b>0</b><span>Logins or bid portals to dig through</span></div>
+      </div>
+      <div class="reveal">
+        <h2>The bids that fit your trade, without the digging.</h2>
+        <p>We find government bid listings that fit small contractors and send them a plain-English summary of each one.</p>
+        <p>Bid websites hand you hundreds of results and a login. <strong>We hand you the ones worth your time, and we read the fine print first.</strong></p>
+        <p>Each summary covers what the job is, when it's due, what it takes to bid, and whether it's worth chasing, so you can <strong>spend your time on the work instead of the search.</strong></p>
+      </div>
+    </section>
   </div>
-    <div style="margin-top:2rem;padding:0.75rem 1.5rem;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:100px;display:inline-flex;align-items:center;gap:0.5rem;font-size:0.78rem;color:var(--muted);letter-spacing:0.04em">
-      <span style="color:var(--accent)">✓</span> Built for stores with thin or missing product copy &nbsp;•&nbsp; Import-ready in 48 hours
-    </div>
-</div>
-</section>
 
-<!-- BEFORE / AFTER -->
-<section class="ba-section" id="demo">
-  <div class="section-inner">
-    <p class="section-eyebrow">Live Audit Example</p>
-    <h2 class="section-title">See exactly what we transform.</h2>
-    <p class="section-sub">Every listing gets a full SEO overhaul — from title to tags. Here's a real before/after comparison.</p>
-    <div class="ba-grid">
-      <div class="ba-card before">
-        <span class="ba-tag">⚠ Before — Unoptimized</span>
-        <div class="ba-field-label">Product Title</div>
-        <div class="ba-field-value">Blue Wireless Earbuds</div>
-        <div class="ba-field-label">Description</div>
-        <div class="ba-field-value">earbuds. wireless. good sound. comes with case.</div>
-        <div class="ba-field-label">Meta Description</div>
-        <div class="ba-field-value" style="color:#475569;font-style:italic">— None —</div>
-        <div class="ba-field-label">Keyword Tags</div>
-        <div class="ba-field-value" style="color:#475569;font-style:italic">— None —</div>
-        <div class="ba-field-label">Image Alt Text</div>
-        <div class="ba-field-value" style="color:#475569;font-style:italic">— None —</div>
+  <section class="how" id="how">
+    <h2 class="section-title reveal">How it works</h2>
+    <div class="tiles">
+      <div class="tile" tabindex="0">
+        <img src="https://images.unsplash.com/photo-1591588582259-e675bd2e6088?w=1200&q=75&auto=format&fit=crop" alt="Two contractors in hard hats pointing at a job site">
+        <div class="tile-text"><span class="num">1</span><h3>Tell us your trade and area</h3><p>Two minutes on a short form.</p></div>
       </div>
-      <div class="ba-card after">
-        <span class="ba-tag">✓ After — SEO Optimized</span>
-        <div class="ba-field-label">Product Title</div>
-        <div class="ba-field-value">Blue Wireless Earbuds with Charging Case – Premium Crystal Clear Sound & 40Hr Battery</div>
-        <div class="ba-field-label">Meta Description</div>
-        <div class="ba-field-value">Shop Blue Wireless Earbuds with charging case, 40-hour battery life & crystal clear sound. Bluetooth 5.0, universal fit. Free shipping on orders $50+.</div>
-        <div class="ba-field-label">Keyword Tags</div>
-        <div class="ba-tags-row">
-          <span class="tag-pill">wireless earbuds</span>
-          <span class="tag-pill">bluetooth earbuds</span>
-          <span class="tag-pill">earbuds with case</span>
-          <span class="tag-pill">crystal clear sound</span>
-          <span class="tag-pill">long battery earbuds</span>
-          <span class="tag-pill">premium audio</span>
-          <span class="tag-pill">bluetooth 5.0</span>
-          <span class="tag-pill">noise isolating</span>
-        </div>
-        <div class="ba-field-label">Image Alt Text</div>
-        <div class="ba-field-value">Blue wireless earbuds with magnetic charging case, shown open on white background</div>
+      <div class="tile" tabindex="0">
+        <img src="https://images.unsplash.com/photo-1503387837-b154d5074bd2?w=1200&q=75&auto=format&fit=crop" alt="Person reading through building plans">
+        <div class="tile-text"><span class="num">2</span><h3>We read the bid listings</h3><p>City, county, school, state and federal postings, checked for you.</p></div>
+      </div>
+      <div class="tile" tabindex="0">
+        <img src="https://images.unsplash.com/photo-1764740109279-c7a8abd78821?w=1200&q=75&auto=format&fit=crop" alt="Desk with a laptop, plans and tools">
+        <div class="tile-text"><span class="num">3</span><h3>You get a short list</h3><p>What the job is, when it's due, what it takes to bid, and whether it's worth your time.</p></div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- HOW IT WORKS -->
-<section id="how">
-  <div class="section-inner">
-    <p class="section-eyebrow">The Process</p>
-    <h2 class="section-title">Three steps. 48 hours. Done.</h2>
-    <p class="section-sub">No technical setup, no platform integrations needed. Just send us your data and we handle everything.</p>
-    <div class="steps-grid">
-      <div class="step-card">
-        <div class="step-icon">📤</div>
-        <div class="step-num">01</div>
-        <h3>Upload Your Catalog</h3>
-        <p>Export your product list as a CSV from Shopify, WooCommerce, BigCommerce, or any platform — or just send us your store URL. We handle the data extraction.</p>
+  <section class="plans" id="plans">
+    <div class="wrap">
+      <h2 class="section-title reveal">Plans</h2>
+      <div class="plan-track reveal">
+        <article class="plan">
+          <span class="tag">Starter</span>
+          <h3>One metro area</h3>
+          <p>Hand-picked bids for your trade in one metro area, sent to you every week with a plain-English summary of each one.</p>
+          <a class="btn btn-pink" href="#contact">Get a free sample report <span class="arr">&rarr;</span></a>
+        </article>
+        <article class="plan">
+          <span class="tag">Pro</span>
+          <h3>Whole states plus federal jobs</h3>
+          <p>Cover whole states and add federal jobs, so you see the bigger contracts that fit your crew too.</p>
+          <a class="btn btn-pink" href="#contact">Ask about Pro <span class="arr">&rarr;</span></a>
+        </article>
       </div>
-      <div class="step-card">
-        <div class="step-icon">⚡</div>
-        <div class="step-num">02</div>
-        <h3>AI & Strategist SEO Overhaul</h3>
-        <p>Our AI engine rewrites every title, meta description, keyword set, HTML description, and image alt text to Google's exact standards and conversion best practices.</p>
-      </div>
-      <div class="step-card">
-        <div class="step-icon">📥</div>
-        <div class="step-num">03</div>
-        <h3>Import & Start Ranking</h3>
-        <p>You receive an import-ready CSV within 48 hours. Upload it directly to your store in minutes. No manual editing, no technical work on your end.</p>
+      <div class="dots" aria-hidden="true"><i></i><i></i></div>
+    </div>
+  </section>
+
+  <section class="faq" id="questions">
+    <div class="wrap">
+      <h2 class="section-title reveal">Questions</h2>
+      <div class="faq-list reveal">
+        <details open>
+          <summary>Are you the government?</summary>
+          <p>No. We're an independent service. Always check the official posting and any updates before you bid.</p>
+        </details>
+        <details>
+          <summary>What trades do you cover?</summary>
+          <p>Cleaning, mowing and grounds, painting, roofing, fencing, flooring, HVAC and general repairs. Ask about others.</p>
+        </details>
+        <details>
+          <summary>What if there are no bids for me that week?</summary>
+          <p>We tell you, and show recent winning bids in your trade so you know what the work pays.</p>
+        </details>
+        <details>
+          <summary>Can I ask a question before I decide?</summary>
+          <p>Of course. Send your question through the form and we'll reply to the email you give us.</p>
+        </details>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- WHAT YOU GET -->
-<section class="get-section">
-  <div class="section-inner">
-    <p class="section-eyebrow">What's Included</p>
-    <h2 class="section-title">Every listing. Fully production-ready.</h2>
-    <p class="section-sub">We don't just fix titles. Every element of every product listing gets optimized.</p>
-    <div class="get-grid">
-      <div class="get-card">
-        <div class="get-icon">🎯</div>
-        <h3>SEO-Optimized Product Titles</h3>
-        <p>Keyword-rich, conversion-focused titles under 80 characters — written to rank for what your customers are actually searching.</p>
-      </div>
-      <div class="get-card">
-        <div class="get-icon">📝</div>
-        <h3>HTML Product Descriptions</h3>
-        <p>Structured with H2 headers, benefit bullets, and bold key features — formatted to convert browsers into buyers.</p>
-      </div>
-      <div class="get-card">
-        <div class="get-icon">🔍</div>
-        <h3>Meta Titles & Descriptions</h3>
-        <p>Strictly within Google's character limits, crafted to maximize click-through rate directly in search results.</p>
-      </div>
-      <div class="get-card">
-        <div class="get-icon">🏷️</div>
-        <h3>8 Keyword Tags Per Product</h3>
-        <p>Researched, relevant keyword tags per listing to increase visibility across Google, Amazon, and marketplace platforms.</p>
-      </div>
-      <div class="get-card">
-        <div class="get-icon">🖼️</div>
-        <h3>Image Alt Text</h3>
-        <p>Descriptive, keyword-rich alt text for every product image — improving accessibility and image search ranking simultaneously.</p>
-      </div>
-      <div class="get-card">
-        <div class="get-icon">📦</div>
-        <h3>Import-Ready CSV</h3>
-        <p>Everything delivered in a single clean CSV file that imports directly into Shopify, WooCommerce, BigCommerce, Magento, and more.</p>
-      </div>
+  <section class="band">
+    <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
+      <source src="https://res.cloudinary.com/x1od7suy/video/upload/w_1600,q_auto:good,vc_h264,ac_none,du_15/f_mp4/v1796464538/listingcontent/site/band-cranes.mp4" type="video/mp4">
+    </video>
+    <div class="wrap reveal">
+      <h2>See what a bid report looks like</h2>
+      <p>Tell us your trade and area, and we'll send you a free sample report.</p>
+      <a class="btn btn-pink" href="#contact">Get a free sample report <span class="arr">&rarr;</span></a>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- PRICING -->
-<section class="pricing-section" id="pricing">
-  <div class="pricing-inner">
-    <p class="section-eyebrow" style="text-align:center">Pricing</p>
-    <h2 class="section-title" style="text-align:center">One flat rate. No surprises.</h2>
-    <p class="section-sub" style="margin:0 auto;text-align:center">No subscriptions. No per-product fees. One catalog, fully optimized and delivered in 48 hours.</p>
-    <div class="pricing-card">
-      <div class="pricing-glow"></div>
-      <p style="font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin-bottom:1rem">Full Catalog SEO Overhaul</p>
-      <div class="price-amount">$497 <span>one-time</span></div>
-      <p class="price-period">Up to 100 products · Delivered in 48 hours</p>
-      <hr class="price-divider">
-      <ul class="price-features">
-        <li>SEO-optimized title for every product listing</li>
-        <li>HTML product description with benefits & formatting</li>
-        <li>Meta title & description within Google's character limits</li>
-        <li>8 keyword tags per product for maximum search visibility</li>
-        <li>Descriptive image alt text for every listing</li>
-        <li>Import-ready CSV — works with all major platforms</li>
-        <li>Delivered in 48 hours or less, guaranteed</li>
-        <li>Satisfaction guarantee — we revise until you're happy</li>
-      </ul>
-      <a href="https://buy.stripe.com/5kQ7sM8Rt3lE7GLabHfrW05" class="btn-buy">Optimize My Catalog Now — $497 →</a>
-      <p style="text-align:center;margin-top:1rem;font-size:0.82rem;color:var(--muted)">Have more than 100 products? <a href="mailto:support@listingcontentco.com" style="color:var(--accent);text-decoration:none">Contact us for custom bulk pricing</a></p>
-      <div class="guarantee">
-        <span>🔒</span> Secure checkout via Stripe · Satisfaction guaranteed or your money back
+  <section class="contact" id="contact">
+    <div class="wrap contact-grid">
+      <div class="contact-copy reveal">
+        <h2>Get in touch</h2>
+        <p>Send ListingContent Co a message through the form. Tell us your trade and the area you work in, and we'll get back to you.</p>
+        <p class="note">Summaries are for convenience. Always check the official posting and its addenda before you bid.</p>
       </div>
-      <div class="stripe-notice">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="#6B7280"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
-        Payment processed securely by Stripe. We never store card details.
-      </div>
+      <form class="reveal" action="mailto:support@listingcontentco.com?subject=Free%20sample%20report%20request" method="post" enctype="text/plain">
+        <label>Your name<input type="text" name="name" autocomplete="name" required></label>
+        <label>Email<input type="email" name="email" autocomplete="email" required></label>
+        <label>Message<textarea name="message" placeholder="Your trade and the area you work in" required></textarea></label>
+        <button class="btn btn-pink" type="submit">Send <span class="arr">&rarr;</span></button>
+      </form>
     </div>
-  </div>
-</section>
+  </section>
+</main>
 
-<!-- FAQ -->
-<section class="faq-section" id="faq">
-  <div class="faq-inner">
-    <p class="section-eyebrow">FAQ</p>
-    <h2 class="section-title">Common questions.</h2>
-    <div class="faq-list">
-      <div class="faq-item">
-        <div class="faq-q">How do I send you my products?</div>
-        <div class="faq-a">Export your product catalog as a CSV from Shopify, WooCommerce, BigCommerce, or any platform — or just paste your store URL after checkout. We'll take it from there and handle all data processing.</div>
-      </div>
-      <div class="faq-item">
-        <div class="faq-q">How fast is delivery?</div>
-        <div class="faq-a">We guarantee delivery within 48 hours of receiving your product data. Most orders are completed faster. If we ever miss the window, you'll be notified immediately and we'll prioritize your order.</div>
-      </div>
-      <div class="faq-item">
-        <div class="faq-q">What platforms does the CSV work with?</div>
-        <div class="faq-a">Our output CSV imports directly into Shopify, WooCommerce, BigCommerce, Magento, Etsy, Amazon Seller Central, and most other e-commerce platforms. If you're on a custom platform, we'll format the output to match your requirements.</div>
-      </div>
-      <div class="faq-item">
-        <div class="faq-q">What if I have more than 100 products?</div>
-        <div class="faq-a">The $497 rate covers your top 100 products. Search traffic concentrates in a minority of listings, so starting with the products that have the most search potential is where the return shows up fastest. If you'd like the rest of your catalog done as well, contact us at support@listingcontentco.com and we'll quote it.</div>
-      </div>
-      <div class="faq-item">
-        <div class="faq-q">Is this a subscription or one-time payment?</div>
-        <div class="faq-a">Completely one-time. You pay $497, we optimize your catalog, you import it to your store. No recurring charges, no contracts, no hidden fees.</div>
-      </div>
-      <div class="faq-item">
-        <div class="faq-q">What's your refund policy?</div>
-        <div class="faq-a">We offer a full satisfaction guarantee. If the optimized content doesn't meet our stated standards after two rounds of revision, we'll refund you in full. See our full Refund Policy below.</div>
-      </div>
-      <div class="faq-item">
-        <div class="faq-q">Will importing this CSV mess up my current live store?</div>
-        <div class="faq-a">No. Our CSVs only update text and meta fields (titles, meta descriptions, alt text, and HTML body) while leaving your live URLs, pricing, inventory levels, and store settings completely untouched.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- CTA BANNER -->
-<section class="cta-banner">
-  <h2>Your catalog is losing sales every day it's unoptimized.</h2>
-  <p>Get every listing SEO-ready in 48 hours — one flat rate, no subscription.</p>
-  <a href="https://buy.stripe.com/5kQ7sM8Rt3lE7GLabHfrW05" class="btn-primary" style="font-size:1.05rem;padding:1rem 2.5rem">Optimize My Catalog Now — $497 →</a>
-</section>
-
-<!-- FOOTER -->
 <footer>
-  <div class="footer-inner">
-    <div>
-      <div class="footer-brand">Listing<span>Content</span> Co</div>
-      <div class="footer-tagline">AI-Powered E-Commerce Catalog SEO · 48-Hour Delivery</div>
-      <div class="footer-contact">
-        Support: <a href="mailto:support@listingcontentco.com">support@listingcontentco.com</a><br>
-        <a href="/contact" style="color:var(--accent)">Contact page →</a>
-      </div>
+  <div class="wrap">
+    <nav class="foot-top">
+      <a href="#how">How it works</a>
+      <a href="#plans">Plans</a>
+      <a href="#questions">Questions</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="foot-bottom">
+      <span>&copy; 2026 ListingContent Co</span>
+      <span>Government bid listings, read for you</span>
     </div>
-    <div class="footer-links">
-      <a href="/audit">Free Audit</a>
-          <a href="/contact">Contact</a>
-      <a href="/privacy">Privacy Policy</a>
-      <a href="/terms">Terms of Service</a>
-      <a href="/refunds">Refund Policy</a>
-    </div>
-  </div>
-  <div class="footer-bottom">
-    © 2026 Listing Content Co. All rights reserved. · Payments processed securely by Stripe.
   </div>
 </footer>
-
-<script>
-// FAQ accordion
-document.querySelectorAll('.faq-q').forEach(q => {
-  q.addEventListener('click', () => {
-    const item = q.parentElement;
-    const wasOpen = item.classList.contains('open');
-    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
-    if (!wasOpen) item.classList.add('open');
-  });
-});
-</script>
 
 </body>
 </html>
