@@ -338,12 +338,12 @@ footer{border-top:1px solid var(--line);font-size:14px}
         <p>Send ListingContent Co a message through the form. Tell us your trade and the area you work in, and we'll get back to you.</p>
         <p class="note">Summaries are for convenience. Always check the official posting and its addenda before you bid.</p>
       </div>
-      <form class="reveal" id="contact-form" action="mailto:support@listingcontentco.com?subject=Free%20sample%20report%20request" method="post" enctype="text/plain">
+      <form class="reveal" id="contact-form" action="mailto:byron@listingcontentco.com?subject=Free%20sample%20report%20request" method="post" enctype="text/plain">
         <label>Your name<input type="text" name="name" autocomplete="name" required></label>
         <label>Email<input type="email" name="email" autocomplete="email" required></label>
         <label>Message<textarea name="message" placeholder="Your trade and the area you work in" required></textarea></label>
         <button class="btn btn-pink" type="submit">Send <span class="arr">&rarr;</span></button>
-        <p class="form-alt">Or email us at <a href="mailto:support@listingcontentco.com?subject=Free%20sample%20report%20request">support@listingcontentco.com</a></p>
+        <p class="form-alt">Or email us at <a href="mailto:byron@listingcontentco.com?subject=Free%20sample%20report%20request">byron@listingcontentco.com</a></p>
       </form>
     </div>
   </section>
@@ -369,7 +369,7 @@ document.getElementById('contact-form').addEventListener('submit',function(e){
   e.preventDefault();
   var f=e.target, n=f.name.value.trim(), m=f.email.value.trim(), t=f.message.value.trim();
   var body='Name: '+n+'\nEmail: '+m+'\n\n'+t;
-  window.location.href='mailto:support@listingcontentco.com?subject='+encodeURIComponent('Free sample report request from '+n)+'&body='+encodeURIComponent(body);
+  window.location.href='mailto:byron@listingcontentco.com?subject='+encodeURIComponent('Free sample report request from '+n)+'&body='+encodeURIComponent(body);
 });
 </script>
 </body>
