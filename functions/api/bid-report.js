@@ -270,13 +270,14 @@ async function buildReport(c, boards, now) {
   const words = matchWords(c);
   const srcIds = Array.isArray(c.sources) && c.sources.length ? c.sources : null;
   const { checked, failed } = boards;
-  // Boards column: blank = local boards + Triad on eVP + federal work in NC.
+  // Boards column: blank = local boards + all of NC on eVP + federal work in NC.
+  // List "nc-evp" (Triad buyers only) instead of blank to keep a customer local.
   // Tokens: a board id, "nc-evp", "nc-evp-statewide", "federal" (NC), "federal-VA" (one state), "federal-all".
   const fedStates = srcIds ? srcIds.filter((x) => /^federal/.test(x)).map((x) => x === "federal" ? "NC" : x.slice(8).toUpperCase()) : ["NC"];
   const fedOk = (b) => fedStates.includes("ALL") || fedStates.includes(b.state);
   const all = boards.all.filter((b) => b.source === "federal" ? fedOk(b)
     : srcIds ? srcIds.includes(b.source) || (b.source === "nc-evp" && srcIds.includes("nc-evp-statewide"))
-    : b.source !== "nc-evp-statewide").map((b) => ({ ...b }));
+    : true).map((b) => ({ ...b }));
   const naics = new Set((c.trades || []).flatMap((t) => TRADE_NAICS[String(t).toLowerCase().trim()] || []));
   const open = all.filter((b) => /open/i.test(b.status) && (!parseDate(b.closes) || parseDate(b.closes) > now));
   const hits = open.filter((b) => {
