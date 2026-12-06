@@ -1,0 +1,211 @@
+// Cloudflare Pages Function: builds one contractor's weekly bid report.
+// Called by the Make scenario "LCC - Weekly bid reports" with a customer profile.
+// It reads public bid postings from local government bid pages (CivicEngage
+// "Bid Postings" pages), keeps the open bids that match the customer's trades,
+// opens each match for closing time, pre-bid meeting and how to get the packet,
+// and returns the email (subject, HTML and plain text). It sends nothing itself.
+
+const KEY = "lcc-bids-7f3a9c2e"; // shared with the Make scenario
+
+// Public bid pages this service reads. Add more CivicEngage sites the same way.
+const SOURCES = [
+  { id: "ws-forsyth", agency: "Winston-Salem / Forsyth County", base: "https://www.cityofws.org" },
+  { id: "high-point", agency: "City of High Point", base: "https://www.highpointnc.gov" },
+  { id: "davidson-county", agency: "Davidson County", base: "https://www.co.davidson.nc.us" },
+  { id: "clemmons", agency: "Village of Clemmons", base: "https://www.clemmons.org" },
+  { id: "burlington", agency: "City of Burlington", base: "https://www.burlingtonnc.gov" },
+];
+
+// Words that mark a bid as fitting a trade. A customer can add their own.
+const TRADES = {
+  cleaning: ["janitorial", "custodial", "cleaning", "carpet clean", "pressure wash", "power wash", "window wash", "sanitiz", "housekeeping"],
+  mowing: ["mowing", "landscap", "grounds maintenance", "lawn", "turf", "right-of-way maintenance", "right of way maintenance", "tree trim", "tree removal", "vegetation"],
+  painting: ["painting", "paint ", "repaint", "coating"],
+  roofing: ["roof"],
+  fencing: ["fence", "fencing"],
+  flooring: ["flooring", "floor coating", "carpet", "tile", "vinyl floor"],
+  hvac: ["hvac", "heating", "air handler", "air conditioning", "chiller", "boiler", "mechanical"],
+  "general repairs": ["repair", "renovation", "alterations", "maintenance services", "handyman", "construction services"],
+  plumbing: ["plumbing", "backflow", "water heater"],
+  electrical: ["electrical", "lighting", "generator"],
+};
+
+const UA = "Mozilla/5.0 (compatible; ListingContentCoBidFinder/1.0; +https://listingcontentco.com)";
+
+const decode = (s) => String(s || "")
+  .replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n").replace(/<[^>]+>/g, " ")
+  .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&rsquo;|&lsquo;/g, "'")
+  .replace(/&ldquo;|&rdquo;|&quot;/g, '"').replace(/&ndash;|&mdash;/g, "-").replace(/&#39;/g, "'")
+  .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n))
+  .replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
+const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+function parseDate(s) {
+  // "1/13/2027 12:00 PM" -> Date (Eastern time, close enough for day counts)
+  const m = String(s || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})\s*(AM|PM))?/i);
+  if (!m) return null;
+  let h = m[4] ? (+m[4] % 12) + (/pm/i.test(m[6]) ? 12 : 0) : 17;
+  return new Date(Date.UTC(+m[3], +m[1] - 1, +m[2], h + 5, m[5] ? +m[5] : 0));
+}
+
+async function getText(url) {
+  const r = await fetch(url, { headers: { "User-Agent": UA, "Accept": "text/html" }, cf: { cacheTtl: 900 } });
+  if (!r.ok) throw new Error(url + " -> " + r.status);
+  return r.text();
+}
+
+function parseList(html, src) {
+  const out = [];
+  const parts = html.split(/<div class="listItemsRow bid/).slice(1);
+  for (const p of parts) {
+    const a = p.match(/<a href="([^"]*bidID=(\d+))">([\s\S]*?)<\/a>/i);
+    if (!a) continue;
+    const no = p.match(/Bid No\.<\/strong>\s*([^<]+)/i);
+    const spans = [...p.matchAll(/<span>([\s\S]*?)<\/span>/gi)].map((m) => m[1]);
+    // spans: [title link wrapper..., summary, status, closes]
+    const statusIdx = spans.findIndex((s) => /^\s*(Open|Closed|Awarded|Cancel)/i.test(decode(s)));
+    const status = statusIdx >= 0 ? decode(spans[statusIdx]) : "";
+    const closes = statusIdx >= 0 ? decode(spans[statusIdx + 1]) : "";
+    const titleDiv = (p.split('<div class="bidStatus">')[0] || "");
+    const plain = [...titleDiv.matchAll(/<span>((?:(?!<span>)[\s\S])*?)<\/span>\s*(?:<\/div>|$)/gi)];
+    const sum = plain.length ? plain[plain.length - 1] : null;
+    out.push({
+      source: src.id, agency: src.agency, id: a[2],
+      url: src.base + "/bids.aspx?bidID=" + a[2],
+      title: decode(a[3]), number: no ? decode(no[1]) : "",
+      summary: sum ? decode(sum[1]).replace(/\.\.\.\s*\[\s*Read on.*$/is, "...").trim() : "",
+      status, closes,
+    });
+  }
+  return out;
+}
+
+function detailField(html, label) {
+  const re = new RegExp('BidListHeader">\\s*' + label + '[^<]*<\\/span>[\\s\\S]*?<span class="BidDetail">([\\s\\S]*?)<\\/span>\\s*<\\/tr>', "i");
+  const m = html.match(re);
+  return m ? decode(m[1]) : "";
+}
+
+function matchWords(customer) {
+  const words = [];
+  for (const t of customer.trades || []) {
+    const k = String(t).toLowerCase().trim();
+    if (TRADES[k]) words.push(...TRADES[k]); else if (k) words.push(k);
+  }
+  for (const k of customer.keywords || []) if (String(k).trim()) words.push(String(k).toLowerCase().trim());
+  return [...new Set(words)];
+}
+
+function note(b, now) {
+  const notes = [];
+  const close = parseDate(b.closes);
+  if (close) {
+    const days = Math.ceil((close - now) / 86400000);
+    if (days <= 7) notes.push(`Tight timeline: closes in ${days} day${days === 1 ? "" : "s"}.`);
+    else notes.push(`${days} days to put a bid together.`);
+  }
+  if (b.prebid) {
+    if (/mandatory|required/i.test(b.prebid + " " + b.description)) notes.push("Pre-bid meeting looks mandatory: miss it and you can't bid.");
+    else notes.push("There's a pre-bid meeting. Going is the best way to see the job and meet the buyer.");
+  }
+  if (/insurance|bond/i.test(b.description)) notes.push("Mentions insurance or bonding: check you have it.");
+  return notes.join(" ");
+}
+
+export async function onRequestPost({ request }) {
+  let body = {};
+  try { body = await request.json(); } catch (e) {}
+  if (body.key !== KEY) return new Response(JSON.stringify({ ok: false, error: "unauthorized" }), { status: 401 });
+  const c = body.customer || {};
+  const words = matchWords(c);
+  if (!words.length) return Response.json({ ok: false, error: "customer has no trades or keywords" }, { status: 400 });
+  const wanted = Array.isArray(c.sources) && c.sources.length ? SOURCES.filter((s) => c.sources.includes(s.id)) : SOURCES;
+  const now = new Date();
+  const checked = [], failed = [];
+  const lists = await Promise.all(wanted.map(async (s) => {
+    try { const l = parseList(await getText(s.base + "/bids.aspx"), s); checked.push(s.agency); return l; }
+    catch (e) { failed.push(s.agency); return []; }
+  }));
+  // A board can list one bid under several categories, so keep each bid once.
+  const seen = new Set();
+  const all = lists.flat().filter((b) => { const k = b.source + ":" + b.id; if (seen.has(k)) return false; seen.add(k); return true; });
+  const open = all.filter((b) => /open/i.test(b.status) && (!parseDate(b.closes) || parseDate(b.closes) > now));
+  const hits = open.filter((b) => {
+    const hay = (" " + b.title + " " + b.summary + " ").toLowerCase();
+    return words.some((w) => hay.includes(w));
+  });
+  // Exclude what this customer said to skip (e.g. "truck", "software").
+  const DEFAULT_SKIP = ["design services", "engineering services", "architectural services", "consulting services", "software", "truck", "vehicle"];
+  const skip = DEFAULT_SKIP.concat((c.exclude || []).map((x) => String(x).toLowerCase()));
+  const bids = hits.filter((b) => !skip.some((x) => (b.title + " " + b.summary).toLowerCase().includes(x))).slice(0, 25);
+
+  await Promise.all(bids.map(async (b) => {
+    try {
+      const h = await getText(b.url);
+      b.description = detailField(h, "Description") || b.summary;
+      b.closes = detailField(h, "Closing Date/Time") || b.closes;
+      b.prebid = detailField(h, "Pre-bid Meeting");
+      b.howToGet = detailField(h, "Plan &(?:amp;)? ?Spec Available");
+    } catch (e) { b.description = b.summary; }
+    b.note = note(b, now);
+  }));
+  bids.sort((x, y) => (parseDate(x.closes) || 0) - (parseDate(y.closes) || 0));
+
+  const name = c.contact_name || c.name || "there";
+  const tradeText = (c.trades || []).join(", ") || "your trade";
+  const week = now.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/New_York" });
+  const subject = bids.length
+    ? `${bids.length} open government bid${bids.length === 1 ? "" : "s"} for ${tradeText}, week of ${week}`
+    : `No new bids for ${tradeText} this week (${week})`;
+
+  const fmtCloses = (s) => s ? s.replace(/\s+/g, " ") : "See posting";
+  const card = (b, i) => `
+<tr><td style="padding:0 0 18px 0">
+ <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e3dce6;border-left:5px solid #DA0074;border-radius:8px">
+  <tr><td style="padding:16px 18px">
+   <div style="font:600 12px Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7a6a80">${esc(b.agency)}${b.number ? " &middot; " + esc(b.number) : ""}</div>
+   <div style="font:700 18px Arial,sans-serif;color:#3F1F46;margin:6px 0 10px">${i + 1}. ${esc(b.title)}</div>
+   <table role="presentation" cellpadding="0" cellspacing="0" style="font:14px Arial,sans-serif;color:#222">
+    <tr><td style="padding:2px 12px 2px 0;color:#7a6a80;white-space:nowrap">Closes</td><td style="padding:2px 0"><b>${esc(fmtCloses(b.closes))}</b></td></tr>
+    ${b.prebid ? `<tr><td style="padding:2px 12px 2px 0;color:#7a6a80;white-space:nowrap">Pre-bid meeting</td><td style="padding:2px 0">${esc(b.prebid)}</td></tr>` : ""}
+   </table>
+   <p style="font:14px/1.55 Arial,sans-serif;color:#333;margin:12px 0 0"><b>What it is:</b> ${esc((b.description || b.summary || "See the posting.").slice(0, 600))}</p>
+   ${b.howToGet ? `<p style="font:14px/1.55 Arial,sans-serif;color:#333;margin:8px 0 0"><b>How to get the bid packet:</b> ${esc(b.howToGet.replace(/\n/g, " ").slice(0, 400))}</p>` : ""}
+   ${b.note ? `<p style="font:14px/1.55 Arial,sans-serif;color:#3F1F46;margin:8px 0 0;background:#f6f1f7;padding:8px 10px;border-radius:6px"><b>Our note:</b> ${esc(b.note)}</p>` : ""}
+   <p style="margin:12px 0 0"><a href="${esc(b.url)}" style="font:600 14px Arial,sans-serif;color:#DA0074">Open the official posting &rarr;</a></p>
+  </td></tr>
+ </table>
+</td></tr>`;
+
+  const html = `<!doctype html><html><body style="margin:0;background:#f4f1f5">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1f5"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#ffffff;border-radius:10px">
+ <tr><td style="background:#3F1F46;border-radius:10px 10px 0 0;padding:22px 24px">
+  <div style="font:700 20px Arial,sans-serif;color:#ffffff">ListingContent Co</div>
+  <div style="font:13px Arial,sans-serif;color:#e8d8ec;margin-top:4px">Your bid list &middot; ${esc(tradeText)} &middot; week of ${esc(week)}</div>
+ </td></tr>
+ <tr><td style="padding:22px 24px 6px">
+  <p style="font:16px/1.5 Arial,sans-serif;color:#222;margin:0">Hi ${esc(name)},</p>
+  <p style="font:16px/1.5 Arial,sans-serif;color:#222;margin:10px 0 18px">${bids.length
+    ? `We found <b>${bids.length} open bid${bids.length === 1 ? "" : "s"}</b> that fit ${esc(tradeText)}. They're sorted by closing date, soonest first.`
+    : `We didn't find any open bids for ${esc(tradeText)} on the boards we checked this week. We'll keep looking and send next week's list as usual.`}</p>
+ </td></tr>
+ <tr><td style="padding:0 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${bids.map(card).join("")}</table></td></tr>
+ <tr><td style="padding:6px 24px 22px">
+  <p style="font:12px/1.5 Arial,sans-serif;color:#7a6a80;margin:0">Boards checked: ${esc(checked.join(", ") || "none")}${failed.length ? `. Couldn't reach: ${esc(failed.join(", "))}.` : "."}</p>
+  <p style="font:12px/1.5 Arial,sans-serif;color:#7a6a80;margin:8px 0 0">Summaries are for convenience. Always check the official posting and its addenda before you bid. Questions? Just reply to this email.</p>
+  <p style="font:12px/1.5 Arial,sans-serif;color:#7a6a80;margin:8px 0 0">ListingContent Co &middot; listingcontentco.com</p>
+ </td></tr>
+</table></td></tr></table></body></html>`;
+
+  const text = [`Hi ${name},`, "", bids.length ? `${bids.length} open bid${bids.length === 1 ? "" : "s"} that fit ${tradeText}, soonest closing first:` : `No open bids for ${tradeText} this week.`, "",
+    ...bids.map((b, i) => `${i + 1}. ${b.title} (${b.agency}${b.number ? ", " + b.number : ""})\n   Closes: ${fmtCloses(b.closes)}${b.prebid ? "\n   Pre-bid: " + b.prebid : ""}\n   ${b.note || ""}\n   ${b.url}`),
+    "", "Always check the official posting and its addenda before you bid."].join("\n");
+
+  return Response.json({ ok: true, count: bids.length, subject, html, text, checked, failed,
+    bids: bids.map(({ title, agency, number, closes, prebid, url, note }) => ({ title, agency, number, closes, prebid, url, note })) });
+}
+
+export function onRequestGet() {
+  return new Response("Method not allowed", { status: 405 });
+}
