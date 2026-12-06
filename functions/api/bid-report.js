@@ -165,6 +165,8 @@ async function loadEvp() {
 }
 
 const decode = (s) => String(s || "")
+  // Cloudflare hides emails on some city sites; point to the posting instead of "[email protected]".
+  .replace(/<a[^>]*__cf_email__[^>]*>[\s\S]*?<\/a>/gi, "the email listed on the official posting")
   .replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n").replace(/<[^>]+>/g, " ")
   .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&rsquo;|&lsquo;/g, "'")
   .replace(/&ldquo;|&rdquo;|&quot;/g, '"').replace(/&ndash;|&mdash;/g, "-").replace(/&#39;/g, "'")
