@@ -293,6 +293,7 @@ async function buildReport(c, boards, now) {
   const bids = hits.filter((b) => !skip.some((x) => (b.title + " " + b.summary).toLowerCase().includes(x)))
     .sort((x, y) => (x.kind === "civic" ? 0 : 1) - (y.kind === "civic" ? 0 : 1))
     .filter((b) => { const k = norm(b.title); if (k && seenT.has(k)) return false; seenT.add(k); return true; })
+    .sort((x, y) => (parseDate(x.closes) || 0) - (parseDate(y.closes) || 0))
     .slice(0, 25);
 
   await Promise.all(bids.map(async (b) => {
