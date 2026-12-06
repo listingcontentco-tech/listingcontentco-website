@@ -112,15 +112,7 @@ function note(b, now) {
   return notes.join(" ");
 }
 
-export async function onRequestPost({ request }) {
-  let body = {};
-  try { body = await request.json(); } catch (e) {}
-  if (body.key !== KEY) return new Response(JSON.stringify({ ok: false, error: "unauthorized" }), { status: 401 });
-  const c = body.customer || {};
-  const words = matchWords(c);
-  if (!words.length) return Response.json({ ok: false, error: "customer has no trades or keywords" }, { status: 400 });
-  const wanted = Array.isArray(c.sources) && c.sources.length ? SOURCES.filter((s) => c.sources.includes(s.id)) : SOURCES;
-  const now = new Date();
+async function loadBoards(wanted) {
   const checked = [], failed = [];
   const lists = await Promise.all(wanted.map(async (s) => {
     try { const l = parseList(await getText(s.base + "/bids.aspx"), s); checked.push(s.agency); return l; }
@@ -129,6 +121,20 @@ export async function onRequestPost({ request }) {
   // A board can list one bid under several categories, so keep each bid once.
   const seen = new Set();
   const all = lists.flat().filter((b) => { const k = b.source + ":" + b.id; if (seen.has(k)) return false; seen.add(k); return true; });
+  return { all, checked, failed };
+}
+
+const details = new Map();
+async function getDetail(b) {
+  if (!details.has(b.url)) details.set(b.url, getText(b.url).catch(() => ""));
+  return details.get(b.url);
+}
+
+async function buildReport(c, boards, now) {
+  const words = matchWords(c);
+  const srcIds = Array.isArray(c.sources) && c.sources.length ? c.sources : null;
+  const { checked, failed } = boards;
+  const all = boards.all.filter((b) => !srcIds || srcIds.includes(b.source)).map((b) => ({ ...b }));
   const open = all.filter((b) => /open/i.test(b.status) && (!parseDate(b.closes) || parseDate(b.closes) > now));
   const hits = open.filter((b) => {
     const hay = (" " + b.title + " " + b.summary + " ").toLowerCase();
@@ -141,7 +147,7 @@ export async function onRequestPost({ request }) {
 
   await Promise.all(bids.map(async (b) => {
     try {
-      const h = await getText(b.url);
+      const h = await getDetail(b);
       b.description = detailField(h, "Description") || b.summary;
       b.closes = detailField(h, "Closing Date/Time") || b.closes;
       b.prebid = detailField(h, "Pre-bid Meeting");
@@ -202,8 +208,39 @@ export async function onRequestPost({ request }) {
     ...bids.map((b, i) => `${i + 1}. ${b.title} (${b.agency}${b.number ? ", " + b.number : ""})\n   Closes: ${fmtCloses(b.closes)}${b.prebid ? "\n   Pre-bid: " + b.prebid : ""}\n   ${b.note || ""}\n   ${b.url}`),
     "", "Always check the official posting and its addenda before you bid."].join("\n");
 
-  return Response.json({ ok: true, count: bids.length, subject, html, text, checked, failed,
-    bids: bids.map(({ title, agency, number, closes, prebid, url, note }) => ({ title, agency, number, closes, prebid, url, note })) });
+  return { ok: true, count: bids.length, subject, html, text, checked, failed,
+    bids: bids.map(({ title, agency, number, closes, prebid, url, note }) => ({ title, agency, number, closes, prebid, url, note })) };
+}
+
+const list = (v) => Array.isArray(v) ? v : String(v || "").split(",").map((x) => x.trim()).filter(Boolean);
+
+export async function onRequestPost({ request }) {
+  let body = {};
+  try { body = await request.json(); } catch (e) {}
+  if (body.key !== KEY) return Response.json({ ok: false, error: "unauthorized" }, { status: 401 });
+  const now = new Date();
+
+  // Batch mode: rows straight from the "Customers" sheet (first row is the header).
+  if (Array.isArray(body.rows)) {
+    const rows = body.rows.slice(1).filter((r) => r && r[2] && /^true|yes|y|1$/i.test(String(r[8] || "").trim()));
+    const customers = rows.map((r) => ({ name: r[0], contact_name: r[1], email: String(r[2]).trim(), trades: list(r[3]), keywords: list(r[4]), exclude: list(r[5]), sources: list(r[6]), plan: r[7] }))
+      .filter((c) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email) && (c.trades.length || c.keywords.length));
+    const boards = await loadBoards(SOURCES);
+    const reports = [];
+    for (const c of customers) {
+      const r = await buildReport(c, boards, now);
+      reports.push({ email: c.email, business: c.name || "", count: r.count, subject: r.subject, html: r.html, text: r.text });
+    }
+    return Response.json({ ok: true, customers: customers.length, reports, checked: boards.checked, failed: boards.failed });
+  }
+
+  // Single mode: one customer profile.
+  const c = body.customer || {};
+  c.trades = list(c.trades); c.keywords = list(c.keywords); c.exclude = list(c.exclude); c.sources = list(c.sources);
+  if (!matchWords(c).length) return Response.json({ ok: false, error: "customer has no trades or keywords" }, { status: 400 });
+  const wanted = c.sources.length ? SOURCES.filter((s) => c.sources.includes(s.id)) : SOURCES;
+  const r = await buildReport(c, await loadBoards(wanted), now);
+  return Response.json(r);
 }
 
 export function onRequestGet() {
