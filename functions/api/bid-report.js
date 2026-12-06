@@ -410,7 +410,7 @@ export async function onRequestGet({ request, env }) {
   if (u.searchParams.get("key") !== KEY) return new Response("Method not allowed", { status: 405 });
   if (u.searchParams.get("probe") === "report") {
     // Dry run for one made-up profile: returns the matches, sends nothing.
-    const c = { name: u.searchParams.get("name") || "Test", contact_name: u.searchParams.get("contact") || "there", trades: list(u.searchParams.get("trades")), keywords: [], exclude: [], sources: list(u.searchParams.get("sources")) };
+    const c = { name: u.searchParams.get("name") || "Test", contact_name: u.searchParams.get("contact") || "there", trades: list(u.searchParams.get("trades")), keywords: list(u.searchParams.get("keywords")), exclude: list(u.searchParams.get("exclude")), sources: list(u.searchParams.get("sources")) };
     const wanted = c.sources.length ? SOURCES.filter((x) => c.sources.includes(x.id)) : SOURCES;
     const key = (env && (env.SAM_API_KEY || env.sam_api_key)) || "";
     const useEvp = !c.sources.length || c.sources.some((x) => /^nc-evp/.test(x));
