@@ -83,6 +83,7 @@ async function loadSam(key, now) {
   for (let page = 0; page < 4; page++) {
     const q = new URLSearchParams({ api_key: key, postedFrom: from, postedTo: to, ptype: "o,k", limit: "1000", offset: String(page) });
     const r = await fetch("https://api.sam.gov/opportunities/v2/search?" + q, { headers: { "User-Agent": UA, Accept: "application/json" } });
+    if (r.status === 429) throw new Error("SAM.gov daily limit reached; try again tomorrow");
     if (!r.ok) throw new Error("SAM.gov " + r.status);
     const data = await r.json();
     const list = data.opportunitiesData || [];
