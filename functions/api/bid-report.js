@@ -216,7 +216,11 @@ const list = (v) => Array.isArray(v) ? v : String(v || "").split(",").map((x) =>
 
 export async function onRequestPost({ request }) {
   let body = {};
-  try { body = await request.json(); } catch (e) {}
+  const type = request.headers.get("content-type") || "";
+  try {
+    if (type.includes("application/json")) body = await request.json();
+    else { const f = Object.fromEntries(await request.formData()); body = { key: f.key, customer: f }; }
+  } catch (e) {}
   if (body.key !== KEY) return Response.json({ ok: false, error: "unauthorized" }, { status: 401 });
   const now = new Date();
 
