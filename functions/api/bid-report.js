@@ -61,6 +61,50 @@ const TRIAD_BUYERS = [
 const TRIAD_PLACES = /\b(greensboro|winston-salem|winston salem|high point|kernersville|guilford|forsyth|alamance|burlington|lexington|thomasville|asheboro|randolph|davidson county|davie|rockingham county|reidsville|eden|mebane|stokes|surry|yadkin|clemmons|jamestown|oak ridge|summerfield|archdale|uncsa|unc school of the arts|uncg|unc greensboro|a&t|winston-salem state)\b/i;
 const titleCase = (s) => String(s || "").toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\bOf\b/g, "of").replace(/\bUnc\b/g, "UNC").replace(/\bAbc\b/g, "ABC").replace(/\bNc\b/g, "NC");
 
+// Federal bids (SAM.gov). Needs a free SAM.gov public API key saved in Cloudflare
+// as the secret SAM_API_KEY. A personal key allows about 10 calls a day, so the
+// week's notices are fetched once (at most 4 calls) and cached for 20 hours.
+// Each trade's usual NAICS codes, so federal notices match even when the title is vague.
+const TRADE_NAICS = {
+  cleaning: ["561720", "561790"], mowing: ["561730"], painting: ["238320"], roofing: ["238160"],
+  fencing: ["238990"], flooring: ["238330"], hvac: ["238220"], plumbing: ["238220"], electrical: ["238210"],
+  "general repairs": ["236220", "236118", "238990"],
+};
+const mdy = (d) => String(d.getUTCMonth() + 1).padStart(2, "0") + "/" + String(d.getUTCDate()).padStart(2, "0") + "/" + d.getUTCFullYear();
+
+async function loadSam(key, now) {
+  if (!key) throw new Error("no SAM.gov key yet");
+  const day = now.toISOString().slice(0, 10);
+  const cacheKey = new Request("https://listingcontentco.com/__cache/sam-week?d=" + day);
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  if (cache) { const hit = await cache.match(cacheKey); if (hit) return hit.json(); }
+  const from = mdy(new Date(now - 7 * 86400000)), to = mdy(now);
+  const notes = [];
+  for (let page = 0; page < 4; page++) {
+    const q = new URLSearchParams({ api_key: key, postedFrom: from, postedTo: to, ptype: "o,k", limit: "1000", offset: String(page) });
+    const r = await fetch("https://api.sam.gov/opportunities/v2/search?" + q, { headers: { "User-Agent": UA, Accept: "application/json" } });
+    if (!r.ok) throw new Error("SAM.gov " + r.status);
+    const data = await r.json();
+    const list = data.opportunitiesData || [];
+    for (const o of list) {
+      if (o.active && String(o.active).toLowerCase() === "no") continue;
+      const pop = o.placeOfPerformance || {};
+      const st = (pop.state && pop.state.code) || "", city = (pop.city && pop.city.name) || "";
+      const agency = String(o.fullParentPathName || o.department || "Federal").split(".").filter(Boolean).slice(-1)[0] || "Federal";
+      notes.push({
+        kind: "sam", source: "federal", state: st.toUpperCase(), agency: titleCase(agency) + " (federal)", id: o.noticeId,
+        url: "https://sam.gov/opp/" + o.noticeId + "/view", title: decode(o.title), number: decode(o.solicitationNumber),
+        naics: String(o.naicsCode || ""), status: "Open",
+        closes: o.responseDeadLine ? new Date(o.responseDeadLine).toLocaleString("en-US", { timeZone: "America/New_York", month: "numeric", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }).replace(",", "") : "",
+        summary: [o.type, city && st ? `Work in ${city}, ${st}` : st ? `Work in ${st}` : "", o.typeOfSetAsideDescription ? `Set-aside: ${o.typeOfSetAsideDescription}` : ""].filter(Boolean).join(". "),
+      });
+    }
+    if (list.length < 1000) break;
+  }
+  if (cache) await cache.put(cacheKey, new Response(JSON.stringify(notes), { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=72000" } }));
+  return notes;
+}
+
 async function loadEvp() {
   const jar = {};
   const take = (r) => {
@@ -199,7 +243,7 @@ function note(b, now) {
   return notes.join(" ");
 }
 
-async function loadBoards(wanted, withEvp = true) {
+async function loadBoards(wanted, withEvp = true, samKey = "", now = new Date(), withSam = true) {
   const checked = [], failed = [];
   const jobs = wanted.map(async (s) => {
     try { const l = parseList(await getText(s.base + "/bids.aspx"), s); checked.push(s.agency); return l; }
@@ -207,6 +251,8 @@ async function loadBoards(wanted, withEvp = true) {
   });
   if (withEvp) jobs.push(loadEvp().then((l) => { checked.push("NC statewide bid site (eVP)"); return l; })
     .catch((e) => { failed.push("NC statewide bid site (eVP)"); return []; }));
+  if (withSam) jobs.push(loadSam(samKey, now).then((l) => { checked.push("Federal bids (SAM.gov)"); return l; })
+    .catch((e) => { if (samKey) failed.push("Federal bids (SAM.gov)"); return []; }));
   const lists = await Promise.all(jobs);
   // A board can list one bid under several categories, so keep each bid once.
   const seen = new Set();
@@ -224,11 +270,18 @@ async function buildReport(c, boards, now) {
   const words = matchWords(c);
   const srcIds = Array.isArray(c.sources) && c.sources.length ? c.sources : null;
   const { checked, failed } = boards;
-  const all = boards.all.filter((b) => srcIds ? srcIds.includes(b.source) || (b.source === "nc-evp" && srcIds.includes("nc-evp-statewide"))
+  // Boards column: blank = local boards + Triad on eVP + federal work in NC.
+  // Tokens: a board id, "nc-evp", "nc-evp-statewide", "federal" (NC), "federal-VA" (one state), "federal-all".
+  const fedStates = srcIds ? srcIds.filter((x) => /^federal/.test(x)).map((x) => x === "federal" ? "NC" : x.slice(8).toUpperCase()) : ["NC"];
+  const fedOk = (b) => fedStates.includes("ALL") || fedStates.includes(b.state);
+  const all = boards.all.filter((b) => b.source === "federal" ? fedOk(b)
+    : srcIds ? srcIds.includes(b.source) || (b.source === "nc-evp" && srcIds.includes("nc-evp-statewide"))
     : b.source !== "nc-evp-statewide").map((b) => ({ ...b }));
+  const naics = new Set((c.trades || []).flatMap((t) => TRADE_NAICS[String(t).toLowerCase().trim()] || []));
   const open = all.filter((b) => /open/i.test(b.status) && (!parseDate(b.closes) || parseDate(b.closes) > now));
   const hits = open.filter((b) => {
     const hay = (" " + b.title + " " + b.summary + " ").toLowerCase();
+    if (b.kind === "sam" && naics.has(b.naics)) return true;
     return words.some((w) => hay.includes(w));
   });
   // Exclude what this customer said to skip (e.g. "truck", "software").
@@ -312,7 +365,8 @@ async function buildReport(c, boards, now) {
 
 const list = (v) => Array.isArray(v) ? v : String(v || "").split(",").map((x) => x.trim()).filter(Boolean);
 
-export async function onRequestPost({ request }) {
+export async function onRequestPost({ request, env }) {
+  const samKey = (env && env.SAM_API_KEY) || "";
   let body = {};
   const type = request.headers.get("content-type") || "";
   try {
@@ -327,7 +381,7 @@ export async function onRequestPost({ request }) {
     const rows = body.rows.slice(1).filter((r) => r && r[2] && /^true|yes|y|1$/i.test(String(r[8] || "").trim()));
     const customers = rows.map((r) => ({ name: r[0], contact_name: r[1], email: String(r[2]).trim(), trades: list(r[3]), keywords: list(r[4]), exclude: list(r[5]), sources: list(r[6]), plan: r[7] }))
       .filter((c) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email) && (c.trades.length || c.keywords.length));
-    const boards = await loadBoards(SOURCES);
+    const boards = await loadBoards(SOURCES, true, samKey, now);
     const reports = [];
     for (const c of customers) {
       const r = await buildReport(c, boards, now);
@@ -342,14 +396,26 @@ export async function onRequestPost({ request }) {
   if (!matchWords(c).length) return Response.json({ ok: false, error: "customer has no trades or keywords" }, { status: 400 });
   const wanted = c.sources.length ? SOURCES.filter((s) => c.sources.includes(s.id)) : SOURCES;
   const useEvp = !c.sources.length || c.sources.some((x) => /^nc-evp/.test(x));
-  const r = await buildReport(c, await loadBoards(wanted, useEvp), now);
+  const useSam = !c.sources.length || c.sources.some((x) => /^federal/.test(x));
+  const r = await buildReport(c, await loadBoards(wanted, useEvp, samKey, now, useSam), now);
   return Response.json(r);
 }
 
 // Owner check: GET ?key=...&probe=evp shows what the eVP reader sees.
-export async function onRequestGet({ request }) {
+export async function onRequestGet({ request, env }) {
   const u = new URL(request.url);
   if (u.searchParams.get("key") !== KEY) return new Response("Method not allowed", { status: 405 });
+  if (u.searchParams.get("probe") === "sam") {
+    const key = (env && env.SAM_API_KEY) || "";
+    if (!key) return Response.json({ ok: false, error: "SAM_API_KEY is not set yet" });
+    try {
+      const l = await loadSam(key, new Date());
+      const byState = {};
+      for (const b of l) byState[b.state || "?"] = (byState[b.state || "?"] || 0) + 1;
+      return Response.json({ ok: true, total: l.length, nc: l.filter((b) => b.state === "NC").length, byState,
+        sample: l.slice(0, 5).map(({ agency, title, closes, state, naics }) => ({ agency, title, closes, state, naics })) });
+    } catch (e) { return Response.json({ ok: false, error: String(e && e.message || e) }); }
+  }
   if (u.searchParams.get("probe") === "evp") {
     try {
       const l = await loadEvp();
