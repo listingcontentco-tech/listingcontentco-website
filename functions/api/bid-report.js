@@ -369,7 +369,7 @@ async function buildReport(c, boards, now) {
 const list = (v) => Array.isArray(v) ? v : String(v || "").split(",").map((x) => x.trim()).filter(Boolean);
 
 export async function onRequestPost({ request, env }) {
-  const samKey = (env && env.SAM_API_KEY) || "";
+  const samKey = (env && (env.SAM_API_KEY || env.sam_api_key)) || "";
   let body = {};
   const type = request.headers.get("content-type") || "";
   try {
@@ -412,14 +412,14 @@ export async function onRequestGet({ request, env }) {
     // Dry run for one made-up profile: returns the matches, sends nothing.
     const c = { name: "Test", trades: list(u.searchParams.get("trades")), keywords: [], exclude: [], sources: list(u.searchParams.get("sources")) };
     const wanted = c.sources.length ? SOURCES.filter((x) => c.sources.includes(x.id)) : SOURCES;
-    const key = (env && env.SAM_API_KEY) || "";
+    const key = (env && (env.SAM_API_KEY || env.sam_api_key)) || "";
     const useEvp = !c.sources.length || c.sources.some((x) => /^nc-evp/.test(x));
     const useSam = !c.sources.length || c.sources.some((x) => /^federal/.test(x));
     const r = await buildReport(c, await loadBoards(wanted, useEvp, key, new Date(), useSam), new Date());
     return Response.json({ count: r.count, checked: r.checked, failed: r.failed, bids: r.bids.map(({ title, agency, closes }) => ({ title, agency, closes })) });
   }
   if (u.searchParams.get("probe") === "sam") {
-    const key = (env && env.SAM_API_KEY) || "";
+    const key = (env && (env.SAM_API_KEY || env.sam_api_key)) || "";
     if (!key) return Response.json({ ok: false, error: "SAM_API_KEY is not set yet" });
     try {
       const l = await loadSam(key, new Date());
