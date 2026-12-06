@@ -410,13 +410,14 @@ export async function onRequestGet({ request, env }) {
   if (u.searchParams.get("key") !== KEY) return new Response("Method not allowed", { status: 405 });
   if (u.searchParams.get("probe") === "report") {
     // Dry run for one made-up profile: returns the matches, sends nothing.
-    const c = { name: "Test", trades: list(u.searchParams.get("trades")), keywords: [], exclude: [], sources: list(u.searchParams.get("sources")) };
+    const c = { name: u.searchParams.get("name") || "Test", contact_name: u.searchParams.get("contact") || "there", trades: list(u.searchParams.get("trades")), keywords: [], exclude: [], sources: list(u.searchParams.get("sources")) };
     const wanted = c.sources.length ? SOURCES.filter((x) => c.sources.includes(x.id)) : SOURCES;
     const key = (env && (env.SAM_API_KEY || env.sam_api_key)) || "";
     const useEvp = !c.sources.length || c.sources.some((x) => /^nc-evp/.test(x));
     const useSam = !c.sources.length || c.sources.some((x) => /^federal/.test(x));
     const r = await buildReport(c, await loadBoards(wanted, useEvp, key, new Date(), useSam), new Date());
-    return Response.json({ count: r.count, checked: r.checked, failed: r.failed, bids: r.bids.map(({ title, agency, closes }) => ({ title, agency, closes })) });
+    if (u.searchParams.get("format") === "html") return new Response(r.html, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+    return Response.json({ count: r.count, subject: r.subject, checked: r.checked, failed: r.failed, bids: r.bids.map(({ title, agency, closes, prebid }) => ({ title, agency, closes, prebid })) });
   }
   if (u.searchParams.get("probe") === "sam") {
     const key = (env && (env.SAM_API_KEY || env.sam_api_key)) || "";
