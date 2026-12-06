@@ -32,6 +32,93 @@ const TRADES = {
 
 const UA = "Mozilla/5.0 (compatible; ListingContentCoBidFinder/1.0; +https://listingcontentco.com)";
 
+// North Carolina's statewide bid site (eVP). Cities, counties, school systems,
+// colleges and state agencies all post here. "nc-evp" keeps the Piedmont Triad
+// buyers below; "nc-evp-statewide" (opt-in per customer) keeps every NC buyer.
+const EVP = "https://evp.nc.gov";
+const TRIAD_BUYERS = [
+  "ALAMANCE COMMUNITY COLLEGE", "ALAMANCE COUNTY TRANSPORTATION AUTHORITY", "ALAMANCE-BURLINGTON SCHOOL SYSTEM",
+  "ASHEBORO CITY SCHOOLS", "CASWELL COUNTY SCHOOLS", "CITY OF ASHEBORO", "CITY OF BURLINGTON", "CITY OF EDEN",
+  "CITY OF GRAHAM", "CITY OF GREENSBORO", "CITY OF HIGH POINT", "CITY OF LEXINGTON", "CITY OF MEBANE",
+  "CITY OF MOUNT AIRY", "CITY OF REIDSVILLE", "CITY OF THOMASVILLE", "CITY OF WINSTON-SALEM", "COUNTY OF ALAMANCE",
+  "COUNTY OF CASWELL", "COUNTY OF DAVIDSON", "COUNTY OF DAVIE", "COUNTY OF FORSYTH", "COUNTY OF GUILFORD",
+  "COUNTY OF RANDOLPH", "COUNTY OF ROCKINGHAM", "COUNTY OF STOKES", "COUNTY OF SURRY", "COUNTY OF YADKIN",
+  "DAVIDSON COUNTY BOARD OF EDUCATION", "DAVIDSON-DAVIE COMMUNITY COLLEGE", "DAVIE COUNTY BOARD OF EDUCATION",
+  "ELKIN CITY SCHOOLS", "FORSYTH TECHNICAL COMMUNITY COLLEGE", "GREENSBORO ABC BOARD", "GUILFORD COUNTY SCHOOLS",
+  "GUILFORD TECHNICAL COMMUNITY COLLEGE", "GUILFORD TECHNICAL DESIGN CONSTRUCTION", "HIGH POINT MARKET AUTHORITY",
+  "HOUSING AUTHORITY OF THE CITY OF WINSTON-SALEM", "LEXINGTON CITY SCHOOLS", "MOUNT AIRY CITY SCHOOLS",
+  "NORTH CAROLINA AGRICULTURE AND TECHNICAL STATE UNIVERSITY", "PIEDMONT AUTHORITY FOR REGIONAL TRANSPORTATION",
+  "PIEDMONT TRIAD REGIONAL COUNCIL", "PIEDMONT TRIAD REGIONAL WATER AUTHORITY", "RANDOLPH COMMUNITY COLLEGE",
+  "RANDOLPH COUNTY BOARD OF EDUCATION", "RANDOLPH COUNTY SCHOOLS CHILD NUTRITION DEPT", "ROCKINGHAM COMMUNITY COLLEGE",
+  "ROCKINGHAM COUNTY SCHOOLS", "STOKES COUNTY BOARD OF EDUCATION", "SURRY COMMUNITY COLLEGE",
+  "SURRY COUNTY BOARD OF EDUCATION", "THE EXPERIENTIAL SCHOOL OF GREENSBORO", "THOMASVILLE CITY SCHOOLS",
+  "TOWN OF KERNERSVILLE", "TOWN OF MOCKSVILLE", "TOWN OF STOKESDALE", "TOWN OF SUMMERFIELD", "TOWN OF WALKERTOWN",
+  "UNC - GREENSBORO", "VILLAGE OF ALAMANCE", "VILLAGE OF CLEMMONS", "WINSTON SALEM STATE UNIVERSITY",
+  "WINSTON-SALEM/FORSYTH COUNTY SCHOOLS", "YADKIN COUNTY BOARD OF EDUCATION", "TOWN OF JAMESTOWN", "TOWN OF OAK RIDGE",
+  "TOWN OF LEWISVILLE", "TOWN OF KING", "CITY OF ARCHDALE", "CITY OF TRINITY", "TOWN OF GIBSONVILLE", "TOWN OF WHITSETT",
+];
+// State offices that post for many places: keep their bids when the text names a Triad place.
+const TRIAD_PLACES = /\b(greensboro|winston-salem|winston salem|high point|kernersville|guilford|forsyth|alamance|burlington|lexington|thomasville|asheboro|randolph|davidson county|davie|rockingham county|reidsville|eden|mebane|stokes|surry|yadkin|clemmons|jamestown|oak ridge|summerfield|archdale|uncsa|unc school of the arts|uncg|unc greensboro|a&t|winston-salem state)\b/i;
+const titleCase = (s) => String(s || "").toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()).replace(/\bOf\b/g, "of").replace(/\bUnc\b/g, "UNC").replace(/\bAbc\b/g, "ABC").replace(/\bNc\b/g, "NC");
+
+async function loadEvp() {
+  const jar = {};
+  const take = (r) => {
+    const list = typeof r.headers.getSetCookie === "function" ? r.headers.getSetCookie()
+      : String(r.headers.get("set-cookie") || "").split(/,(?=\s*[^;,=\s]+=)/);
+    for (const c of list) { const kv = c.split(";")[0]; const i = kv.indexOf("="); if (i > 0) jar[kv.slice(0, i).trim()] = kv.slice(i + 1).trim(); }
+  };
+  const cookie = () => Object.entries(jar).map(([k, v]) => k + "=" + v).join("; ");
+  const hdr = (extra) => ({ "User-Agent": UA, "Cookie": cookie(), ...(extra || {}) });
+
+  let r = await fetch(EVP + "/solicitations/?status=0", { headers: hdr({ Accept: "text/html" }) });
+  if (!r.ok) throw new Error("evp page " + r.status);
+  take(r);
+  const page = await r.text();
+  const lay = page.match(/data-view-layouts="([^"]+)"/);
+  const getUrl = page.match(/data-get-url="([^"]+)"/);
+  if (!lay || !getUrl) throw new Error("evp grid not found");
+  const layouts = JSON.parse(atob(decode(lay[1])));
+  const conf = layouts[0];
+
+  r = await fetch(EVP + "/_layout/tokenhtml?_=" + Date.now(), { headers: hdr({ Accept: "text/html" }) });
+  take(r);
+  const tok = (await r.text()).match(/value="([^"]+)"/);
+  if (!tok) throw new Error("evp token not found");
+
+  const rows = [];
+  for (let pageNo = 1; pageNo <= 12; pageNo++) {
+    r = await fetch(EVP + decode(getUrl[1]), {
+      method: "POST",
+      headers: hdr({ "Content-Type": "application/json; charset=utf-8", "Accept": "application/json", "X-Requested-With": "XMLHttpRequest", "__RequestVerificationToken": tok[1] }),
+      body: JSON.stringify({ base64SecureConfiguration: conf.Base64SecureConfiguration, sortExpression: conf.SortExpression || "evp_posteddate DESC",
+        search: null, page: pageNo, pageSize: 50, pagingCookie: "", filter: null, metaFilter: "3=0", nlSearchFilter: null, timezoneOffset: 300, customParameters: [] }),
+    });
+    take(r);
+    if (!r.ok) throw new Error("evp grid " + r.status);
+    const data = await r.json();
+    const recs = data.Records || [];
+    for (const rec of recs) {
+      const a = {};
+      for (const at of rec.Attributes || []) a[at.Name] = at.DisplayValue != null ? at.DisplayValue : (at.Value && at.Value.Name) || at.Value;
+      rows.push({ id: rec.Id, ...a });
+    }
+    if (!data.MoreRecords || !recs.length) break;
+  }
+  const out = [];
+  for (const x of rows) {
+    const dept = String(x.owningbusinessunit || "").toUpperCase().trim();
+    const title = decode(x.evp_name), desc = decode(x.evp_description);
+    const triad = TRIAD_BUYERS.includes(dept) || ((/SYSTEM OFFICE|CONSTRUCTION OFFICE|DEPARTMENT OF|STATE OF NC/.test(dept)) && TRIAD_PLACES.test(title + " " + desc));
+    out.push({
+      kind: "evp", source: triad ? "nc-evp" : "nc-evp-statewide", agency: titleCase(dept) || "NC eVP", id: x.id,
+      url: EVP + "/solicitations/details/?id=" + x.id, title, number: decode(x.evp_solicitationnbr),
+      summary: desc.slice(0, 400), description: desc, status: decode(x.statuscode), closes: decode(x.evp_opendate),
+    });
+  }
+  return out;
+}
+
 const decode = (s) => String(s || "")
   .replace(/<br\s*\/?>/gi, "\n").replace(/<\/p>/gi, "\n").replace(/<[^>]+>/g, " ")
   .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&rsquo;|&lsquo;/g, "'")
@@ -70,7 +157,7 @@ function parseList(html, src) {
     const plain = [...titleDiv.matchAll(/<span>((?:(?!<span>)[\s\S])*?)<\/span>\s*(?:<\/div>|$)/gi)];
     const sum = plain.length ? plain[plain.length - 1] : null;
     out.push({
-      source: src.id, agency: src.agency, id: a[2],
+      kind: "civic", source: src.id, agency: src.agency, id: a[2],
       url: src.base + "/bids.aspx?bidID=" + a[2],
       title: decode(a[3]), number: no ? decode(no[1]) : "",
       summary: sum ? decode(sum[1]).replace(/\.\.\.\s*\[\s*Read on.*$/is, "...").trim() : "",
@@ -112,12 +199,15 @@ function note(b, now) {
   return notes.join(" ");
 }
 
-async function loadBoards(wanted) {
+async function loadBoards(wanted, withEvp = true) {
   const checked = [], failed = [];
-  const lists = await Promise.all(wanted.map(async (s) => {
+  const jobs = wanted.map(async (s) => {
     try { const l = parseList(await getText(s.base + "/bids.aspx"), s); checked.push(s.agency); return l; }
     catch (e) { failed.push(s.agency); return []; }
-  }));
+  });
+  if (withEvp) jobs.push(loadEvp().then((l) => { checked.push("NC statewide bid site (eVP)"); return l; })
+    .catch((e) => { failed.push("NC statewide bid site (eVP)"); return []; }));
+  const lists = await Promise.all(jobs);
   // A board can list one bid under several categories, so keep each bid once.
   const seen = new Set();
   const all = lists.flat().filter((b) => { const k = b.source + ":" + b.id; if (seen.has(k)) return false; seen.add(k); return true; });
@@ -134,7 +224,8 @@ async function buildReport(c, boards, now) {
   const words = matchWords(c);
   const srcIds = Array.isArray(c.sources) && c.sources.length ? c.sources : null;
   const { checked, failed } = boards;
-  const all = boards.all.filter((b) => !srcIds || srcIds.includes(b.source)).map((b) => ({ ...b }));
+  const all = boards.all.filter((b) => srcIds ? srcIds.includes(b.source) || (b.source === "nc-evp" && srcIds.includes("nc-evp-statewide"))
+    : b.source !== "nc-evp-statewide").map((b) => ({ ...b }));
   const open = all.filter((b) => /open/i.test(b.status) && (!parseDate(b.closes) || parseDate(b.closes) > now));
   const hits = open.filter((b) => {
     const hay = (" " + b.title + " " + b.summary + " ").toLowerCase();
@@ -143,9 +234,16 @@ async function buildReport(c, boards, now) {
   // Exclude what this customer said to skip (e.g. "truck", "software").
   const DEFAULT_SKIP = ["design services", "engineering services", "architectural services", "consulting services", "software", "truck", "vehicle"];
   const skip = DEFAULT_SKIP.concat((c.exclude || []).map((x) => String(x).toLowerCase()));
-  const bids = hits.filter((b) => !skip.some((x) => (b.title + " " + b.summary).toLowerCase().includes(x))).slice(0, 25);
+  // The same bid can be on a city's own board and on eVP: keep the city's copy.
+  const norm = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\b(rfp|rfq|ifb|bid|no|number|request for (proposals?|qualifications|bids?)|invitation (for|to) bid)\b/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+  const seenT = new Set();
+  const bids = hits.filter((b) => !skip.some((x) => (b.title + " " + b.summary).toLowerCase().includes(x)))
+    .sort((x, y) => (x.kind === "civic" ? 0 : 1) - (y.kind === "civic" ? 0 : 1))
+    .filter((b) => { const k = norm(b.title); if (k && seenT.has(k)) return false; seenT.add(k); return true; })
+    .slice(0, 25);
 
   await Promise.all(bids.map(async (b) => {
+    if (b.kind !== "civic") { b.note = note(b, now); return; }
     try {
       const h = await getDetail(b);
       b.description = detailField(h, "Description") || b.summary;
@@ -243,10 +341,24 @@ export async function onRequestPost({ request }) {
   c.trades = list(c.trades); c.keywords = list(c.keywords); c.exclude = list(c.exclude); c.sources = list(c.sources);
   if (!matchWords(c).length) return Response.json({ ok: false, error: "customer has no trades or keywords" }, { status: 400 });
   const wanted = c.sources.length ? SOURCES.filter((s) => c.sources.includes(s.id)) : SOURCES;
-  const r = await buildReport(c, await loadBoards(wanted), now);
+  const useEvp = !c.sources.length || c.sources.some((x) => /^nc-evp/.test(x));
+  const r = await buildReport(c, await loadBoards(wanted, useEvp), now);
   return Response.json(r);
 }
 
-export function onRequestGet() {
+// Owner check: GET ?key=...&probe=evp shows what the eVP reader sees.
+export async function onRequestGet({ request }) {
+  const u = new URL(request.url);
+  if (u.searchParams.get("key") !== KEY) return new Response("Method not allowed", { status: 405 });
+  if (u.searchParams.get("probe") === "evp") {
+    try {
+      const l = await loadEvp();
+      const triad = l.filter((b) => b.source === "nc-evp");
+      const depts = {};
+      for (const b of l) depts[b.agency] = (depts[b.agency] || 0) + 1;
+      return Response.json({ ok: true, total: l.length, triad: triad.length, open: l.filter((b) => /open/i.test(b.status)).length,
+        triadBids: triad.map(({ agency, title, closes, status }) => ({ agency, title, closes, status })), depts });
+    } catch (e) { return Response.json({ ok: false, error: String(e && e.message || e) }); }
+  }
   return new Response("Method not allowed", { status: 405 });
 }
