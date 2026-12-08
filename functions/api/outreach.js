@@ -251,7 +251,16 @@ async function reply(body, env) {
 
 export async function onRequestPost({ request, env }) {
   let body = {};
-  try { body = await request.json(); } catch (e) { return Response.json({ ok: false, error: "send JSON" }, { status: 400 }); }
+  try {
+    const type = request.headers.get("content-type") || "";
+    body = type.includes("application/json") ? await request.json() : Object.fromEntries(await request.formData());
+  } catch (e) { return Response.json({ ok: false, error: "send JSON or a form" }, { status: 400 }); }
+  // Zoho gives the message as HTML: keep its text.
+  if (body.text && /<[a-z][\s\S]*>/i.test(body.text)) body.text = String(body.text)
+    .replace(/<(style|script)[\s\S]*?<\/\1>/gi, " ").replace(/<blockquote[\s\S]*$/i, " ")
+    .replace(/<br\s*\/?>|<\/(p|div|li|tr)>/gi, "\n").replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&rsquo;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
   if (body.key !== KEY) return Response.json({ ok: false, error: "unauthorized" }, { status: 401 });
   // Make sends sheet rows as JSON text from its "Transform to JSON" module.
   for (const k of ["rows", "dne"]) if (typeof body[k] === "string") { try { body[k] = JSON.parse(body[k]); } catch (e) { body[k] = []; } }
