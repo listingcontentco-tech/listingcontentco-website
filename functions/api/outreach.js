@@ -171,10 +171,13 @@ async function plan(body, env) {
   if (paused(date)) { out.note = "holiday pause: nothing goes out"; return out; }
   const boardsCache = { __samKey: (env && (env.SAM_API_KEY || env.sam_api_key)) || "" };
   let newLeft = dailyNew(date);
+  // An email that appears on more than one row is only ever emailed from its first row.
+  const firstRowOf = {};
+  rows.forEach((r, i) => { const e = lc(cell(r, "email")); if (e && !(e in firstRowOf)) firstRowOf[e] = i; });
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i], rowNumber = i + 2, email = lc(cell(r, "email")), status = lc(cell(r, "status"));
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) continue;
-    if (dne.has(email)) continue;
+    if (dne.has(email) || firstRowOf[email] !== i) continue;
     // Rule 11: five days after a free list, if they've gone quiet, ask once whether they want it every week.
     if (status === "replied" && !has(r, "weekly-ask") && !has(r, "50off")) {
       const sent = tagDate(r, "2ndweek") || tagDate(r, "freelist");
