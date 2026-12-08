@@ -296,7 +296,7 @@ function note(b, now) {
     else notes.push(`${days} days to put a bid together.`);
   }
   if (b.prebid) {
-    if (/mandatory|required/i.test(b.prebid + " " + b.description)) notes.push("Pre-bid meeting looks mandatory: miss it and you can't bid.");
+    if (/(^|[^-\w])(mandatory|required)/i.test((b.prebid + " " + b.description).replace(/non[- ]?mandatory/gi, ""))) notes.push("Pre-bid meeting looks mandatory: miss it and you can't bid.");
     else notes.push("There's a pre-bid meeting. Going is the best way to see the job and meet the buyer.");
   }
   if (/insurance|bond/i.test(b.description)) notes.push("Mentions insurance or bonding: check you have it.");
