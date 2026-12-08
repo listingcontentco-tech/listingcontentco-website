@@ -253,7 +253,7 @@ export async function onRequestPost({ request, env }) {
   let body = {};
   try {
     const type = request.headers.get("content-type") || "";
-    body = type.includes("application/json") ? await request.json() : Object.fromEntries(await request.formData());
+    body = /form-urlencoded|multipart/.test(type) ? Object.fromEntries(await request.formData()) : await request.json();
   } catch (e) { return Response.json({ ok: false, error: "send JSON or a form" }, { status: 400 }); }
   // Zoho gives the message as HTML: keep its text.
   if (body.text && /<[a-z][\s\S]*>/i.test(body.text)) body.text = String(body.text)
