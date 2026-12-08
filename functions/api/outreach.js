@@ -25,8 +25,15 @@ const NEW_FU_TEXT_APPROVED = true; // Dec 8: Byron said to follow what the data 
 const LATER_DAYS = 30;     // "not now": check back once after 30 days
 const WEEKLY_ASK_DAYS = 5; // "want this every week?": 5 days after their free list, if they went quiet
 const PRICES = ["$99", "$199", "$349", "$49.50", "$99.50", "$174.50"]; // plan prices and 50%-off first months
-const FOOT = 'BJ\nListingContent Co\n5164 Reidsville Rd, Walkertown, NC 27051\n\nReply "stop" and I won\'t email you again.';
-const SIGN = "BJ\nListingContent Co";
+// Byron's mailing address (required in marketing email). PMB: his box number at the store, once he gives it.
+const PMB = "";
+const ADDRESS = `5164 Reidsville Rd${PMB ? " PMB " + PMB : ""}, Walkertown, NC 27051`;
+// Zero-width spaces between the parts, so Gmail is less likely to turn the address into a map link.
+// They don't show, so it still reads as the full address.
+const ADDRESS_NOLINK = ADDRESS.replace(/ /g, "\u200b \u200b").replace(/(\d)(\d)/g, "$1\u200b$2").replace(/,/g, "\u200b,");
+const SIGN = "BJ Thomas\nListingContent Co";
+const STOP_LINE = 'Reply "stop" and I won\'t email you again.';
+const FOOT = `${SIGN}\n\n${STOP_LINE}\n${ADDRESS_NOLINK}`;
 const BYRON = "byron@listingcontentco.com";
 const ACC = "6343690000000008002"; // Zoho Mail account of byron@listingcontentco.com
 // Ready-made Zoho Mail API request bodies, so Make only passes them through.
@@ -111,6 +118,55 @@ async function countBids(r, now, boardsCache) {
 }
 
 // ---------- first email: built from this week's live bids ----------
+// What kind of work a bid is, in a couple of plain words, from its title.
+const WORK = [
+  [/pressure ?wash|power ?wash/i, "Pressure washing"], [/window clean/i, "Window cleaning"], [/janitor|custodi|cleaning/i, "Janitorial"],
+  [/mow|grass|turf|grounds|landscap/i, "Mowing and grounds"], [/tree (trim|remov|serv)/i, "Tree work"], [/roof/i, "Roofing"],
+  [/hvac|heating|air condition|chiller|boiler|mechanical/i, "HVAC"], [/electric|lighting|generator/i, "Electrical"],
+  [/plumb|backflow|water heater/i, "Plumbing"], [/paint/i, "Painting"], [/floor|carpet|tile/i, "Flooring"], [/fenc/i, "Fencing"],
+  [/renovat|repair|upfit|construct/i, "Repairs and renovation"],
+];
+const workOf = (title, word) => (WORK.find(([re]) => re.test(title)) || [null, word.charAt(0).toUpperCase() + word.slice(1)])[1];
+const shortAgency = (a) => String(a || "").replace(/\s*\(federal\)$/, "").replace(/^Department of /i, "Dept. of ").replace(/\bDepartment of\b/gi, "Dept. of").replace(/\s+/g, " ").trim();
+const SHORT_STATE = { NC: "NC", SC: "SC" };
+// "Janitorial Services Base+4 - Florence SC" -> "Florence, SC"; "Janitorial Services at Cohen Campbell" -> "Cohen Campbell"
+function siteOf(title) {
+  const t = tidy(title);
+  const city = t.match(/\b([A-Z][a-z]+(?: [A-Z][a-z]+)?),? (SC|NC)\b/);
+  if (city) return `${city[1]}, ${city[2]}`;
+  const at = t.match(/\b(?:at|for the)\s+([A-Z0-9][\w.'&-]*(?:\s+[A-Z0-9][\w.'&-]*){0,4})/);
+  if (at) return at[1].replace(/\s+(Svs|Svcs|Services?)$/i, "");
+  const lead = t.match(/^((?:\d+\w*\s+)?[A-Z][\w.'&-]*(?:\s+[A-Z][\w.'&-]*){1,4}?)\s+(?:Janitorial|Custodial|Cleaning|Roof|HVAC|Mowing|Grounds|Electrical|Plumbing|Painting|Flooring|Fenc)/);
+  return lead ? lead[1] : "";
+}
+function bidLine(b, word) {
+  const st = b.source === "sc-scbo" ? "SC" : b.source === "federal" ? (SHORT_STATE[b.state] || b.state || "") : "NC";
+  const work = workOf(b.title, word), site = siteOf(b.title), ag = shortAgency(b.agency);
+  let who;
+  if (b.source === "federal") who = site && /, (NC|SC)$/.test(site) ? `federal site in ${site}` : `federal site${st ? " in " + st : ""}${site ? " (" + site + ")" : ""}`;
+  else who = `${ag}${site && !ag.toLowerCase().includes(site.toLowerCase()) ? " (" + site + ")" : ""}${/\b(NC|SC)\b/.test(ag) ? "" : ", " + st}`;
+  const due = shortClose(b.closes);
+  return `${work}, ${who}${due ? ": due " + due.replace(" at ", ", ") : ""}`;
+}
+// "Dec 15" + "Dec 18" -> "Dec 15 to 18"
+function dueRange(bids) {
+  const ds = bids.map((b) => String(b.closes).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/)).filter(Boolean).map((m) => [+m[3], +m[1], +m[2]]).sort((x, y) => (x[0] - y[0]) || (x[1] - y[1]) || (x[2] - y[2]));
+  if (!ds.length) return "";
+  const M = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const [a, z] = [ds[0], ds[ds.length - 1]];
+  if (a.join() === z.join()) return `due ${M[a[1] - 1]} ${a[2]}`;
+  return a[1] === z[1] ? `due ${M[a[1] - 1]} ${a[2]} to ${z[2]}` : `due ${M[a[1] - 1]} ${a[2]} to ${M[z[1] - 1]} ${z[2]}`;
+}
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// A plain, personal-looking HTML email: normal-size text, no images, address in small gray print.
+function plainHtml(paragraphs) {
+  const p = (t) => `<p style="margin:0 0 14px">${t}</p>`;
+  return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#222">` +
+    paragraphs.map((x) => Array.isArray(x) ? `<p style="margin:0 0 14px">${x.map(esc).join("<br>")}</p>` : p(esc(x))).join("") +
+    `<p style="margin:0 0 14px">${esc("BJ Thomas")}<br>${esc("ListingContent Co")}</p>` +
+    `<p style="margin:18px 0 0;font-size:12px;line-height:1.4;color:#888">${esc(STOP_LINE)}<br>${esc(ADDRESS_NOLINK)}</p></div>`;
+}
+
 async function firstEmail(r, now, boardsCache) {
   const trade = tradeOf(r), reg = regionOf(r), word = TRADE_WORD[trade] || trade;
   const sources = expand(reg.sources.split(","));
@@ -124,22 +180,17 @@ async function firstEmail(r, now, boardsCache) {
   const pick = soon.slice(0, 4);
   if (pick.length < 2) return { skip: `only ${pick.length} open ${word} bid${pick.length === 1 ? "" : "s"} with time to bid` };
   const winter = [11, 12, 1, 2].includes(new Date(now).getUTCMonth() + 1) && trade === "mowing";
-  const n = pick.length;
-  const subject = winter ? `Next year's mowing contracts are being bid now in ${reg.short}` : `${n} government ${word} bids open in ${reg.short} right now`;
+  const n = pick.length, where = reg.short === "the Carolinas" ? "NC and SC" : reg.short, due = dueRange(pick);
+  const subject = `${n} ${winter ? "mowing and grounds contracts" : word + " bids"} open in ${where}${due ? ", " + due : ""}`;
   const opener = winter
-    ? `Most of next year's government mowing and grounds contracts get bid over the winter. I found ${n} open in ${reg.long} that look like a fit for you, and the list is free:`
-    : `I found ${n} open government ${word} ${["cleaning", "mowing"].includes(trade) ? "contracts" : "jobs"} in ${reg.long} that look like a fit for you, and the list is free:`;
-  const stateOf = (b) => b.source === "sc-scbo" ? "SC" : b.source === "federal" ? (b.state || "") : "NC";
-  const who = (b) => {
-    const st = stateOf(b), ag = String(b.agency || "").replace(/\s*\(federal\)$/, "");
-    if (b.source === "federal") return `a federal agency${st ? " in " + st : ""} (${ag})`;
-    return /\b(NC|SC|North Carolina|South Carolina|Carolina)\b/i.test(ag) || reg.short !== "the Carolinas" && /^(city|town|village|county)\b|county$/i.test(ag) ? ag : `${ag} (${st})`;
-  };
-  const bullets = pick.map((b) => `• ${tidy(b.title)} for ${who(b)}${shortClose(b.closes) ? ": closes " + shortClose(b.closes) : ""}`);
-  const body = [`${greetingOf(r)},`, "", opener, "", ...bullets, "",
-    "I run ListingContent Co here in the Triad. Each week I read the state, local and federal bid boards in North and South Carolina and send small contractors only the bids that fit their trade, each with a plain-English summary. If that would save you time, plans start at $99 a month with no contract at listingcontentco.com.",
-    "", FOOT].join("\n");
-  return { subject, body };
+    ? `Most of next year's government mowing and grounds contracts get bid over the winter. These ${n} are taking bids right now:`
+    : `These ${n} government ${word} jobs are taking bids right now:`;
+  const lines = pick.map((b) => "• " + bidLine(b, word));
+  const intro = "I'm BJ, and I run ListingContent Co here in the Triad. Every Monday I check the state, local and federal bid boards and send small contractors only the jobs in their trade, with a short summary of each.";
+  const ask = `Want next week's ${word} list free? Just reply "yes."`;
+  const text = [`${greetingOf(r)},`, "", opener, "", ...lines, "", intro, "", ask, "", FOOT].join("\n");
+  const html = plainHtml([`${greetingOf(r)},`, opener, lines, intro, ask]);
+  return { subject, body: text, html };
 }
 
 function followUp(r, which, count = 0) {
@@ -229,7 +280,7 @@ async function plan(body, env) {
       const why = check(m.body);
       if (why) { out.skipped.push({ rowNumber, email, why: "check failed: " + why }); continue; }
       newLeft--;
-      out.sends.push({ rowNumber, kind: "first", to: email, subject: m.subject, body: m.body, replyToMsgId: "",
+      out.sends.push({ rowNumber, kind: "first", to: email, subject: m.subject, body: m.body, html: m.html, replyToMsgId: "",
         range: `Outreach!F${rowNumber}:I${rowNumber}`, values: ["sent", date, "__MSGID__", m.subject] });
     } else if (status === "sent" && weekday === "Fri") {
       continue; // Byron, Dec 8: a follow-up due on a Friday goes the next Monday
@@ -252,7 +303,7 @@ async function plan(body, env) {
   }
   for (const x of out.sends) {
     x.zohoPath = x.replyToMsgId ? `/accounts/${ACC}/messages/${x.replyToMsgId}` : `/accounts/${ACC}/messages`;
-    x.zohoBody = zohoMail(x.to, x.subject, x.body, "plaintext", !!x.replyToMsgId);
+    x.zohoBody = x.html ? zohoMail(x.to, x.subject, x.html, "html", !!x.replyToMsgId) : zohoMail(x.to, x.subject, x.body, "plaintext", !!x.replyToMsgId);
     x.valuesJson = JSON.stringify({ values: [x.values] });
   }
   return out;
