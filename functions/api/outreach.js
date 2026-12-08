@@ -18,6 +18,7 @@ const SCHEDULE = [
 const PAUSE = [["2026-12-22", "2027-01-04"]]; // nothing at all goes out on these dates (end exclusive)
 const FU1_DAYS = 3;   // follow-up 1: 3 days after the first email
 const FU2_DAYS = 7;   // follow-up 2: a week after follow-up 1
+const LATER_DAYS = 30;     // "not now": check back once after 30 days
 const WEEKLY_ASK_DAYS = 5; // "want this every week?": 5 days after their free list, if they went quiet
 const PRICES = ["$99", "$199", "$349", "$49.50", "$99.50", "$174.50"]; // plan prices and 50%-off first months
 const FOOT = 'BJ\nListingContent Co\n5164 Reidsville Rd, Walkertown, NC 27051\n\nReply "stop" and I won\'t email you again.';
@@ -31,6 +32,8 @@ const zohoMail = (to, subject, content, format = "plaintext", reply = false) =>
 function wire(x, msgId) {
   if (x.values) x.valuesJson = JSON.stringify({ values: [x.values] });
   if (x.dne) x.dneJson = JSON.stringify({ values: [x.dne] });
+  if (x.confirmBody) x.confirmZoho = zohoMail(x.cancelEmail, x.confirmSubject, x.confirmBody, "plaintext", true);
+  if (x.action === "cancel") x.replyPath = `/accounts/${ACC}/messages/${msgId}`;
   if (x.waitlist) x.waitlistJson = JSON.stringify({ values: [x.waitlist] });
   if (x.notify) x.notifyZoho = zohoMail(BYRON, x.notify.subject, x.notify.body);
   if (x.action === "reply") { x.replyPath = `/accounts/${ACC}/messages/${msgId}`; x.replyZoho = zohoMail(x.from, x.replySubject, x.replyBody, x.format === "html" ? "html" : "plaintext", true); }
@@ -129,6 +132,11 @@ function followUp(r, which) {
   return `${greetingOf(r)},\n\n${text}\n\n${FOOT}`;
 }
 
+function checkBack(r) {
+  const word = TRADE_WORD[tradeOf(r)] || tradeOf(r);
+  return `${greetingOf(r)},\n\nChecking back like I said I would. Would you like this week's list of open government ${word} bids in the Carolinas? It's free. Just reply "yes" and I'll send it.\n\n${FOOT}`;
+}
+
 function weeklyAsk(r) {
   return `${greetingOf(r)},\n\nHope the free bid list was useful. Would you like a list like that in your inbox every Monday? Plans start at $99 a month with no contract. Just reply "yes" and I'll send you the sign-up link.\n\n${FOOT}`;
 }
@@ -140,7 +148,7 @@ function digest(body) {
   const lines = [];
   rows.forEach((r) => {
     const lr = cell(r, "last_reply");
-    if (!lr.startsWith(date)) return;
+    if (!lr.startsWith(date) || /auto-reply ignored/.test(lr)) return;
     const what = lr.slice(11).replace(/\s*#\S*/g, "").trim();
     lines.push(`- ${cell(r, "company") || cell(r, "email")} (${lc(cell(r, "email"))}): ${what}`);
   });
@@ -178,6 +186,16 @@ async function plan(body, env) {
       }
       continue;
     }
+    // Rule 16: "not now" gets one check-back 30 days later.
+    if (status === "later") {
+      const said = tagDate(r, "later");
+      if (said && daysBetween(said, date) >= LATER_DAYS) {
+        const b = checkBack(r);
+        if (!check(b)) out.sends.push({ rowNumber, kind: "check-back", to: email, subject: "Re: " + (cell(r, "first_subject") || "Government bids for your trade"), body: b, replyToMsgId: cell(r, "first_msg_id"),
+          range: `Outreach!F${rowNumber}:M${rowNumber}`, values: ["done", cell(r, "first_sent"), cell(r, "first_msg_id"), cell(r, "first_subject"), cell(r, "fu1_sent"), cell(r, "fu2_sent"), cell(r, "last_reply"), (tags(r) + ` [checkback:${date}]`).trim()] });
+      }
+      continue;
+    }
     if (["stopped", "bounced", "replied", "done", "customer", "hold"].includes(status)) continue;
     if (status === "queued" && !cell(r, "first_sent")) {
       if (newLeft <= 0) continue;
@@ -209,7 +227,7 @@ async function plan(body, env) {
 }
 
 // ---------- replies ----------
-const INTENTS = ["yes", "price", "second_free", "how", "trades", "state", "new_trade", "call", "stop", "escalate", "auto_reply", "other"];
+const INTENTS = ["yes", "price", "second_free", "how", "trades", "state", "new_trade", "who", "bid_help", "guarantee", "later", "cancel", "call", "stop", "escalate", "auto_reply", "other"];
 const STATES = { AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut", DE: "Delaware", DC: "Washington DC", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa", KS: "Kansas", KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan", MN: "Minnesota", MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico", NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota", TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming" };
 // The AI's state guess -> [code, name], or null if it isn't a US state.
 function stateOf(s) {
@@ -231,7 +249,8 @@ function guard(text, aiIntent) {
   // Plain-word rules that always win over the AI's guess.
   const t = " " + lc(text).replace(/\s+/g, " ") + " ";
   if (/\b(unsubscribe|remove me|take me off|stop emailing|stop sending|do not (email|contact)|don't (email|contact))\b/.test(t) || /^\s*stop[.!]?\s*$/i.test(text.trim().split("\n")[0])) return "stop";
-  if (/\b(refund|charge ?back|contract|terms|lawyer|attorney|legal|sue|complain|complaint|scam|spam|reported|cancel)\b/.test(t)) return "escalate";
+  if (/\b(cancel|cancell?ation|end my (subscription|plan|membership)|stop (my )?(subscription|billing|payments?|charging))\b/.test(t)) return "cancel";
+  if (/\b(refund|charge ?back|terms|lawyer|attorney|legal|sue|complain|complaint|scam|spam|reported)\b/.test(t) || /\b(sign|signed|signing) (a |the |your )?contract\b|\bcontract (with you|terms?|length|commitment)\b/.test(t)) return "escalate";
   if (/\b(out of (the )?office|auto(matic)? reply|autoreply|on vacation|away until|delivery (status|failure))\b/.test(t)) return "auto_reply";
   return INTENTS.includes(aiIntent) ? aiIntent : "other";
 }
@@ -242,6 +261,10 @@ function replyFor(intent, r, text) {
   if (intent === "second_free") return `${hi}\n\nThanks for trying it. Can I ask what's holding you back from signing up? If it's the price, ${OFFER}\n\n${SIGN}`;
   if (intent === "how") return `${hi}\n\nEvery Monday morning I read the state, local and federal bid boards in North and South Carolina, pick out only the bids that fit your trade, and email you the list. Each bid comes with a plain-English summary, the closing date, any pre-bid meeting and a link to the official posting. You decide which ones to bid on.\n\nPlans start at $99 a month with no contract at listingcontentco.com. Would you like this week's list free? Just reply "yes".\n\n${SIGN}`;
   if (intent === "trades") return `${hi}\n\nI cover North and South Carolina: North Carolina's statewide bid site, several Triad city and county boards, South Carolina's state bid site, and federal bids in both states. Trades I match include cleaning and janitorial, mowing and grounds, roofing, HVAC, electrical, plumbing, painting, flooring, fencing and general repairs, and I can add your own keywords.\n\nWould you like this week's list for your trade free? Just reply "yes".\n\n${SIGN}`;
+  if (intent === "who") return `${hi}\n\nIt's me, BJ. ListingContent Co is a small company in Walkertown, North Carolina. I read the government bid boards so contractors don't have to. Would you like this week's list for your trade free? Just reply "yes".\n\n${SIGN}`;
+  if (intent === "bid_help") return `${hi}\n\nNo, I don't write or submit bids. I find the open bids that fit your trade and send each one with a plain-English summary, the deadline and any pre-bid meeting, and you bid on the ones you want. Would you like this week's list free? Just reply "yes".\n\n${SIGN}`;
+  if (intent === "guarantee") return `${hi}\n\nNo, nobody can say you'll win a bid. What I do is make sure you don't miss the bids that fit your trade, so you get more chances to win work. Would you like this week's list free? Just reply "yes".\n\n${SIGN}`;
+  if (intent === "later") return `${hi}\n\nNo problem. I'll check back in about a month.\n\n${SIGN}`;
   if (intent === "call") {
     const hasPhone = /\b\d{3}[\s.)-]*\d{3}[\s.-]?\d{4}\b/.test(text);
     return hasPhone ? `${hi}\n\nThanks, I'll give you a call.\n\n${SIGN}` : `${hi}\n\nSure. What's the best number to reach you, and a good time to call? I'll give you a ring.\n\n${SIGN}`;
@@ -273,7 +296,18 @@ async function replyCore(body, env) {
     }
     return res;
   }
+  const customers = String(body.customers || "").toLowerCase().split(/[\s,;]+/).filter(Boolean);
   const idx = rows.findIndex((r) => lc(cell(r, "email")) === from);
+  // Rule 15: a paying customer who asks to cancel. Only the email on their customer record counts.
+  if (customers.includes(from)) {
+    const cIntent = guard(snippet || text, lc(body.intent));
+    const cNote = (why) => ({ subject: `LCC: customer ${from} needs you (${why})`, body: `Your customer ${from} wrote to your LCC inbox.\n\nWhy it's coming to you: ${why}.\n\nTheir message:\n${snippet || text}\n\nSubject: ${subject}\n\nNothing was sent to them.` });
+    if (cIntent === "cancel") return { ...res, action: "cancel", cancelEmail: from, intent: "cancel",
+      confirmSubject: /^re:/i.test(subject) ? subject : "Re: " + subject,
+      confirmBody: `Hi,\n\nDone. I've cancelled your ListingContent Co subscription, so you won't be charged again. Your weekly bid lists keep coming until the end of the month you've already paid for.\n\nThanks for giving it a try.\n\n${SIGN}`,
+      notify: cNote("they asked to cancel. Cancel their monthly plan in Stripe, then set their Customers row to inactive") };
+    if (idx < 0) return cIntent === "auto_reply" ? { ...res, action: "ignore", note: "automatic reply" } : { ...res, action: "escalate", intent: cIntent, notify: cNote("a customer replied and the bot only handles cancel requests from customers") };
+  }
   if (idx < 0) return { ...res, note: "not a prospect on the Outreach sheet" };
   const r = rows[idx], rowNumber = idx + 2;
   if (msgId && cell(r, "last_reply").includes("#" + msgId)) return { ...res, note: "already handled" };
@@ -293,7 +327,10 @@ async function replyCore(body, env) {
   const date = etToday(now).date;
   res.rowNumber = rowNumber; res.intent = intent;
 
-  if (intent === "auto_reply") return { ...res, action: "ignore", note: "automatic reply" };
+  // Rule 17: out of office and other automatic replies change nothing; they stay on the follow-up schedule.
+  if (intent === "auto_reply") return { ...res, action: "ignore", note: "automatic reply", ...rowUpd(r, rowNumber, cell(r, "status"), "auto-reply ignored", msgId) };
+  // A prospect who isn't a customer has nothing to cancel: treat it as asking to stop.
+  if (intent === "cancel") intent = "stop";
   if (intent === "stop") return { ...res, action: "stop", reason: "asked to stop", email: from, ...rowUpd(r, rowNumber, "stopped", "asked to stop", msgId), dne: [from, date, "asked to stop"] };
   if (intent === "escalate" || intent === "other" || conf < 0.7) {
     return { ...res, action: "escalate", notify: notify(intent === "escalate" ? "refund, contract or complaint" : conf < 0.7 && intent !== "other" ? "the bot wasn't sure what they meant" : "the bot has no approved answer for this"), ...rowUpd(r, rowNumber, "replied", "sent to Byron", msgId) };
@@ -365,7 +402,7 @@ async function replyCore(body, env) {
   const why = b ? check(b) : "no template";
   if (why) return toByron("the reply didn't pass the check: " + why);
   const out = { ...res, action: "reply", format: "text", replySubject: /^re:/i.test(subject) ? subject : "Re: " + subject, replyBody: b,
-    ...rowUpd(r, rowNumber, "replied", "bot answered " + intent, msgId, intent === "price" || intent === "second_free" ? "50off" : "") };
+    ...rowUpd(r, rowNumber, intent === "later" ? "later" : "replied", "bot answered " + intent, msgId, intent === "price" || intent === "second_free" ? "50off" : intent === "later" ? "later" : "") };
   if (intent === "call" || intent === "price" || intent === "second_free") out.notify = notify(intent === "call" ? "they want a call. Call them back" : intent === "price" ? "they said the price is high. The bot offered 50% off the first month" : "they asked for another free week. The bot asked what's holding them back and offered 50% off the first month");
   return out;
 }
