@@ -141,7 +141,7 @@ function digest(body) {
   rows.forEach((r) => {
     const lr = cell(r, "last_reply");
     if (!lr.startsWith(date)) return;
-    const what = lr.slice(11).replace(/\s*#\S*$/, "");
+    const what = lr.slice(11).replace(/\s*#\S*/g, "").trim();
     lines.push(`- ${cell(r, "company") || cell(r, "email")} (${lc(cell(r, "email"))}): ${what}`);
   });
   const wl = {};
@@ -253,7 +253,7 @@ function replyFor(intent, r, text) {
 // so Make can skip a reply it already handled.
 // notes (M) keeps tags like [50off:2026-12-09], so each offer is made once per company.
 const rowUpd = (r, rowNumber, status, what, msgId, tag) => ({ range: `Outreach!F${rowNumber}:M${rowNumber}`,
-  values: [status, cell(r, "first_sent"), cell(r, "first_msg_id"), cell(r, "first_subject"), cell(r, "fu1_sent"), cell(r, "fu2_sent"), `${etToday().date} ${what} #${msgId || ""}`,
+  values: [status, cell(r, "first_sent"), cell(r, "first_msg_id"), cell(r, "first_subject"), cell(r, "fu1_sent"), cell(r, "fu2_sent"), `${etToday().date} ${what} #${msgId || ""}${(cell(r, "last_reply").match(/#\d+/g) || []).filter((x) => x !== "#" + msgId).slice(0, 5).map((x) => " " + x).join("")}`,
     (tags(r) + (tag ? ` [${tag}:${etToday().date}]` : "")).trim()] });
 
 async function replyCore(body, env) {
@@ -279,6 +279,12 @@ async function replyCore(body, env) {
   if (msgId && cell(r, "last_reply").includes("#" + msgId)) return { ...res, note: "already handled" };
   let intent = guard(snippet || text, lc(body.intent));
   const conf = Number(body.confidence || 0);
+  if (["trades", "how", "other"].includes(intent) && !body.state) {
+    const t = lc(snippet || text).replace(/(north|south) carolina/g, " ");
+    const named = Object.values(STATES).filter((n) => n !== "Washington" && n !== "Washington DC").sort((a, b) => b.length - a.length)
+      .find((n) => new RegExp("\\b" + n.toLowerCase() + "\\b").test(t.replace(/west virginia/g, n === "Virginia" ? " " : "west virginia")));
+    if (named) { intent = "state"; body.state = named; }
+  }
   const notify = (why) => ({ subject: `LCC: ${cell(r, "company") || from} needs you (${why})`, body: `${cell(r, "company") || from} (${from}) replied to your bid outreach.\n\nWhy it's coming to you: ${why}.\n\nTheir message:\n${snippet || text}\n\nSubject: ${subject}\n\nNothing was sent to them. Reply from your LCC inbox.` });
   const date = etToday(now).date;
   res.rowNumber = rowNumber; res.intent = intent;
