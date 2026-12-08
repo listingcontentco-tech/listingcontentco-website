@@ -164,6 +164,53 @@ async function loadEvp() {
   return out;
 }
 
+// South Carolina Business Opportunities (SCBO): the state's daily bid paper.
+// State agencies, counties, cities, school districts and colleges all post here.
+// Each day's edition lists every running ad by category as plain HTML.
+const SCBO = "https://scbo.sc.gov";
+const SCBO_CATS = ["11", "8", "9", "3"]; // Services, Maintenance/Repair, Minor Construction, Construction
+const MONTHS = { january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12 };
+function scDate(s) {
+  // "December 15, 2026 - 10:00am" -> "12/15/2026 10:00 AM"
+  const m = String(s || "").match(/([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})(?:\s*-\s*(\d{1,2}):(\d{2})\s*([ap])\.?m)?/i);
+  if (!m || !MONTHS[m[1].toLowerCase()]) return decode(s);
+  return `${MONTHS[m[1].toLowerCase()]}/${+m[2]}/${m[3]}` + (m[4] ? ` ${+m[4]}:${m[5]} ${m[6].toUpperCase()}M` : "");
+}
+function scField(block, label) {
+  const re = new RegExp("<b>\\s*" + label + "[^<]*<\\/b>(?:\\s*<\\/div>)+\\s*<div class=\"adata_itm[^\"]*\"[^>]*>(?:\\s*<div[^>]*>)?([\\s\\S]*?)<\\/div>", "i");
+  const m = block.match(re);
+  return m ? decode(m[1]) : "";
+}
+async function loadScbo() {
+  const front = await getText(SCBO + "/online-edition");
+  const out = [];
+  const seen = new Set();
+  for (const cat of SCBO_CATS) {
+    const link = front.match(new RegExp("online-edition\\?c=" + cat + "-(\\d{4}-\\d{2}-\\d{2})"));
+    if (!link) continue;
+    const html = await getText(SCBO + "/online-edition?c=" + cat + "-" + link[1]);
+    for (const block of html.split(/<b>\s*Ad Title:\s*<\/b>/i).slice(1)) {
+      const t = block.match(/^(?:\s*<\/div>)+\s*<div class="adata_itm[^"]*"[^>]*>(?:\s*<div[^>]*>)?([\s\S]*?)<\/div>/i);
+      const id = (block.match(/printad\?a=(\d+)/i) || [])[1];
+      if (!t || !id || seen.has(id)) continue;
+      seen.add(id);
+      const desc = scField(block, "Description");
+      const pre = scField(block, "Pre-Bid Information");
+      const full = (block.match(/Full Details[\s\S]*?<a href="(https?:\/\/[^"]+)"/i) || [])[1] || "";
+      out.push({
+        kind: "scbo", source: "sc-scbo", id, state: "SC",
+        agency: scField(block, "Purchasing Agent/Entity") || "South Carolina",
+        url: SCBO + "/printad?a=" + id, title: decode(t[1]), number: scField(block, "Solicitation #"),
+        summary: desc.slice(0, 400), description: desc, status: "Open",
+        closes: scDate(scField(block, "Bid/Submittal Due Date")),
+        prebid: /^(see bid|n\/?a|none|no)\.?$/i.test(pre) ? "" : pre,
+        howToGet: full ? "Full details and documents: " + full.replace(/\s+/g, "") : "",
+      });
+    }
+  }
+  return out;
+}
+
 const decode = (s) => String(s || "")
   // Cloudflare hides emails on some city sites; point to the posting instead of "[email protected]".
   .replace(/<a[^>]*__cf_email__[^>]*>[\s\S]*?<\/a>/gi, "the email listed on the official posting")
@@ -246,7 +293,7 @@ function note(b, now) {
   return notes.join(" ");
 }
 
-async function loadBoards(wanted, withEvp = true, samKey = "", now = new Date(), withSam = true) {
+async function loadBoards(wanted, withEvp = true, samKey = "", now = new Date(), withSam = true, withScbo = false) {
   const checked = [], failed = [];
   const jobs = wanted.map(async (s) => {
     try { const l = parseList(await getText(s.base + "/bids.aspx"), s); checked.push(s.agency); return l; }
@@ -256,6 +303,8 @@ async function loadBoards(wanted, withEvp = true, samKey = "", now = new Date(),
     .catch((e) => { failed.push("NC statewide bid site (eVP)"); return []; }));
   if (withSam) jobs.push(loadSam(samKey, now).then((l) => { checked.push("Federal bids (SAM.gov)"); return l; })
     .catch((e) => { if (samKey) failed.push("Federal bids (SAM.gov)"); return []; }));
+  if (withScbo) jobs.push(loadScbo().then((l) => { checked.push("South Carolina bid site (SCBO)"); return l; })
+    .catch((e) => { failed.push("South Carolina bid site (SCBO)"); return []; }));
   const lists = await Promise.all(jobs);
   // A board can list one bid under several categories, so keep each bid once.
   const seen = new Set();
@@ -275,7 +324,8 @@ async function buildReport(c, boards, now) {
   const { checked, failed } = boards;
   // Boards column: blank = local boards + all of NC on eVP + federal work in NC.
   // List "nc-evp" (Triad buyers only) instead of blank to keep a customer local.
-  // Tokens: a board id, "nc-evp", "nc-evp-statewide", "federal" (NC), "federal-VA" (one state), "federal-all".
+  // Tokens: a board id, "nc-evp", "nc-evp-statewide", "federal" (NC), "federal-VA" (one state), "federal-all",
+  // "sc-scbo" (South Carolina's state bid site). Shortcuts: "nc" = all NC sources, "sc" = all SC sources.
   const fedStates = srcIds ? srcIds.filter((x) => /^federal/.test(x)).map((x) => x === "federal" ? "NC" : x.slice(8).toUpperCase()) : ["NC"];
   const fedOk = (b) => fedStates.includes("ALL") || fedStates.includes(b.state);
   const all = boards.all.filter((b) => b.source === "federal" ? fedOk(b)
@@ -369,6 +419,10 @@ async function buildReport(c, boards, now) {
 }
 
 const list = (v) => Array.isArray(v) ? v : String(v || "").split(",").map((x) => x.trim()).filter(Boolean);
+// "nc" and "sc" in the Boards column stand for every source in that state.
+const STATE_SOURCES = { nc: () => SOURCES.map((x) => x.id).concat(["nc-evp-statewide", "federal"]), sc: () => ["sc-scbo", "federal-SC"] };
+const expand = (arr) => [...new Set(arr.flatMap((x) => STATE_SOURCES[String(x).toLowerCase()] ? STATE_SOURCES[String(x).toLowerCase()]() : [x]))];
+const wantsScbo = (srcs) => srcs.some((x) => x === "sc-scbo");
 
 export async function onRequestPost({ request, env }) {
   const samKey = (env && (env.SAM_API_KEY || env.sam_api_key)) || "";
@@ -384,9 +438,9 @@ export async function onRequestPost({ request, env }) {
   // Batch mode: rows straight from the "Customers" sheet (first row is the header).
   if (Array.isArray(body.rows)) {
     const rows = body.rows.slice(1).filter((r) => r && r[2] && /^true|yes|y|1$/i.test(String(r[8] || "").trim()));
-    const customers = rows.map((r) => ({ name: r[0], contact_name: r[1], email: String(r[2]).trim(), trades: list(r[3]), keywords: list(r[4]), exclude: list(r[5]), sources: list(r[6]), plan: r[7] }))
+    const customers = rows.map((r) => ({ name: r[0], contact_name: r[1], email: String(r[2]).trim(), trades: list(r[3]), keywords: list(r[4]), exclude: list(r[5]), sources: expand(list(r[6])), plan: r[7] }))
       .filter((c) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email) && (c.trades.length || c.keywords.length));
-    const boards = await loadBoards(SOURCES, true, samKey, now);
+    const boards = await loadBoards(SOURCES, true, samKey, now, true, customers.some((c) => wantsScbo(c.sources)));
     const reports = [];
     for (const c of customers) {
       const r = await buildReport(c, boards, now);
@@ -397,12 +451,12 @@ export async function onRequestPost({ request, env }) {
 
   // Single mode: one customer profile.
   const c = body.customer || {};
-  c.trades = list(c.trades); c.keywords = list(c.keywords); c.exclude = list(c.exclude); c.sources = list(c.sources);
+  c.trades = list(c.trades); c.keywords = list(c.keywords); c.exclude = list(c.exclude); c.sources = expand(list(c.sources));
   if (!matchWords(c).length) return Response.json({ ok: false, error: "customer has no trades or keywords" }, { status: 400 });
   const wanted = c.sources.length ? SOURCES.filter((s) => c.sources.includes(s.id)) : SOURCES;
   const useEvp = !c.sources.length || c.sources.some((x) => /^nc-evp/.test(x));
   const useSam = !c.sources.length || c.sources.some((x) => /^federal/.test(x));
-  const r = await buildReport(c, await loadBoards(wanted, useEvp, samKey, now, useSam), now);
+  const r = await buildReport(c, await loadBoards(wanted, useEvp, samKey, now, useSam, wantsScbo(c.sources)), now);
   return Response.json(r);
 }
 
@@ -412,14 +466,20 @@ export async function onRequestGet({ request, env }) {
   if (u.searchParams.get("key") !== KEY) return new Response("Method not allowed", { status: 405 });
   if (u.searchParams.get("probe") === "report") {
     // Dry run for one made-up profile: returns the matches, sends nothing.
-    const c = { name: u.searchParams.get("name") || "Test", contact_name: u.searchParams.get("contact") || "there", trades: list(u.searchParams.get("trades")), keywords: list(u.searchParams.get("keywords")), exclude: list(u.searchParams.get("exclude")), sources: list(u.searchParams.get("sources")) };
+    const c = { name: u.searchParams.get("name") || "Test", contact_name: u.searchParams.get("contact") || "there", trades: list(u.searchParams.get("trades")), keywords: list(u.searchParams.get("keywords")), exclude: list(u.searchParams.get("exclude")), sources: expand(list(u.searchParams.get("sources"))) };
     const wanted = c.sources.length ? SOURCES.filter((x) => c.sources.includes(x.id)) : SOURCES;
     const key = (env && (env.SAM_API_KEY || env.sam_api_key)) || "";
     const useEvp = !c.sources.length || c.sources.some((x) => /^nc-evp/.test(x));
     const useSam = !c.sources.length || c.sources.some((x) => /^federal/.test(x));
-    const r = await buildReport(c, await loadBoards(wanted, useEvp, key, new Date(), useSam), new Date());
+    const r = await buildReport(c, await loadBoards(wanted, useEvp, key, new Date(), useSam, wantsScbo(c.sources)), new Date());
     if (u.searchParams.get("format") === "html") return new Response(r.html, { headers: { "Content-Type": "text/html; charset=utf-8" } });
     return Response.json({ count: r.count, subject: r.subject, checked: r.checked, failed: r.failed, bids: r.bids.map(({ title, agency, closes, prebid }) => ({ title, agency, closes, prebid })) });
+  }
+  if (u.searchParams.get("probe") === "scbo") {
+    try {
+      const l = await loadScbo();
+      return Response.json({ ok: true, total: l.length, sample: l.slice(0, 8).map(({ agency, title, closes, prebid, url, howToGet }) => ({ agency, title, closes, prebid, url, howToGet })) });
+    } catch (e) { return Response.json({ ok: false, error: String(e && e.message || e) }); }
   }
   if (u.searchParams.get("probe") === "scbo-raw") {
     // Owner check while building the South Carolina reader: a slice of one SCBO page as plain text.
