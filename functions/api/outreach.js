@@ -18,6 +18,7 @@ const SCHEDULE = [
 const PAUSE = [["2026-12-22", "2027-01-04"]]; // nothing at all goes out on these dates (end exclusive)
 const FU1_DAYS = 3;   // follow-up 1: 3 days after the first email
 const FU2_DAYS = 7;   // follow-up 2: a week after follow-up 1
+const WEEKLY_ASK_DAYS = 5; // "want this every week?": 5 days after their free list, if they went quiet
 const PRICES = ["$99", "$199", "$349", "$49.50", "$99.50", "$174.50"]; // plan prices and 50%-off first months
 const FOOT = 'BJ\nListingContent Co\n5164 Reidsville Rd, Walkertown, NC 27051\n\nReply "stop" and I won\'t email you again.';
 const SIGN = "BJ\nListingContent Co";
@@ -30,6 +31,7 @@ const zohoMail = (to, subject, content, format = "plaintext", reply = false) =>
 function wire(x, msgId) {
   if (x.values) x.valuesJson = JSON.stringify({ values: [x.values] });
   if (x.dne) x.dneJson = JSON.stringify({ values: [x.dne] });
+  if (x.waitlist) x.waitlistJson = JSON.stringify({ values: [x.waitlist] });
   if (x.notify) x.notifyZoho = zohoMail(BYRON, x.notify.subject, x.notify.body);
   if (x.action === "reply") { x.replyPath = `/accounts/${ACC}/messages/${msgId}`; x.replyZoho = zohoMail(x.from, x.replySubject, x.replyBody, x.format, true); }
   return x;
@@ -127,6 +129,30 @@ function followUp(r, which) {
   return `${greetingOf(r)},\n\n${text}\n\n${FOOT}`;
 }
 
+function weeklyAsk(r) {
+  return `${greetingOf(r)},\n\nHope the free bid list was useful. Would you like a list like that in your inbox every Monday? Plans start at $99 a month with no contract. Just reply "yes" and I'll send you the sign-up link.\n\n${FOOT}`;
+}
+
+// Rule 10: one email to Byron listing everyone the bot handled today.
+function digest(body) {
+  const date = body.today || etToday().date;
+  const rows = Array.isArray(body.rows) ? body.rows : [];
+  const lines = [];
+  rows.forEach((r) => {
+    const lr = cell(r, "last_reply");
+    if (!lr.startsWith(date)) return;
+    const what = lr.slice(11).replace(/\s*#\S*$/, "");
+    lines.push(`- ${cell(r, "company") || cell(r, "email")} (${lc(cell(r, "email"))}): ${what}`);
+  });
+  const wl = {};
+  (Array.isArray(body.waitlist) ? body.waitlist : []).forEach((w) => { const st = String((w || [])[2] || "").trim(); if (st) wl[st] = (wl[st] || 0) + 1; });
+  const wlLine = Object.entries(wl).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(", ");
+  if (!lines.length) return { ok: true, send: false, date, count: 0 };
+  const text = `The reply bot handled ${lines.length} ${lines.length === 1 ? "reply" : "replies"} today (${date}):\n\n${lines.join("\n")}\n\n` +
+    (wlLine ? `Waitlist by state so far: ${wlLine}.\n\n` : "") + "Anything marked \"sent to Byron\" is waiting for you in your LCC inbox.";
+  return { ok: true, send: true, date, count: lines.length, notifyZoho: zohoMail(BYRON, `LCC: reply bot daily list (${lines.length})`, text) };
+}
+
 async function plan(body, env) {
   const now = new Date();
   const { date, weekday } = body.today ? { date: body.today, weekday: body.weekday || etToday(now).weekday } : etToday(now);
@@ -140,7 +166,19 @@ async function plan(body, env) {
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i], rowNumber = i + 2, email = lc(cell(r, "email")), status = lc(cell(r, "status"));
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) continue;
-    if (dne.has(email) || ["stopped", "bounced", "replied", "done", "customer", "hold"].includes(status)) continue;
+    if (dne.has(email)) continue;
+    // Rule 11: five days after a free list, if they've gone quiet, ask once whether they want it every week.
+    if (status === "replied" && !has(r, "weekly-ask") && !has(r, "50off")) {
+      const sent = tagDate(r, "2ndweek") || tagDate(r, "freelist");
+      const lastDay = (cell(r, "last_reply").match(/^\d{4}-\d{2}-\d{2}/) || [""])[0];
+      if (sent && lastDay <= sent && daysBetween(sent, date) >= WEEKLY_ASK_DAYS) {
+        const b = weeklyAsk(r);
+        if (!check(b)) out.sends.push({ rowNumber, kind: "weekly-ask", to: email, subject: "Re: " + (cell(r, "first_subject") || "Government bids for your trade"), body: b, replyToMsgId: cell(r, "first_msg_id"),
+          range: `Outreach!M${rowNumber}`, values: [(tags(r) + ` [weekly-ask:${date}]`).trim()] });
+      }
+      continue;
+    }
+    if (["stopped", "bounced", "replied", "done", "customer", "hold"].includes(status)) continue;
     if (status === "queued" && !cell(r, "first_sent")) {
       if (newLeft <= 0) continue;
       const m = await firstEmail(r, now, boardsCache);
@@ -171,7 +209,23 @@ async function plan(body, env) {
 }
 
 // ---------- replies ----------
-const INTENTS = ["yes", "price", "how", "trades", "call", "stop", "escalate", "auto_reply", "other"];
+const INTENTS = ["yes", "price", "second_free", "how", "trades", "state", "new_trade", "call", "stop", "escalate", "auto_reply", "other"];
+const STATES = { AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut", DE: "Delaware", DC: "Washington DC", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa", KS: "Kansas", KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan", MN: "Minnesota", MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico", NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota", TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming" };
+// The AI's state guess -> [code, name], or null if it isn't a US state.
+function stateOf(s) {
+  const t = String(s || "").replace(/[^a-z ]/gi, " ").replace(/\s+/g, " ").trim().toLowerCase();
+  if (!t) return null;
+  for (const [k, v] of Object.entries(STATES)) if (t === k.toLowerCase() || t === v.toLowerCase()) return [k, v];
+  return null;
+}
+// Trades the weekly list can search (cleaning .. general repairs, plus a few common names for them).
+const TRADE_ALIASES = { janitorial: "cleaning", custodial: "cleaning", "pressure washing": "cleaning", "power washing": "cleaning", landscaping: "mowing", lawn: "mowing", "lawn care": "mowing", grounds: "mowing", "tree service": "mowing", roof: "roofing", "heating and air": "hvac", "air conditioning": "hvac", heating: "hvac", electric: "electrical", electrician: "electrical", plumber: "plumbing", painter: "painting", floor: "flooring", carpet: "flooring", fence: "fencing", repairs: "general repairs", renovation: "general repairs", handyman: "general repairs", construction: "general repairs" };
+const cleanTrade = (s) => String(s || "").toLowerCase().replace(/[^a-z &-]/g, " ").replace(/\s+/g, " ").trim().slice(0, 30);
+const coveredTrade = (t) => TRADE_WORD[t] ? t : TRADE_ALIASES[t] || Object.keys(TRADE_WORD).find((k) => t.includes(k)) || Object.entries(TRADE_ALIASES).find(([k]) => t.includes(k))?.[1] || "";
+const OFFER = `I'll take 50% off your first month on any plan, so Starter would be $49.50 for the first month and then $99 a month, with no contract. Just reply "deal" and I'll send you the checkout link.`;
+const tags = (r) => cell(r, "notes");
+const has = (r, tag) => tags(r).includes("[" + tag);
+const tagDate = (r, tag) => (tags(r).match(new RegExp("\\[" + tag + ":(\\d{4}-\\d{2}-\\d{2})")) || [])[1] || "";
 
 function guard(text, aiIntent) {
   // Plain-word rules that always win over the AI's guess.
@@ -184,7 +238,8 @@ function guard(text, aiIntent) {
 
 function replyFor(intent, r, text) {
   const hi = `${greetingOf(r)},`;
-  if (intent === "price") return `${hi}\n\nFair enough. To make it easy to try, I'll take 50% off your first month on any plan, so Starter would be $49.50 for the first month and then $99 a month, with no contract. Just reply "deal" and I'll send you the checkout link.\n\n${SIGN}`;
+  if (intent === "price") return `${hi}\n\nFair enough. To make it easy to try, ${OFFER}\n\n${SIGN}`;
+  if (intent === "second_free") return `${hi}\n\nThanks for trying it. Can I ask what's holding you back from signing up? If it's the price, ${OFFER}\n\n${SIGN}`;
   if (intent === "how") return `${hi}\n\nEvery Monday morning I read the state, local and federal bid boards in North and South Carolina, pick out only the bids that fit your trade, and email you the list. Each bid comes with a plain-English summary, the closing date, any pre-bid meeting and a link to the official posting. You decide which ones to bid on.\n\nPlans start at $99 a month with no contract at listingcontentco.com. Would you like this week's list free? Just reply "yes".\n\n${SIGN}`;
   if (intent === "trades") return `${hi}\n\nI cover North and South Carolina: North Carolina's statewide bid site, several Triad city and county boards, South Carolina's state bid site, and federal bids in both states. Trades I match include cleaning and janitorial, mowing and grounds, roofing, HVAC, electrical, plumbing, painting, flooring, fencing and general repairs, and I can add your own keywords.\n\nWould you like this week's list for your trade free? Just reply "yes".\n\n${SIGN}`;
   if (intent === "call") {
@@ -196,8 +251,10 @@ function replyFor(intent, r, text) {
 
 // Row update for columns F..L (status .. last_reply). last_reply keeps the Zoho message id,
 // so Make can skip a reply it already handled.
-const rowUpd = (r, rowNumber, status, what, msgId) => ({ range: `Outreach!F${rowNumber}:L${rowNumber}`,
-  values: [status, cell(r, "first_sent"), cell(r, "first_msg_id"), cell(r, "first_subject"), cell(r, "fu1_sent"), cell(r, "fu2_sent"), `${etToday().date} ${what} #${msgId || ""}`] });
+// notes (M) keeps tags like [50off:2026-12-09], so each offer is made once per company.
+const rowUpd = (r, rowNumber, status, what, msgId, tag) => ({ range: `Outreach!F${rowNumber}:M${rowNumber}`,
+  values: [status, cell(r, "first_sent"), cell(r, "first_msg_id"), cell(r, "first_subject"), cell(r, "fu1_sent"), cell(r, "fu2_sent"), `${etToday().date} ${what} #${msgId || ""}`,
+    (tags(r) + (tag ? ` [${tag}:${etToday().date}]` : "")).trim()] });
 
 async function replyCore(body, env) {
   const msgId = String(body.messageId || "");
@@ -220,7 +277,7 @@ async function replyCore(body, env) {
   if (idx < 0) return { ...res, note: "not a prospect on the Outreach sheet" };
   const r = rows[idx], rowNumber = idx + 2;
   if (msgId && cell(r, "last_reply").includes("#" + msgId)) return { ...res, note: "already handled" };
-  const intent = guard(snippet || text, lc(body.intent));
+  let intent = guard(snippet || text, lc(body.intent));
   const conf = Number(body.confidence || 0);
   const notify = (why) => ({ subject: `LCC: ${cell(r, "company") || from} needs you (${why})`, body: `${cell(r, "company") || from} (${from}) replied to your bid outreach.\n\nWhy it's coming to you: ${why}.\n\nTheir message:\n${snippet || text}\n\nSubject: ${subject}\n\nNothing was sent to them. Reply from your LCC inbox.` });
   const date = etToday(now).date;
@@ -234,31 +291,78 @@ async function replyCore(body, env) {
   if (lc(snippet).replace(/[^a-z]/g, "") === "deal") {
     return { ...res, action: "escalate", notify: notify(`they said "deal" to 50% off the first month. Send them the checkout link`), ...rowUpd(r, rowNumber, "replied", "sent to Byron", msgId) };
   }
-  if (intent === "yes") {
+  // A free list for their trade, as an HTML reply. tag is freelist or 2ndweek.
+  const freeList = async (introText, tag, what) => {
     const trade = tradeOf(r), reg = regionOf(r), sources = expand(reg.sources.split(","));
     const wanted = SOURCES.filter((s) => sources.includes(s.id));
     const samKey = (env && (env.SAM_API_KEY || env.sam_api_key)) || "";
     const rep = await buildReport({ name: cell(r, "company"), contact_name: nameOf(r), trades: [trade], keywords: [], exclude: [], sources },
       await loadBoards(wanted, sources.some((x) => /^nc-evp/.test(x)), samKey, now, sources.some((x) => /^federal/.test(x)), wantsScbo(sources)), now);
-    if (!rep.count) return { ...res, action: "escalate", notify: notify("they said yes, but this week's list for their trade came back empty"), ...rowUpd(r, rowNumber, "replied", "sent to Byron", msgId) };
-    const intro = `<p style="font:16px/1.5 Arial,sans-serif;color:#222;margin:0 0 14px">Here's this week's free list, as promised. If you'd like it every Monday, plans start at $99 a month with no contract at listingcontentco.com. Reply "stop" and I won't email you again.</p>`;
+    if (!rep.count) return { ...res, action: "escalate", notify: notify("they should get a free list, but this week's list for their trade came back empty"), ...rowUpd(r, rowNumber, "replied", "sent to Byron", msgId) };
+    const intro = `<p style="font:16px/1.5 Arial,sans-serif;color:#222;margin:0 0 14px">${introText}</p>`;
     const html = rep.html.replace(/(<tr><td style="padding:22px 24px 6px">)/, `<tr><td style="padding:18px 24px 0">${intro}</td></tr>$1`);
-    const why = check(intro.replace(/<[^>]+>/g, "") + "\nListingContent Co");
+    const why = check(introText + "\nListingContent Co");
     if (why) return { ...res, action: "escalate", notify: notify("the free list didn't pass the check: " + why), ...rowUpd(r, rowNumber, "replied", "sent to Byron", msgId) };
-    return { ...res, action: "reply", format: "html", replySubject: rep.subject, replyBody: html, ...rowUpd(r, rowNumber, "replied", "bot sent free list", msgId) };
+    return { ...res, action: "reply", format: "html", replySubject: rep.subject, replyBody: html, ...rowUpd(r, rowNumber, "replied", what, msgId, tag) };
+  };
+  const toByron = (why) => ({ ...res, action: "escalate", notify: notify(why), ...rowUpd(r, rowNumber, "replied", "sent to Byron", msgId) });
+
+  if (intent === "yes") {
+    // Rule 11: a yes to "want this every week?" means they want to sign up.
+    if (has(r, "weekly-ask")) return toByron("they said yes to getting the list every week. Send them the checkout link");
+    if (has(r, "freelist")) return toByron("they said yes again after already getting their free list");
+    return freeList(`Here's this week's free list, as promised. If you'd like it every Monday, plans start at $99 a month with no contract at listingcontentco.com. Reply "stop" and I won't email you again.`, "freelist", "bot sent free list");
+  }
+  // Rules 6 and 9: the 50% offer goes once per company; one more free week only if they still push back after it.
+  if (intent === "price" || intent === "second_free") {
+    if (has(r, "2ndweek")) return toByron("they're still pushing back on price after 50% off and a second free week");
+    if (has(r, "50off")) {
+      const out = await freeList(`Fair enough. Here's one more week free, so you can see a few more bids for your trade. If you'd like it every Monday, plans start at $99 a month with no contract at listingcontentco.com.`, "2ndweek", "bot sent 2nd free week");
+      if (out.action === "reply") out.notify = notify("they still pushed back after the 50% offer, so the bot sent one more free week (the last free one)");
+      return out;
+    }
+  }
+  // Rule 7: a state we don't cover goes on the waitlist.
+  if (intent === "state") {
+    const st = stateOf(body.state);
+    if (!st) return toByron("they asked about an area the bot couldn't place");
+    if (["NC", "SC"].includes(st[0])) { intent = "trades"; res.intent = intent; }
+    else {
+      const b = `${greetingOf(r)},\n\nRight now I cover North and South Carolina, and ${st[1]} is coming soon. I've added you to the waitlist and I'll email you when it's ready.\n\n${SIGN}`;
+      const why = check(b);
+      if (why) return toByron("the reply didn't pass the check: " + why);
+      return { ...res, action: "reply", format: "text", replySubject: /^re:/i.test(subject) ? subject : "Re: " + subject, replyBody: b,
+        waitlist: [from, cell(r, "company"), st[1], date], ...rowUpd(r, rowNumber, "replied", "bot waitlisted " + st[0], msgId, "waitlist-" + st[0]) };
+    }
+  }
+  // Rule 8: a trade we don't search yet: say we'll add it and tell Byron.
+  if (intent === "new_trade") {
+    const asked = cleanTrade(body.trade), got = coveredTrade(asked);
+    if (!asked) return toByron("they asked about a trade the bot couldn't read");
+    if (got) {
+      const b = `${greetingOf(r)},\n\nYes, I cover ${TRADE_WORD[got]} bids in North and South Carolina. Would you like this week's list free? Just reply "yes".\n\n${SIGN}`;
+      const why = check(b);
+      if (why) return toByron("the reply didn't pass the check: " + why);
+      return { ...res, action: "reply", format: "text", replySubject: /^re:/i.test(subject) ? subject : "Re: " + subject, replyBody: b, ...rowUpd(r, rowNumber, "replied", "bot answered trade " + got, msgId) };
+    }
+    const b = `${greetingOf(r)},\n\nI don't search for ${asked} bids yet, but I can add it. I'll email you when it's set up.\n\n${SIGN}`;
+    const why = check(b);
+    if (why) return toByron("the reply didn't pass the check: " + why);
+    return { ...res, action: "reply", format: "text", replySubject: /^re:/i.test(subject) ? subject : "Re: " + subject, replyBody: b,
+      notify: notify(`they want bids for a trade we don't search yet: "${asked}". The bot told them you'll add it`), ...rowUpd(r, rowNumber, "replied", "bot noted new trade", msgId, "trade-request") };
   }
   const b = replyFor(intent, r, snippet || text);
   const why = b ? check(b) : "no template";
-  if (why) return { ...res, action: "escalate", notify: notify("the reply didn't pass the check: " + why), ...rowUpd(r, rowNumber, "replied", "sent to Byron", msgId) };
+  if (why) return toByron("the reply didn't pass the check: " + why);
   const out = { ...res, action: "reply", format: "text", replySubject: /^re:/i.test(subject) ? subject : "Re: " + subject, replyBody: b,
-    ...rowUpd(r, rowNumber, "replied", "bot answered " + intent, msgId) };
-  if (intent === "call" || intent === "price") out.notify = notify(intent === "call" ? "they want a call. Call them back" : "they said the price is high. The bot offered 50% off the first month");
+    ...rowUpd(r, rowNumber, "replied", "bot answered " + intent, msgId, intent === "price" || intent === "second_free" ? "50off" : "") };
+  if (intent === "call" || intent === "price" || intent === "second_free") out.notify = notify(intent === "call" ? "they want a call. Call them back" : intent === "price" ? "they said the price is high. The bot offered 50% off the first month" : "they asked for another free week. The bot asked what's holding them back and offered 50% off the first month");
   return out;
 }
 
 async function reply(body, env) {
   if (typeof body.ai === "string") {
-    try { const j = JSON.parse(body.ai.replace(/^```(json)?|```$/g, "").trim()); body.intent = body.intent || j.intent; body.confidence = body.confidence || j.confidence; } catch (e) {}
+    try { const j = JSON.parse(body.ai.replace(/^```(json)?|```$/g, "").trim()); body.intent = body.intent || j.intent; body.confidence = body.confidence || j.confidence; body.state = body.state || j.state; body.trade = body.trade || j.trade; } catch (e) {}
   }
   return wire(await replyCore(body, env), String(body.messageId || ""));
 }
@@ -277,10 +381,10 @@ export async function onRequestPost({ request, env }) {
     .replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
   if (body.key !== KEY) return Response.json({ ok: false, error: "unauthorized" }, { status: 401 });
   // Make sends sheet rows as JSON text from its "Transform to JSON" module.
-  for (const k of ["rows", "dne"]) if (typeof body[k] === "string") { try { body[k] = JSON.parse(body[k]); } catch (e) { body[k] = []; } }
-  for (const k of ["rows", "dne"]) if (body[k] && !Array.isArray(body[k])) body[k] = Array.isArray(body[k].values) ? body[k].values : [];
+  for (const k of ["rows", "dne", "waitlist"]) if (typeof body[k] === "string") { try { body[k] = JSON.parse(body[k]); } catch (e) { body[k] = []; } }
+  for (const k of ["rows", "dne", "waitlist"]) if (body[k] && !Array.isArray(body[k])) body[k] = Array.isArray(body[k].values) ? body[k].values : [];
   try {
-    const out = body.mode === "plan" ? await plan(body, env) : body.mode === "reply" ? await reply(body, env) : null;
+    const out = body.mode === "plan" ? await plan(body, env) : body.mode === "reply" ? await reply(body, env) : body.mode === "digest" ? digest(body) : null;
     if (out) {
       // Keep the last answer of each kind for Byron's owner check (GET ?key=...&last=plan|reply).
       const c = typeof caches !== "undefined" ? caches.default : null;
