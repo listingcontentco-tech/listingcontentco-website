@@ -276,7 +276,7 @@ function replyFor(intent, r, text) {
 // so Make can skip a reply it already handled.
 // notes (M) keeps tags like [50off:2026-12-09], so each offer is made once per company.
 const rowUpd = (r, rowNumber, status, what, msgId, tag) => ({ range: `Outreach!F${rowNumber}:M${rowNumber}`,
-  values: [status, cell(r, "first_sent"), cell(r, "first_msg_id"), cell(r, "first_subject"), cell(r, "fu1_sent"), cell(r, "fu2_sent"), `${etToday().date} ${what} #${msgId || ""}${(cell(r, "last_reply").match(/#\d+/g) || []).filter((x) => x !== "#" + msgId).slice(0, 5).map((x) => " " + x).join("")}`,
+  values: [lc(cell(r, "status")) === "test" ? "test" : status, cell(r, "first_sent"), cell(r, "first_msg_id"), cell(r, "first_subject"), cell(r, "fu1_sent"), cell(r, "fu2_sent"), `${etToday().date} ${what} #${msgId || ""}${(cell(r, "last_reply").match(/#\d+/g) || []).filter((x) => x !== "#" + msgId).slice(0, 5).map((x) => " " + x).join("")}`,
     (tags(r) + (tag ? ` [${tag}:${etToday().date}]` : "")).trim()] });
 
 async function replyCore(body, env) {
