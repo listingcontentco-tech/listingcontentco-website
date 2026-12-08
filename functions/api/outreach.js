@@ -33,7 +33,7 @@ function wire(x, msgId) {
   if (x.dne) x.dneJson = JSON.stringify({ values: [x.dne] });
   if (x.waitlist) x.waitlistJson = JSON.stringify({ values: [x.waitlist] });
   if (x.notify) x.notifyZoho = zohoMail(BYRON, x.notify.subject, x.notify.body);
-  if (x.action === "reply") { x.replyPath = `/accounts/${ACC}/messages/${msgId}`; x.replyZoho = zohoMail(x.from, x.replySubject, x.replyBody, x.format, true); }
+  if (x.action === "reply") { x.replyPath = `/accounts/${ACC}/messages/${msgId}`; x.replyZoho = zohoMail(x.from, x.replySubject, x.replyBody, x.format === "html" ? "html" : "plaintext", true); }
   return x;
 }
 
