@@ -279,7 +279,11 @@ async function replyCore(body, env) {
   if (msgId && cell(r, "last_reply").includes("#" + msgId)) return { ...res, note: "already handled" };
   let intent = guard(snippet || text, lc(body.intent));
   const conf = Number(body.confidence || 0);
-  if (["trades", "how", "other"].includes(intent) && !body.state) {
+  if (["trades", "how", "other"].includes(intent)) {
+    const ai = stateOf(body.state);
+    if (ai && !["NC", "SC"].includes(ai[0])) { intent = "state"; }
+  }
+  if (["trades", "how", "other"].includes(intent)) {
     const t = lc(snippet || text).replace(/(north|south) carolina/g, " ");
     const named = Object.values(STATES).filter((n) => n !== "Washington" && n !== "Washington DC").sort((a, b) => b.length - a.length)
       .find((n) => new RegExp("\\b" + n.toLowerCase() + "\\b").test(t.replace(/west virginia/g, n === "Virginia" ? " " : "west virginia")));
