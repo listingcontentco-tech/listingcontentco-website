@@ -194,7 +194,13 @@ function replyFor(intent, r, text) {
   return "";
 }
 
+// Row update for columns F..L (status .. last_reply). last_reply keeps the Zoho message id,
+// so Make can skip a reply it already handled.
+const rowUpd = (r, rowNumber, status, what, msgId) => ({ range: `Outreach!F${rowNumber}:L${rowNumber}`,
+  values: [status, cell(r, "first_sent"), cell(r, "first_msg_id"), cell(r, "first_subject"), cell(r, "fu1_sent"), cell(r, "fu2_sent"), `${etToday().date} ${what} #${msgId || ""}`] });
+
 async function replyCore(body, env) {
+  const msgId = String(body.messageId || "");
   const now = new Date();
   const from = lc(body.from), text = String(body.text || "").slice(0, 6000), subject = String(body.subject || "");
   const rows = Array.isArray(body.rows) ? body.rows : [];
@@ -205,13 +211,15 @@ async function replyCore(body, env) {
   if (/mailer-daemon|postmaster/.test(from)) {
     const hit = rows.findIndex((r) => cell(r, "email") && lc(text).includes(lc(cell(r, "email"))));
     if (hit >= 0 && /(permanent|550|5\.\d\.\d|does not exist|no such user|undeliverable)/i.test(text)) {
-      return { ...res, action: "stop", reason: "bounced", email: lc(cell(rows[hit], "email")), range: `Outreach!F${hit + 2}`, values: ["bounced"], dne: [lc(cell(rows[hit], "email")), etToday(now).date, "bounced"] };
+      if (lc(cell(rows[hit], "status")) === "bounced") return { ...res, note: "already marked bounced" };
+      return { ...res, action: "stop", reason: "bounced", email: lc(cell(rows[hit], "email")), ...rowUpd(rows[hit], hit + 2, "bounced", "bounced", msgId), dne: [lc(cell(rows[hit], "email")), etToday(now).date, "bounced"] };
     }
     return res;
   }
   const idx = rows.findIndex((r) => lc(cell(r, "email")) === from);
   if (idx < 0) return { ...res, note: "not a prospect on the Outreach sheet" };
   const r = rows[idx], rowNumber = idx + 2;
+  if (msgId && cell(r, "last_reply").includes("#" + msgId)) return { ...res, note: "already handled" };
   const intent = guard(snippet || text, lc(body.intent));
   const conf = Number(body.confidence || 0);
   const notify = (why) => ({ subject: `LCC: ${cell(r, "company") || from} needs you (${why})`, body: `${cell(r, "company") || from} (${from}) replied to your bid outreach.\n\nWhy it's coming to you: ${why}.\n\nTheir message:\n${snippet || text}\n\nSubject: ${subject}\n\nNothing was sent to them. Reply from your LCC inbox.` });
@@ -219,12 +227,12 @@ async function replyCore(body, env) {
   res.rowNumber = rowNumber; res.intent = intent;
 
   if (intent === "auto_reply") return { ...res, action: "ignore", note: "automatic reply" };
-  if (intent === "stop") return { ...res, action: "stop", reason: "asked to stop", email: from, range: `Outreach!F${rowNumber}`, values: ["stopped"], dne: [from, date, "asked to stop"] };
+  if (intent === "stop") return { ...res, action: "stop", reason: "asked to stop", email: from, ...rowUpd(r, rowNumber, "stopped", "asked to stop", msgId), dne: [from, date, "asked to stop"] };
   if (intent === "escalate" || intent === "other" || conf < 0.7) {
-    return { ...res, action: "escalate", notify: notify(intent === "escalate" ? "refund, contract or complaint" : conf < 0.7 && intent !== "other" ? "the bot wasn't sure what they meant" : "the bot has no approved answer for this"), range: `Outreach!F${rowNumber}`, values: ["replied"] };
+    return { ...res, action: "escalate", notify: notify(intent === "escalate" ? "refund, contract or complaint" : conf < 0.7 && intent !== "other" ? "the bot wasn't sure what they meant" : "the bot has no approved answer for this"), ...rowUpd(r, rowNumber, "replied", "sent to Byron", msgId) };
   }
   if (lc(snippet).replace(/[^a-z]/g, "") === "deal") {
-    return { ...res, action: "escalate", notify: notify(`they said "deal" to 50% off the first month. Send them the checkout link`), range: `Outreach!F${rowNumber}`, values: ["replied"] };
+    return { ...res, action: "escalate", notify: notify(`they said "deal" to 50% off the first month. Send them the checkout link`), ...rowUpd(r, rowNumber, "replied", "sent to Byron", msgId) };
   }
   if (intent === "yes") {
     const trade = tradeOf(r), reg = regionOf(r), sources = expand(reg.sources.split(","));
@@ -232,18 +240,18 @@ async function replyCore(body, env) {
     const samKey = (env && (env.SAM_API_KEY || env.sam_api_key)) || "";
     const rep = await buildReport({ name: cell(r, "company"), contact_name: nameOf(r), trades: [trade], keywords: [], exclude: [], sources },
       await loadBoards(wanted, sources.some((x) => /^nc-evp/.test(x)), samKey, now, sources.some((x) => /^federal/.test(x)), wantsScbo(sources)), now);
-    if (!rep.count) return { ...res, action: "escalate", notify: notify("they said yes, but this week's list for their trade came back empty"), range: `Outreach!F${rowNumber}`, values: ["replied"] };
+    if (!rep.count) return { ...res, action: "escalate", notify: notify("they said yes, but this week's list for their trade came back empty"), ...rowUpd(r, rowNumber, "replied", "sent to Byron", msgId) };
     const intro = `<p style="font:16px/1.5 Arial,sans-serif;color:#222;margin:0 0 14px">Here's this week's free list, as promised. If you'd like it every Monday, plans start at $99 a month with no contract at listingcontentco.com. Reply "stop" and I won't email you again.</p>`;
     const html = rep.html.replace(/(<tr><td style="padding:22px 24px 6px">)/, `<tr><td style="padding:18px 24px 0">${intro}</td></tr>$1`);
     const why = check(intro.replace(/<[^>]+>/g, "") + "\nListingContent Co");
-    if (why) return { ...res, action: "escalate", notify: notify("the free list didn't pass the check: " + why), range: `Outreach!F${rowNumber}`, values: ["replied"] };
-    return { ...res, action: "reply", format: "html", replySubject: rep.subject, replyBody: html, range: `Outreach!F${rowNumber}:L${rowNumber}`, values: ["replied", cell(r, "first_sent"), cell(r, "first_msg_id"), cell(r, "first_subject"), cell(r, "fu1_sent"), cell(r, "fu2_sent"), `${date} sent free list`] };
+    if (why) return { ...res, action: "escalate", notify: notify("the free list didn't pass the check: " + why), ...rowUpd(r, rowNumber, "replied", "sent to Byron", msgId) };
+    return { ...res, action: "reply", format: "html", replySubject: rep.subject, replyBody: html, ...rowUpd(r, rowNumber, "replied", "bot sent free list", msgId) };
   }
   const b = replyFor(intent, r, snippet || text);
   const why = b ? check(b) : "no template";
-  if (why) return { ...res, action: "escalate", notify: notify("the reply didn't pass the check: " + why), range: `Outreach!F${rowNumber}`, values: ["replied"] };
+  if (why) return { ...res, action: "escalate", notify: notify("the reply didn't pass the check: " + why), ...rowUpd(r, rowNumber, "replied", "sent to Byron", msgId) };
   const out = { ...res, action: "reply", format: "text", replySubject: /^re:/i.test(subject) ? subject : "Re: " + subject, replyBody: b,
-    range: `Outreach!F${rowNumber}:L${rowNumber}`, values: ["replied", cell(r, "first_sent"), cell(r, "first_msg_id"), cell(r, "first_subject"), cell(r, "fu1_sent"), cell(r, "fu2_sent"), `${date} bot answered: ${intent}`] };
+    ...rowUpd(r, rowNumber, "replied", "bot answered " + intent, msgId) };
   if (intent === "call" || intent === "price") out.notify = notify(intent === "call" ? "they want a call. Call them back" : "they said the price is high. The bot offered 50% off the first month");
   return out;
 }
