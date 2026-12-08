@@ -22,6 +22,18 @@ const PRICES = ["$99", "$199", "$349", "$49.50", "$99.50", "$174.50"]; // plan p
 const FOOT = 'BJ\nListingContent Co\n5164 Reidsville Rd, Walkertown, NC 27051\n\nReply "stop" and I won\'t email you again.';
 const SIGN = "BJ\nListingContent Co";
 const BYRON = "byron@listingcontentco.com";
+const ACC = "6343690000000008002"; // Zoho Mail account of byron@listingcontentco.com
+// Ready-made Zoho Mail API request bodies, so Make only passes them through.
+const zohoMail = (to, subject, content, format = "plaintext", reply = false) =>
+  JSON.stringify({ fromAddress: BYRON, toAddress: to, subject, content, mailFormat: format, askReceipt: "no", ...(reply ? { action: "reply" } : {}) });
+// Make adds the API paths and these JSON strings to its calls.
+function wire(x, msgId) {
+  if (x.values) x.valuesJson = JSON.stringify({ values: [x.values] });
+  if (x.dne) x.dneJson = JSON.stringify({ values: [x.dne] });
+  if (x.notify) x.notifyZoho = zohoMail(BYRON, x.notify.subject, x.notify.body);
+  if (x.action === "reply") { x.replyPath = `/accounts/${ACC}/messages/${msgId}`; x.replyZoho = zohoMail(x.from, x.replySubject, x.replyBody, x.format, true); }
+  return x;
+}
 
 // Sheet "Outreach" columns, 0-based here.
 // A email, B greeting, C company, D trade, E region (nc, sc or both), F status, G first_sent,
@@ -144,6 +156,11 @@ async function plan(body, env) {
         range: `Outreach!F${rowNumber}:K${rowNumber}`, values: ["done", cell(r, "first_sent"), cell(r, "first_msg_id"), cell(r, "first_subject"), cell(r, "fu1_sent"), date] });
     }
   }
+  for (const x of out.sends) {
+    x.zohoPath = x.replyToMsgId ? `/accounts/${ACC}/messages/${x.replyToMsgId}` : `/accounts/${ACC}/messages`;
+    x.zohoBody = zohoMail(x.to, x.subject, x.body, "plaintext", !!x.replyToMsgId);
+    x.valuesJson = JSON.stringify({ values: [x.values] });
+  }
   return out;
 }
 
@@ -171,7 +188,7 @@ function replyFor(intent, r, text) {
   return "";
 }
 
-async function reply(body, env) {
+async function replyCore(body, env) {
   const now = new Date();
   const from = lc(body.from), text = String(body.text || "").slice(0, 6000), subject = String(body.subject || "");
   const rows = Array.isArray(body.rows) ? body.rows : [];
@@ -223,6 +240,13 @@ async function reply(body, env) {
     range: `Outreach!F${rowNumber}:L${rowNumber}`, values: ["replied", cell(r, "first_sent"), cell(r, "first_msg_id"), cell(r, "first_subject"), cell(r, "fu1_sent"), cell(r, "fu2_sent"), `${date} bot answered: ${intent}`] };
   if (intent === "call" || intent === "price") out.notify = notify(intent === "call" ? "they want a call. Call them back" : "they said the price is high. The bot offered 50% off the first month");
   return out;
+}
+
+async function reply(body, env) {
+  if (typeof body.ai === "string") {
+    try { const j = JSON.parse(body.ai.replace(/^```(json)?|```$/g, "").trim()); body.intent = body.intent || j.intent; body.confidence = body.confidence || j.confidence; } catch (e) {}
+  }
+  return wire(await replyCore(body, env), String(body.messageId || ""));
 }
 
 export async function onRequestPost({ request, env }) {
