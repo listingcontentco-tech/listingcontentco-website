@@ -266,10 +266,22 @@ export async function onRequestPost({ request, env }) {
   for (const k of ["rows", "dne"]) if (typeof body[k] === "string") { try { body[k] = JSON.parse(body[k]); } catch (e) { body[k] = []; } }
   for (const k of ["rows", "dne"]) if (body[k] && !Array.isArray(body[k])) body[k] = Array.isArray(body[k].values) ? body[k].values : [];
   try {
-    if (body.mode === "plan") return Response.json(await plan(body, env));
-    if (body.mode === "reply") return Response.json(await reply(body, env));
+    const out = body.mode === "plan" ? await plan(body, env) : body.mode === "reply" ? await reply(body, env) : null;
+    if (out) {
+      // Keep the last answer of each kind for Byron's owner check (GET ?key=...&last=plan|reply).
+      const c = typeof caches !== "undefined" ? caches.default : null;
+      const slim = JSON.parse(JSON.stringify(out, (k, v) => ["zohoBody", "replyZoho", "notifyZoho", "replyBody"].includes(k) && typeof v === "string" && v.length > 1500 ? v.slice(0, 1500) + "..." : v));
+      if (c) await c.put(new Request("https://listingcontentco.com/__cache/outreach-last-" + body.mode), new Response(JSON.stringify(slim), { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=604800" } }));
+      return Response.json(out);
+    }
   } catch (e) { return Response.json({ ok: false, error: String(e && e.message || e) }, { status: 500 }); }
   return Response.json({ ok: false, error: "mode must be plan or reply" }, { status: 400 });
 }
 
-export async function onRequestGet() { return new Response("Method not allowed", { status: 405 }); }
+export async function onRequestGet({ request }) {
+  const u = new URL(request.url);
+  if (u.searchParams.get("key") !== KEY) return new Response("Method not allowed", { status: 405 });
+  const c = typeof caches !== "undefined" ? caches.default : null;
+  const hit = c && await c.match(new Request("https://listingcontentco.com/__cache/outreach-last-" + (u.searchParams.get("last") === "reply" ? "reply" : "plan")));
+  return hit ? new Response(await hit.text(), { headers: { "Content-Type": "application/json" } }) : Response.json({ ok: false, error: "nothing yet" });
+}
