@@ -73,6 +73,14 @@ const TRADE_NAICS = {
 const mdy = (d) => String(d.getUTCMonth() + 1).padStart(2, "0") + "/" + String(d.getUTCDate()).padStart(2, "0") + "/" + d.getUTCFullYear();
 
 async function loadSam(key, now) {
+  // SAM.gov allows a personal key only ~10 calls a day. If today's pull fails,
+  // fall back to the last good pull (kept up to 7 days) rather than dropping federal bids.
+  const lastKey = new Request("https://listingcontentco.com/__cache/sam-last");
+  const c = typeof caches !== "undefined" ? caches.default : null;
+  try { return await loadSamFresh(key, now, lastKey); }
+  catch (e) { const last = c && await c.match(lastKey); if (last) return last.json(); throw e; }
+}
+async function loadSamFresh(key, now, lastKey) {
   if (!key) throw new Error("no SAM.gov key yet");
   const day = now.toISOString().slice(0, 10);
   const cacheKey = new Request("https://listingcontentco.com/__cache/sam-week?d=" + day);
@@ -103,6 +111,7 @@ async function loadSam(key, now) {
     if (list.length < 1000) break;
   }
   if (cache) await cache.put(cacheKey, new Response(JSON.stringify(notes), { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=72000" } }));
+  if (cache) await cache.put(lastKey, new Response(JSON.stringify(notes), { headers: { "Content-Type": "application/json", "Cache-Control": "max-age=604800" } }));
   return notes;
 }
 
@@ -176,6 +185,7 @@ function scDate(s) {
   if (!m || !MONTHS[m[1].toLowerCase()]) return decode(s);
   return `${MONTHS[m[1].toLowerCase()]}/${+m[2]}/${m[3]}` + (m[4] ? ` ${+m[4]}:${m[5]} ${m[6].toUpperCase()}M` : "");
 }
+const shorten = (s, n) => s.length <= n ? s : s.slice(0, n).replace(/\s+\S*$/, "") + "...";
 function scField(block, label) {
   const re = new RegExp("<b>\\s*" + label + "[^<]*<\\/b>(?:\\s*<\\/div>)+\\s*<div class=\"adata_itm[^\"]*\"[^>]*>(?:\\s*<div[^>]*>)?([\\s\\S]*?)<\\/div>", "i");
   const m = block.match(re);
@@ -200,10 +210,10 @@ async function loadScbo() {
       out.push({
         kind: "scbo", source: "sc-scbo", id, state: "SC",
         agency: scField(block, "Purchasing Agent/Entity") || "South Carolina",
-        url: SCBO + "/printad?a=" + id, title: decode(t[1]), number: scField(block, "Solicitation #"),
+        url: SCBO + "/printad?a=" + id, title: shorten(decode(t[1]), 110), number: scField(block, "Solicitation #"),
         summary: desc.slice(0, 400), description: desc, status: "Open",
         closes: scDate(scField(block, "Bid/Submittal Due Date")),
-        prebid: /^(see bid|n\/?a|none|no)\.?$/i.test(pre) ? "" : pre,
+        prebid: /^(see bid|n\/?a|none|no)\.?$/i.test(pre) ? "" : shorten(pre, 300),
         howToGet: full ? "Full details and documents: " + full.replace(/\s+/g, "") : "",
       });
     }
@@ -339,7 +349,7 @@ async function buildReport(c, boards, now) {
     return words.some((w) => hay.includes(w));
   });
   // Exclude what this customer said to skip (e.g. "truck", "software").
-  const DEFAULT_SKIP = ["design services", "engineering services", "architectural services", "consulting services", "software", "truck", "vehicle"];
+  const DEFAULT_SKIP = ["landscape architect", "synthetic turf", "design services", "engineering services", "architectural services", "consulting services", "software", "truck", "vehicle"];
   const skip = DEFAULT_SKIP.concat((c.exclude || []).map((x) => String(x).toLowerCase()));
   // The same bid can be on a city's own board and on eVP: keep the city's copy.
   const norm = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\b(rfp|rfq|ifb|bid|no|number|request for (proposals?|qualifications|bids?)|invitation (for|to) bid)\b/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
@@ -480,17 +490,6 @@ export async function onRequestGet({ request, env }) {
       const l = await loadScbo();
       return Response.json({ ok: true, total: l.length, sample: l.slice(0, 8).map(({ agency, title, closes, prebid, url, howToGet }) => ({ agency, title, closes, prebid, url, howToGet })) });
     } catch (e) { return Response.json({ ok: false, error: String(e && e.message || e) }); }
-  }
-  if (u.searchParams.get("probe") === "scbo-raw") {
-    // Owner check while building the South Carolina reader: a slice of one SCBO page as plain text.
-    const path = u.searchParams.get("path") || "/online-edition";
-    if (!/^\/[\w\-\/?=&.%]*$/.test(path)) return new Response("bad path", { status: 400 });
-    const r = await fetch("https://scbo.sc.gov" + path, { headers: { "User-Agent": UA, "Accept": "text/html" } });
-    const t = await r.text();
-    const from = +(u.searchParams.get("from") || 0), len = Math.min(+(u.searchParams.get("len") || 6000), 20000);
-    const find = u.searchParams.get("find");
-    const at = find ? Math.max(0, t.indexOf(find)) : from;
-    return new Response(`status ${r.status} length ${t.length} at ${at}\n\n` + t.slice(at, at + len).replace(/</g, "[").replace(/>/g, "]"), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
   }
   if (u.searchParams.get("probe") === "sam") {
     const key = (env && (env.SAM_API_KEY || env.sam_api_key)) || "";
