@@ -310,6 +310,8 @@ async function replyCore(body, env) {
   }
   if (idx < 0) return { ...res, note: "not a prospect on the Outreach sheet" };
   const r = rows[idx], rowNumber = idx + 2;
+  // Byron's own test row is answered only by the test scenario.
+  if (lc(cell(r, "status")) === "test" && !body.test) return { ...res, note: "test row: only the test scenario answers it" };
   if (msgId && cell(r, "last_reply").includes("#" + msgId)) return { ...res, note: "already handled" };
   let intent = guard(snippet || text, lc(body.intent));
   const conf = Number(body.confidence || 0);
