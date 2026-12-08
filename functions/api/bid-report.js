@@ -421,6 +421,17 @@ export async function onRequestGet({ request, env }) {
     if (u.searchParams.get("format") === "html") return new Response(r.html, { headers: { "Content-Type": "text/html; charset=utf-8" } });
     return Response.json({ count: r.count, subject: r.subject, checked: r.checked, failed: r.failed, bids: r.bids.map(({ title, agency, closes, prebid }) => ({ title, agency, closes, prebid })) });
   }
+  if (u.searchParams.get("probe") === "scbo-raw") {
+    // Owner check while building the South Carolina reader: a slice of one SCBO page as plain text.
+    const path = u.searchParams.get("path") || "/online-edition";
+    if (!/^\/[\w\-\/?=&.%]*$/.test(path)) return new Response("bad path", { status: 400 });
+    const r = await fetch("https://scbo.sc.gov" + path, { headers: { "User-Agent": UA, "Accept": "text/html" } });
+    const t = await r.text();
+    const from = +(u.searchParams.get("from") || 0), len = Math.min(+(u.searchParams.get("len") || 6000), 20000);
+    const find = u.searchParams.get("find");
+    const at = find ? Math.max(0, t.indexOf(find)) : from;
+    return new Response(`status ${r.status} length ${t.length} at ${at}\n\n` + t.slice(at, at + len).replace(/</g, "[").replace(/>/g, "]"), { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  }
   if (u.searchParams.get("probe") === "sam") {
     const key = (env && (env.SAM_API_KEY || env.sam_api_key)) || "";
     if (!key) return Response.json({ ok: false, error: "SAM_API_KEY is not set yet" });
