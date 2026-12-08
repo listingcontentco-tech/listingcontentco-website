@@ -25,7 +25,7 @@ const BYRON = "byron@listingcontentco.com";
 const ACC = "6343690000000008002"; // Zoho Mail account of byron@listingcontentco.com
 // Ready-made Zoho Mail API request bodies, so Make only passes them through.
 const zohoMail = (to, subject, content, format = "plaintext", reply = false) =>
-  JSON.stringify({ fromAddress: BYRON, toAddress: to, subject, content, mailFormat: format, askReceipt: "no", ...(reply ? { action: "reply" } : {}) });
+  JSON.stringify({ fromAddress: BYRON, toAddress: to, subject, content, mailFormat: format, ...(reply ? { action: "reply" } : {}) });
 // Make adds the API paths and these JSON strings to its calls.
 function wire(x, msgId) {
   if (x.values) x.valuesJson = JSON.stringify({ values: [x.values] });
