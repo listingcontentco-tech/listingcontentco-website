@@ -106,7 +106,13 @@ async function firstEmail(r, now, boardsCache) {
   const opener = winter
     ? `Most of next year's government mowing and grounds contracts get bid over the winter. I found ${n} open in ${reg.long} that look like a fit for you, and the list is free:`
     : `I found ${n} open government ${word} ${["cleaning", "mowing"].includes(trade) ? "contracts" : "jobs"} in ${reg.long} that look like a fit for you, and the list is free:`;
-  const bullets = pick.map((b) => `• ${tidy(b.title)} for ${b.agency.replace(/\s*\(federal\)$/, " (federal)")}${shortClose(b.closes) ? ": closes " + shortClose(b.closes) : ""}`);
+  const stateOf = (b) => b.source === "sc-scbo" ? "SC" : b.source === "federal" ? (b.state || "") : "NC";
+  const who = (b) => {
+    const st = stateOf(b), ag = String(b.agency || "").replace(/\s*\(federal\)$/, "");
+    if (b.source === "federal") return `a federal agency${st ? " in " + st : ""} (${ag})`;
+    return /\b(NC|SC|North Carolina|South Carolina|Carolina)\b/i.test(ag) || reg.short !== "the Carolinas" && /^(city|town|village|county)\b|county$/i.test(ag) ? ag : `${ag} (${st})`;
+  };
+  const bullets = pick.map((b) => `• ${tidy(b.title)} for ${who(b)}${shortClose(b.closes) ? ": closes " + shortClose(b.closes) : ""}`);
   const body = [`${greetingOf(r)},`, "", opener, "", ...bullets, "",
     "I run ListingContent Co here in the Triad. Each week I read the state, local and federal bid boards in North and South Carolina and send small contractors only the bids that fit their trade, each with a plain-English summary. If that would save you time, plans start at $99 a month with no contract at listingcontentco.com.",
     "", FOOT].join("\n");
