@@ -1,0 +1,242 @@
+// Cloudflare Pages Function: the brain of LCC's automated prospect outreach.
+// Called only by Byron's Make scenarios (shared key). It sends nothing itself:
+//   mode "plan"  -> which first emails and follow-ups go out today, with their text
+//   mode "reply" -> what to do with one prospect's reply (approved templates only)
+// Every message comes from a fixed, approved template. Before anything is returned
+// for sending, check() makes sure it only names approved prices and makes no other
+// offer; if a check fails, the reply goes to Byron instead.
+
+import { KEY, buildReport, loadBoards, expand, wantsScbo, SOURCES } from "./bid-report.js";
+
+// ---------- Byron's approved settings (Dec 8, 2026) ----------
+const SCHEDULE = [
+  // [from (inclusive, YYYY-MM-DD), new first emails per weekday]
+  ["2026-12-08", 20],
+  ["2026-12-22", 0], // holiday pause: no new emails and no follow-ups Dec 22 - Jan 2
+  ["2027-01-05", 30],
+];
+const PAUSE = [["2026-12-22", "2027-01-04"]]; // nothing at all goes out on these dates (end exclusive)
+const FU1_DAYS = 3;   // follow-up 1: 3 days after the first email
+const FU2_DAYS = 7;   // follow-up 2: a week after follow-up 1
+const PRICES = ["$99", "$199", "$349", "$49.50", "$99.50", "$174.50"]; // plan prices and 50%-off first months
+const FOOT = 'BJ\nListingContent Co\n5164 Reidsville Rd, Walkertown, NC 27051\n\nReply "stop" and I won\'t email you again.';
+const SIGN = "BJ\nListingContent Co";
+const BYRON = "byron@listingcontentco.com";
+
+// Sheet "Outreach" columns, 0-based here.
+// A email, B greeting, C company, D trade, E region (nc, sc or both), F status, G first_sent,
+// H first_msg_id, I first_subject, J fu1_sent, K fu2_sent, L last_reply, M notes
+const C = { email: 0, greeting: 1, company: 2, trade: 3, region: 4, status: 5, first_sent: 6, first_msg_id: 7, first_subject: 8, fu1_sent: 9, fu2_sent: 10, last_reply: 11, notes: 12 };
+
+const TRADE_WORD = { cleaning: "cleaning", mowing: "mowing and grounds", roofing: "roofing", hvac: "HVAC", electrical: "electrical", plumbing: "plumbing", painting: "painting", flooring: "flooring", fencing: "fencing", "general repairs": "repair and renovation" };
+const REGION = {
+  nc: { sources: "nc", short: "NC", long: "North Carolina" },
+  sc: { sources: "sc", short: "SC", long: "South Carolina" },
+  both: { sources: "nc,sc", short: "the Carolinas", long: "North and South Carolina" },
+};
+
+const lc = (s) => String(s || "").trim().toLowerCase();
+const cell = (r, k) => String((r || [])[C[k]] || "").trim();
+const regionOf = (r) => { const v = lc(cell(r, "region")); return REGION[/both|nc.*sc|sc.*nc|carolinas/.test(v) ? "both" : v === "sc" ? "sc" : "nc"]; };
+const tradeOf = (r) => { const t = lc(cell(r, "trade")); return TRADE_WORD[t] ? t : (t.includes("mow") || t.includes("lawn") || t.includes("ground") ? "mowing" : t.includes("clean") || t.includes("janitor") ? "cleaning" : t); };
+const greetingOf = (r) => cell(r, "greeting") || "Hi there";
+const nameOf = (r) => { const g = greetingOf(r).replace(/^hi\s+/i, ""); return / team$/i.test(g) || !g ? "there" : g; };
+const day = (s) => { const m = String(s || "").match(/(\d{4})-(\d{2})-(\d{2})/); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : null; };
+const daysBetween = (a, b) => Math.round((day(b) - day(a)) / 86400000);
+
+function etToday(now = new Date()) {
+  const p = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", weekday: "short" }).formatToParts(now);
+  const g = (t) => (p.find((x) => x.type === t) || {}).value;
+  return { date: `${g("year")}-${g("month")}-${g("day")}`, weekday: g("weekday") };
+}
+const paused = (d) => PAUSE.some(([a, b]) => d >= a && d < b);
+const dailyNew = (d) => SCHEDULE.filter(([from]) => d >= from).map(([, n]) => n).pop() || 0;
+
+// "1/12/2027 2:00 PM" -> "Jan 12 at 2 PM"
+function shortClose(s) {
+  const m = String(s || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})\s*(AM|PM))?/i);
+  if (!m) return "";
+  const mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][+m[1] - 1];
+  if (!m[4]) return `${mon} ${+m[2]}`;
+  const t = m[5] === "00" ? `${+m[4]} ${m[6].toUpperCase()}` : `${+m[4]}:${m[5]} ${m[6].toUpperCase()}`;
+  return `${mon} ${+m[2]} at ${t === "12 PM" ? "noon" : t}`;
+}
+const tidy = (t) => String(t || "").replace(/\s+/g, " ").replace(/^(rfp|rfq|ifb|itb|bid)\s*#?\s*[\w-]*\d[\w-]*\s*[-:–]?\s*/i, "").trim().slice(0, 90);
+
+// Every outgoing message passes this check. Returns "" when fine, or why not.
+function check(body) {
+  const amounts = String(body).match(/\$\s?\d[\d,]*(\.\d+)?/g) || [];
+  const bad = amounts.filter((a) => !PRICES.includes(a.replace(/\s/g, "")));
+  if (bad.length) return "names a price that isn't approved: " + bad.join(", ");
+  if (/\b\d{3}[\s.-]?\d{3}[\s.-]?\d{4}\b/.test(body)) return "contains a phone number";
+  if (/\b(guarantee|guaranteed|promise you|refund|free forever|lifetime)\b/i.test(body)) return "makes a promise that isn't approved";
+  if (/% off/i.test(body) && !/50% off your first month/i.test(body)) return "names a discount that isn't approved";
+  if (!/ListingContent Co/.test(body)) return "is missing the sign-off";
+  return "";
+}
+
+// ---------- first email: built from this week's live bids ----------
+async function firstEmail(r, now, boardsCache) {
+  const trade = tradeOf(r), reg = regionOf(r), word = TRADE_WORD[trade] || trade;
+  const sources = expand(reg.sources.split(","));
+  const key = sources.join(",");
+  if (!boardsCache[key]) {
+    const wanted = SOURCES.filter((s) => sources.includes(s.id));
+    boardsCache[key] = loadBoards(wanted, sources.some((x) => /^nc-evp/.test(x)), boardsCache.__samKey, now, sources.some((x) => /^federal/.test(x)), wantsScbo(sources));
+  }
+  const report = await buildReport({ name: cell(r, "company"), contact_name: nameOf(r), trades: [trade], keywords: [], exclude: [], sources, noDetails: true }, await boardsCache[key], now);
+  const soon = report.bids.filter((b) => { const m = String(b.closes).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return !m || (Date.UTC(+m[3], +m[1] - 1, +m[2]) - now) / 86400000 >= 4; });
+  const pick = soon.slice(0, 4);
+  if (pick.length < 2) return { skip: `only ${pick.length} open ${word} bid${pick.length === 1 ? "" : "s"} with time to bid` };
+  const winter = [11, 12, 1, 2].includes(new Date(now).getUTCMonth() + 1) && trade === "mowing";
+  const n = pick.length;
+  const subject = winter ? `Next year's mowing contracts are being bid now in ${reg.short}` : `${n} government ${word} bids open in ${reg.short} right now`;
+  const opener = winter
+    ? `Most of next year's government mowing and grounds contracts get bid over the winter. I found ${n} open in ${reg.long} that look like a fit for you, and the list is free:`
+    : `I found ${n} open government ${word} ${["cleaning", "mowing"].includes(trade) ? "contracts" : "jobs"} in ${reg.long} that look like a fit for you, and the list is free:`;
+  const bullets = pick.map((b) => `• ${tidy(b.title)} for ${b.agency.replace(/\s*\(federal\)$/, " (federal)")}${shortClose(b.closes) ? ": closes " + shortClose(b.closes) : ""}`);
+  const body = [`${greetingOf(r)},`, "", opener, "", ...bullets, "",
+    "I run ListingContent Co here in the Triad. Each week I read the state, local and federal bid boards in North and South Carolina and send small contractors only the bids that fit their trade, each with a plain-English summary. If that would save you time, plans start at $99 a month with no contract at listingcontentco.com.",
+    "", FOOT].join("\n");
+  return { subject, body };
+}
+
+function followUp(r, which) {
+  const word = TRADE_WORD[tradeOf(r)] || tradeOf(r);
+  const text = which === 1
+    ? `Following up on my note from earlier this week about open government ${word} bids. Would you like the full list of ${word} bids open in the Carolinas this week? It's free, with a plain-English summary of each one. Just reply "yes" and I'll send it.`
+    : `Last note from me on this. If government ${word} work in the Carolinas is ever on your list, a free week of matched bids is yours for the asking. Just reply "yes" and I'll send this week's list.`;
+  return `${greetingOf(r)},\n\n${text}\n\n${FOOT}`;
+}
+
+async function plan(body, env) {
+  const now = new Date();
+  const { date, weekday } = body.today ? { date: body.today, weekday: body.weekday || etToday(now).weekday } : etToday(now);
+  const rows = Array.isArray(body.rows) ? body.rows : [];
+  const dne = new Set((body.dne || []).flat().map(lc).filter(Boolean));
+  const out = { ok: true, date, weekday, sends: [], skipped: [] };
+  if (["Sat", "Sun"].includes(weekday)) { out.note = "weekend: nothing goes out"; return out; }
+  if (paused(date)) { out.note = "holiday pause: nothing goes out"; return out; }
+  const boardsCache = { __samKey: (env && (env.SAM_API_KEY || env.sam_api_key)) || "" };
+  let newLeft = dailyNew(date);
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i], rowNumber = i + 2, email = lc(cell(r, "email")), status = lc(cell(r, "status"));
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) continue;
+    if (dne.has(email) || ["stopped", "bounced", "replied", "done", "customer", "hold"].includes(status)) continue;
+    if (status === "queued" && !cell(r, "first_sent")) {
+      if (newLeft <= 0) continue;
+      const m = await firstEmail(r, now, boardsCache);
+      if (m.skip) { out.skipped.push({ rowNumber, email, why: m.skip }); continue; }
+      const why = check(m.body);
+      if (why) { out.skipped.push({ rowNumber, email, why: "check failed: " + why }); continue; }
+      newLeft--;
+      out.sends.push({ rowNumber, kind: "first", to: email, subject: m.subject, body: m.body, replyToMsgId: "",
+        range: `Outreach!F${rowNumber}:I${rowNumber}`, values: ["sent", date, "__MSGID__", m.subject] });
+    } else if (status === "sent" && cell(r, "first_sent") && !cell(r, "fu1_sent") && daysBetween(cell(r, "first_sent"), date) >= FU1_DAYS) {
+      const b = followUp(r, 1);
+      if (check(b)) continue;
+      out.sends.push({ rowNumber, kind: "fu1", to: email, subject: "Re: " + (cell(r, "first_subject") || "Government bids for your trade"), body: b, replyToMsgId: cell(r, "first_msg_id"),
+        range: `Outreach!J${rowNumber}`, values: [date] });
+    } else if (status === "sent" && cell(r, "fu1_sent") && !cell(r, "fu2_sent") && daysBetween(cell(r, "fu1_sent"), date) >= FU2_DAYS) {
+      const b = followUp(r, 2);
+      if (check(b)) continue;
+      out.sends.push({ rowNumber, kind: "fu2", to: email, subject: "Re: " + (cell(r, "first_subject") || "Government bids for your trade"), body: b, replyToMsgId: cell(r, "first_msg_id"),
+        range: `Outreach!F${rowNumber}:K${rowNumber}`, values: ["done", cell(r, "first_sent"), cell(r, "first_msg_id"), cell(r, "first_subject"), cell(r, "fu1_sent"), date] });
+    }
+  }
+  return out;
+}
+
+// ---------- replies ----------
+const INTENTS = ["yes", "price", "how", "trades", "call", "stop", "escalate", "auto_reply", "other"];
+
+function guard(text, aiIntent) {
+  // Plain-word rules that always win over the AI's guess.
+  const t = " " + lc(text).replace(/\s+/g, " ") + " ";
+  if (/\b(unsubscribe|remove me|take me off|stop emailing|stop sending|do not (email|contact)|don't (email|contact))\b/.test(t) || /^\s*stop[.!]?\s*$/i.test(text.trim().split("\n")[0])) return "stop";
+  if (/\b(refund|charge ?back|contract|terms|lawyer|attorney|legal|sue|complain|complaint|scam|spam|reported|cancel)\b/.test(t)) return "escalate";
+  if (/\b(out of (the )?office|auto(matic)? reply|autoreply|on vacation|away until|delivery (status|failure))\b/.test(t)) return "auto_reply";
+  return INTENTS.includes(aiIntent) ? aiIntent : "other";
+}
+
+function replyFor(intent, r, text) {
+  const hi = `${greetingOf(r)},`;
+  if (intent === "price") return `${hi}\n\nFair enough. To make it easy to try, I'll take 50% off your first month on any plan, so Starter would be $49.50 for the first month and then $99 a month, with no contract. Just reply "deal" and I'll send you the checkout link.\n\n${SIGN}`;
+  if (intent === "how") return `${hi}\n\nEvery Monday morning I read the state, local and federal bid boards in North and South Carolina, pick out only the bids that fit your trade, and email you the list. Each bid comes with a plain-English summary, the closing date, any pre-bid meeting and a link to the official posting. You decide which ones to bid on.\n\nPlans start at $99 a month with no contract at listingcontentco.com. Would you like this week's list free? Just reply "yes".\n\n${SIGN}`;
+  if (intent === "trades") return `${hi}\n\nI cover North and South Carolina: North Carolina's statewide bid site, several Triad city and county boards, South Carolina's state bid site, and federal bids in both states. Trades I match include cleaning and janitorial, mowing and grounds, roofing, HVAC, electrical, plumbing, painting, flooring, fencing and general repairs, and I can add your own keywords.\n\nWould you like this week's list for your trade free? Just reply "yes".\n\n${SIGN}`;
+  if (intent === "call") {
+    const hasPhone = /\b\d{3}[\s.)-]*\d{3}[\s.-]?\d{4}\b/.test(text);
+    return hasPhone ? `${hi}\n\nThanks, I'll give you a call.\n\n${SIGN}` : `${hi}\n\nSure. What's the best number to reach you, and a good time to call? I'll give you a ring.\n\n${SIGN}`;
+  }
+  return "";
+}
+
+async function reply(body, env) {
+  const now = new Date();
+  const from = lc(body.from), text = String(body.text || "").slice(0, 6000), subject = String(body.subject || "");
+  const rows = Array.isArray(body.rows) ? body.rows : [];
+  const res = { ok: true, action: "ignore", from };
+  const snippet = text.split(/\n(on .{5,80} wrote:|-{2,}\s*original message|from: )/i)[0].trim().slice(0, 1500);
+
+  // Bounces: find which prospect the bounce is about.
+  if (/mailer-daemon|postmaster/.test(from)) {
+    const hit = rows.findIndex((r) => cell(r, "email") && lc(text).includes(lc(cell(r, "email"))));
+    if (hit >= 0 && /(permanent|550|5\.\d\.\d|does not exist|no such user|undeliverable)/i.test(text)) {
+      return { ...res, action: "stop", reason: "bounced", email: lc(cell(rows[hit], "email")), range: `Outreach!F${hit + 2}`, values: ["bounced"], dne: [lc(cell(rows[hit], "email")), etToday(now).date, "bounced"] };
+    }
+    return res;
+  }
+  const idx = rows.findIndex((r) => lc(cell(r, "email")) === from);
+  if (idx < 0) return { ...res, note: "not a prospect on the Outreach sheet" };
+  const r = rows[idx], rowNumber = idx + 2;
+  const intent = guard(snippet || text, lc(body.intent));
+  const conf = Number(body.confidence || 0);
+  const notify = (why) => ({ subject: `LCC: ${cell(r, "company") || from} needs you (${why})`, body: `${cell(r, "company") || from} (${from}) replied to your bid outreach.\n\nWhy it's coming to you: ${why}.\n\nTheir message:\n${snippet || text}\n\nSubject: ${subject}\n\nNothing was sent to them. Reply from your LCC inbox.` });
+  const date = etToday(now).date;
+  res.rowNumber = rowNumber; res.intent = intent;
+
+  if (intent === "auto_reply") return { ...res, action: "ignore", note: "automatic reply" };
+  if (intent === "stop") return { ...res, action: "stop", reason: "asked to stop", email: from, range: `Outreach!F${rowNumber}`, values: ["stopped"], dne: [from, date, "asked to stop"] };
+  if (intent === "escalate" || intent === "other" || conf < 0.7) {
+    return { ...res, action: "escalate", notify: notify(intent === "escalate" ? "refund, contract or complaint" : conf < 0.7 && intent !== "other" ? "the bot wasn't sure what they meant" : "the bot has no approved answer for this"), range: `Outreach!F${rowNumber}`, values: ["replied"] };
+  }
+  if (lc(snippet).replace(/[^a-z]/g, "") === "deal") {
+    return { ...res, action: "escalate", notify: notify(`they said "deal" to 50% off the first month. Send them the checkout link`), range: `Outreach!F${rowNumber}`, values: ["replied"] };
+  }
+  if (intent === "yes") {
+    const trade = tradeOf(r), reg = regionOf(r), sources = expand(reg.sources.split(","));
+    const wanted = SOURCES.filter((s) => sources.includes(s.id));
+    const samKey = (env && (env.SAM_API_KEY || env.sam_api_key)) || "";
+    const rep = await buildReport({ name: cell(r, "company"), contact_name: nameOf(r), trades: [trade], keywords: [], exclude: [], sources },
+      await loadBoards(wanted, sources.some((x) => /^nc-evp/.test(x)), samKey, now, sources.some((x) => /^federal/.test(x)), wantsScbo(sources)), now);
+    if (!rep.count) return { ...res, action: "escalate", notify: notify("they said yes, but this week's list for their trade came back empty"), range: `Outreach!F${rowNumber}`, values: ["replied"] };
+    const intro = `<p style="font:16px/1.5 Arial,sans-serif;color:#222;margin:0 0 14px">Here's this week's free list, as promised. If you'd like it every Monday, plans start at $99 a month with no contract at listingcontentco.com. Reply "stop" and I won't email you again.</p>`;
+    const html = rep.html.replace(/(<tr><td style="padding:22px 24px 6px">)/, `<tr><td style="padding:18px 24px 0">${intro}</td></tr>$1`);
+    const why = check(intro.replace(/<[^>]+>/g, "") + "\nListingContent Co");
+    if (why) return { ...res, action: "escalate", notify: notify("the free list didn't pass the check: " + why), range: `Outreach!F${rowNumber}`, values: ["replied"] };
+    return { ...res, action: "reply", format: "html", replySubject: rep.subject, replyBody: html, range: `Outreach!F${rowNumber}:L${rowNumber}`, values: ["replied", cell(r, "first_sent"), cell(r, "first_msg_id"), cell(r, "first_subject"), cell(r, "fu1_sent"), cell(r, "fu2_sent"), `${date} sent free list`] };
+  }
+  const b = replyFor(intent, r, snippet || text);
+  const why = b ? check(b) : "no template";
+  if (why) return { ...res, action: "escalate", notify: notify("the reply didn't pass the check: " + why), range: `Outreach!F${rowNumber}`, values: ["replied"] };
+  const out = { ...res, action: "reply", format: "text", replySubject: /^re:/i.test(subject) ? subject : "Re: " + subject, replyBody: b,
+    range: `Outreach!F${rowNumber}:L${rowNumber}`, values: ["replied", cell(r, "first_sent"), cell(r, "first_msg_id"), cell(r, "first_subject"), cell(r, "fu1_sent"), cell(r, "fu2_sent"), `${date} bot answered: ${intent}`] };
+  if (intent === "call" || intent === "price") out.notify = notify(intent === "call" ? "they want a call. Call them back" : "they said the price is high. The bot offered 50% off the first month");
+  return out;
+}
+
+export async function onRequestPost({ request, env }) {
+  let body = {};
+  try { body = await request.json(); } catch (e) { return Response.json({ ok: false, error: "send JSON" }, { status: 400 }); }
+  if (body.key !== KEY) return Response.json({ ok: false, error: "unauthorized" }, { status: 401 });
+  // Make sends sheet rows as JSON text from its "Transform to JSON" module.
+  for (const k of ["rows", "dne"]) if (typeof body[k] === "string") { try { body[k] = JSON.parse(body[k]); } catch (e) { body[k] = []; } }
+  for (const k of ["rows", "dne"]) if (body[k] && !Array.isArray(body[k])) body[k] = Array.isArray(body[k].values) ? body[k].values : [];
+  try {
+    if (body.mode === "plan") return Response.json(await plan(body, env));
+    if (body.mode === "reply") return Response.json(await reply(body, env));
+  } catch (e) { return Response.json({ ok: false, error: String(e && e.message || e) }, { status: 500 }); }
+  return Response.json({ ok: false, error: "mode must be plan or reply" }, { status: 400 });
+}
+
+export async function onRequestGet() { return new Response("Method not allowed", { status: 405 }); }

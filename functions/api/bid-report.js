@@ -361,7 +361,7 @@ async function buildReport(c, boards, now) {
     .slice(0, 25);
 
   await Promise.all(bids.map(async (b) => {
-    if (b.kind !== "civic") { b.note = note(b, now); return; }
+    if (b.kind !== "civic" || c.noDetails) { b.note = note(b, now); return; }
     try {
       const h = await getDetail(b);
       b.description = detailField(h, "Description") || b.summary;
@@ -514,3 +514,6 @@ export async function onRequestGet({ request, env }) {
   }
   return new Response("Method not allowed", { status: 405 });
 }
+
+// Shared with functions/api/outreach.js (Make outreach scenarios).
+export { KEY, buildReport, loadBoards, expand, wantsScbo, SOURCES };
