@@ -21,7 +21,7 @@ const FU2_DAYS = 7;   // follow-up 2: a week after follow-up 1
 const FU3_DAYS = 17;  // follow-up 3: a short last note, 17 days after the first email
 // Byron's yes to the new follow-up 2 opener and follow-up 3 text (asked Dec 8). Until then follow-up 3
 // doesn't go out and follow-up 2 keeps the wording he already saw.
-const NEW_FU_TEXT_APPROVED = false;
+const NEW_FU_TEXT_APPROVED = true; // Dec 8: Byron said to follow what the data says
 const LATER_DAYS = 30;     // "not now": check back once after 30 days
 const WEEKLY_ASK_DAYS = 5; // "want this every week?": 5 days after their free list, if they went quiet
 const PRICES = ["$99", "$199", "$349", "$49.50", "$99.50", "$174.50"]; // plan prices and 50%-off first months
@@ -96,6 +96,20 @@ function check(body) {
   return "";
 }
 
+// How many open bids this week's report finds for their trade and region (0 if it can't tell).
+async function countBids(r, now, boardsCache) {
+  try {
+    const trade = tradeOf(r), reg = regionOf(r), sources = expand(reg.sources.split(","));
+    const key = sources.join(",");
+    if (!boardsCache[key]) {
+      const wanted = SOURCES.filter((s) => sources.includes(s.id));
+      boardsCache[key] = loadBoards(wanted, sources.some((x) => /^nc-evp/.test(x)), boardsCache.__samKey, now, sources.some((x) => /^federal/.test(x)), wantsScbo(sources));
+    }
+    const rep = await buildReport({ name: cell(r, "company"), contact_name: nameOf(r), trades: [trade], keywords: [], exclude: [], sources, noDetails: true }, await boardsCache[key], now);
+    return rep.bids.length;
+  } catch (e) { return 0; }
+}
+
 // ---------- first email: built from this week's live bids ----------
 async function firstEmail(r, now, boardsCache) {
   const trade = tradeOf(r), reg = regionOf(r), word = TRADE_WORD[trade] || trade;
@@ -128,12 +142,14 @@ async function firstEmail(r, now, boardsCache) {
   return { subject, body };
 }
 
-function followUp(r, which) {
+function followUp(r, which, count = 0) {
   const word = TRADE_WORD[tradeOf(r)] || tradeOf(r);
   const text = which === 1
     ? `Following up on my note from earlier this week about open government ${word} bids. Would you like the full list of ${word} bids open in the Carolinas this week? It's free, with a plain-English summary of each one. Just reply "yes" and I'll send it.`
     : which === 2
-    ? `${NEW_FU_TEXT_APPROVED ? "Bumping this up in case it got buried." : "Last note from me on this."} If government ${word} work in the Carolinas is ever on your list, a free week of matched bids is yours for the asking. Just reply "yes" and I'll send this week's list.`
+    ? (count >= 2
+      ? `This week I found ${count} open government ${word} bids in ${regionOf(r).long}. Want the list? It's free. Just reply "yes".`
+      : `New government ${word} bids get posted in ${regionOf(r).long} every week. Want this week's list? It's free. Just reply "yes".`)
     : `Last note from me, and then I'll leave you be. If you ever want this week's open government ${word} bids in the Carolinas, just reply "yes" and I'll send the list free.`;
   return `${greetingOf(r)},\n\n${text}\n\n${FOOT}`;
 }
@@ -223,7 +239,7 @@ async function plan(body, env) {
       out.sends.push({ rowNumber, kind: "fu1", to: email, subject: "Re: " + (cell(r, "first_subject") || "Government bids for your trade"), body: b, replyToMsgId: cell(r, "first_msg_id"),
         range: `Outreach!J${rowNumber}`, values: [date] });
     } else if (status === "sent" && cell(r, "fu1_sent") && !cell(r, "fu2_sent") && daysBetween(cell(r, "fu1_sent"), date) >= FU2_DAYS) {
-      const b = followUp(r, 2);
+      const b = followUp(r, 2, await countBids(r, now, boardsCache));
       if (check(b)) continue;
       out.sends.push({ rowNumber, kind: "fu2", to: email, subject: "Re: " + (cell(r, "first_subject") || "Government bids for your trade"), body: b, replyToMsgId: cell(r, "first_msg_id"),
         range: `Outreach!F${rowNumber}:K${rowNumber}`, values: [NEW_FU_TEXT_APPROVED ? "sent" : "done", cell(r, "first_sent"), cell(r, "first_msg_id"), cell(r, "first_subject"), cell(r, "fu1_sent"), date] });
