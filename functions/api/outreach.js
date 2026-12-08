@@ -144,7 +144,11 @@ function bidLine(b, word) {
   const work = workOf(b.title, word), site = siteOf(b.title), ag = shortAgency(b.agency);
   let who;
   if (b.source === "federal") who = site && /, (NC|SC)$/.test(site) ? `federal site in ${site}` : `federal site${st ? " in " + st : ""}${site ? " (" + site + ")" : ""}`;
-  else who = `${ag}${site && !ag.toLowerCase().includes(site.toLowerCase()) ? " (" + site + ")" : ""}${/\b(NC|SC)\b/.test(ag) ? "" : ", " + st}`;
+  else {
+    const agWords = ag.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 4 && !/^(county|department|services?)$/.test(w));
+    const showSite = site && !agWords.some((w) => site.toLowerCase().includes(w));
+    who = `${ag}${showSite ? " (" + site + ")" : ""}${/\b(NC|SC)\b/.test(ag) ? "" : ", " + st}`;
+  }
   const due = shortClose(b.closes);
   return `${work}, ${who}${due ? ": due " + due.replace(" at ", ", ") : ""}`;
 }
@@ -180,7 +184,8 @@ async function firstEmail(r, now, boardsCache) {
   const pick = soon.slice(0, 4);
   if (pick.length < 2) return { skip: `only ${pick.length} open ${word} bid${pick.length === 1 ? "" : "s"} with time to bid` };
   const winter = [11, 12, 1, 2].includes(new Date(now).getUTCMonth() + 1) && trade === "mowing";
-  const n = pick.length, where = reg.short === "the Carolinas" ? "NC and SC" : reg.short, due = dueRange(pick);
+  const states = [...new Set(pick.map((b) => b.source === "sc-scbo" ? "SC" : b.source === "federal" ? b.state : "NC").filter((x) => x === "NC" || x === "SC"))].sort();
+  const n = pick.length, where = states.length === 1 ? states[0] : "NC and SC", due = dueRange(pick);
   const subject = `${n} ${winter ? "mowing and grounds contracts" : word + " bids"} open in ${where}${due ? ", " + due : ""}`;
   const opener = winter
     ? `Most of next year's government mowing and grounds contracts get bid over the winter. These ${n} are taking bids right now:`
