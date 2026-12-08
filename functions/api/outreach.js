@@ -18,6 +18,10 @@ const SCHEDULE = [
 const PAUSE = [["2026-12-22", "2027-01-04"]]; // nothing at all goes out on these dates (end exclusive)
 const FU1_DAYS = 3;   // follow-up 1: 3 days after the first email
 const FU2_DAYS = 7;   // follow-up 2: a week after follow-up 1
+const FU3_DAYS = 17;  // follow-up 3: a short last note, 17 days after the first email
+// Byron's yes to the new follow-up 2 opener and follow-up 3 text (asked Dec 8). Until then follow-up 3
+// doesn't go out and follow-up 2 keeps the wording he already saw.
+const NEW_FU_TEXT_APPROVED = false;
 const LATER_DAYS = 30;     // "not now": check back once after 30 days
 const WEEKLY_ASK_DAYS = 5; // "want this every week?": 5 days after their free list, if they went quiet
 const PRICES = ["$99", "$199", "$349", "$49.50", "$99.50", "$174.50"]; // plan prices and 50%-off first months
@@ -128,7 +132,9 @@ function followUp(r, which) {
   const word = TRADE_WORD[tradeOf(r)] || tradeOf(r);
   const text = which === 1
     ? `Following up on my note from earlier this week about open government ${word} bids. Would you like the full list of ${word} bids open in the Carolinas this week? It's free, with a plain-English summary of each one. Just reply "yes" and I'll send it.`
-    : `Last note from me on this. If government ${word} work in the Carolinas is ever on your list, a free week of matched bids is yours for the asking. Just reply "yes" and I'll send this week's list.`;
+    : which === 2
+    ? `${NEW_FU_TEXT_APPROVED ? "Bumping this up in case it got buried." : "Last note from me on this."} If government ${word} work in the Carolinas is ever on your list, a free week of matched bids is yours for the asking. Just reply "yes" and I'll send this week's list.`
+    : `Last note from me, and then I'll leave you be. If you ever want this week's open government ${word} bids in the Carolinas, just reply "yes" and I'll send the list free.`;
   return `${greetingOf(r)},\n\n${text}\n\n${FOOT}`;
 }
 
@@ -209,6 +215,8 @@ async function plan(body, env) {
       newLeft--;
       out.sends.push({ rowNumber, kind: "first", to: email, subject: m.subject, body: m.body, replyToMsgId: "",
         range: `Outreach!F${rowNumber}:I${rowNumber}`, values: ["sent", date, "__MSGID__", m.subject] });
+    } else if (status === "sent" && weekday === "Fri") {
+      continue; // Byron, Dec 8: a follow-up due on a Friday goes the next Monday
     } else if (status === "sent" && cell(r, "first_sent") && !cell(r, "fu1_sent") && daysBetween(cell(r, "first_sent"), date) >= FU1_DAYS) {
       const b = followUp(r, 1);
       if (check(b)) continue;
@@ -218,7 +226,12 @@ async function plan(body, env) {
       const b = followUp(r, 2);
       if (check(b)) continue;
       out.sends.push({ rowNumber, kind: "fu2", to: email, subject: "Re: " + (cell(r, "first_subject") || "Government bids for your trade"), body: b, replyToMsgId: cell(r, "first_msg_id"),
-        range: `Outreach!F${rowNumber}:K${rowNumber}`, values: ["done", cell(r, "first_sent"), cell(r, "first_msg_id"), cell(r, "first_subject"), cell(r, "fu1_sent"), date] });
+        range: `Outreach!F${rowNumber}:K${rowNumber}`, values: [NEW_FU_TEXT_APPROVED ? "sent" : "done", cell(r, "first_sent"), cell(r, "first_msg_id"), cell(r, "first_subject"), cell(r, "fu1_sent"), date] });
+    } else if (NEW_FU_TEXT_APPROVED && status === "sent" && cell(r, "fu2_sent") && !has(r, "fu3") && daysBetween(cell(r, "first_sent"), date) >= FU3_DAYS && daysBetween(cell(r, "fu2_sent"), date) >= 3) {
+      const b = followUp(r, 3);
+      if (check(b)) continue;
+      out.sends.push({ rowNumber, kind: "fu3", to: email, subject: "Re: " + (cell(r, "first_subject") || "Government bids for your trade"), body: b, replyToMsgId: cell(r, "first_msg_id"),
+        range: `Outreach!F${rowNumber}:M${rowNumber}`, values: ["done", cell(r, "first_sent"), cell(r, "first_msg_id"), cell(r, "first_subject"), cell(r, "fu1_sent"), cell(r, "fu2_sent"), cell(r, "last_reply"), (tags(r) + ` [fu3:${date}]`).trim()] });
     }
   }
   for (const x of out.sends) {
