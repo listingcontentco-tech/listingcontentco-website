@@ -425,7 +425,7 @@ async function buildReport(c, boards, now) {
     "", "Always check the official posting and its addenda before you bid."].join("\n");
 
   return { ok: true, count: bids.length, subject, html, text, checked, failed,
-    bids: bids.map(({ title, agency, number, closes, prebid, url, note }) => ({ title, agency, number, closes, prebid, url, note })) };
+    bids: bids.map(({ title, agency, number, closes, prebid, url, note, source, state, kind }) => ({ title, agency, number, closes, prebid, url, note, source, state, kind })) };
 }
 
 const list = (v) => Array.isArray(v) ? v : String(v || "").split(",").map((x) => x.trim()).filter(Boolean);
