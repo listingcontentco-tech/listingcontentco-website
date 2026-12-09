@@ -192,7 +192,7 @@ async function firstEmail(r, now, boardsCache) {
     : `These ${n} government ${word} jobs are taking bids right now:`;
   const lines = pick.map((b) => "• " + bidLine(b, word));
   const intro = "I'm BJ, and I run ListingContent Co here in the Triad. Every Monday I check the state, local and federal bid boards and send small contractors only the jobs in their trade, with a short summary of each.";
-  const ask = `Want next week's ${word} list free? Just reply "yes."`;
+  const ask = `Want this week's ${word} list free? Just reply "yes."`;
   const text = [`${greetingOf(r)},`, "", opener, "", ...lines, "", intro, "", ask, "", FOOT].join("\n");
   const html = plainHtml([`${greetingOf(r)},`, opener, lines, intro, ask]);
   return { subject, body: text, html };
