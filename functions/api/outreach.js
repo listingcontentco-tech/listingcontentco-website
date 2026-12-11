@@ -54,7 +54,7 @@ function wire(x, msgId) {
 // Sheet "Outreach" columns, 0-based here.
 // A email, B greeting, C company, D trade, E region (nc, sc or both), F status, G first_sent,
 // H first_msg_id, I first_subject, J fu1_sent, K fu2_sent, L last_reply, M notes
-const C = { email: 0, greeting: 1, company: 2, trade: 3, region: 4, status: 5, first_sent: 6, first_msg_id: 7, first_subject: 8, fu1_sent: 9, fu2_sent: 10, last_reply: 11, notes: 12 };
+const C = { email: 0, greeting: 1, company: 2, trade: 3, region: 4, status: 5, first_sent: 6, first_msg_id: 7, first_subject: 8, fu1_sent: 9, fu2_sent: 10, last_reply: 11, notes: 12, city: 13 };
 
 const TRADE_WORD = { cleaning: "cleaning", mowing: "mowing and grounds", roofing: "roofing", hvac: "HVAC", electrical: "electrical", plumbing: "plumbing", painting: "painting", flooring: "flooring", fencing: "fencing", "general repairs": "repair and renovation" };
 const REGION = {
@@ -171,6 +171,14 @@ function plainHtml(paragraphs) {
     `<p style="margin:18px 0 0;font-size:12px;line-height:1.4;color:#888">${esc(STOP_LINE)}<br>${esc(ADDRESS_NOLINK)}</p></div>`;
 }
 
+const WHY_TRADE = { cleaning: "cleaning", mowing: "mowing and grounds work", roofing: "roofing", hvac: "HVAC work", electrical: "electrical work", plumbing: "plumbing", painting: "painting", flooring: "flooring", fencing: "fencing", "general repairs": "repairs and renovation" };
+// City from the prospect's own row: column N, or a [city:...] tag in notes. Never guessed.
+function cityOf(r) {
+  const raw = cell(r, "city") || (cell(r, "notes").match(/\[city:([^\]]+)\]/i) || [])[1] || "";
+  const c = String(raw).replace(/[^A-Za-z .'-]/g, "").replace(/\s+/g, " ").trim();
+  return c.length >= 2 && c.length <= 30 ? c : "";
+}
+
 async function firstEmail(r, now, boardsCache) {
   const trade = tradeOf(r), reg = regionOf(r), word = TRADE_WORD[trade] || trade;
   const sources = expand(reg.sources.split(","));
@@ -180,7 +188,9 @@ async function firstEmail(r, now, boardsCache) {
     boardsCache[key] = loadBoards(wanted, sources.some((x) => /^nc-evp/.test(x)), boardsCache.__samKey, now, sources.some((x) => /^federal/.test(x)), wantsScbo(sources));
   }
   const report = await buildReport({ name: cell(r, "company"), contact_name: nameOf(r), trades: [trade], keywords: [], exclude: [], sources, noDetails: true }, await boardsCache[key], now);
-  const soon = report.bids.filter((b) => { const m = String(b.closes).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return !m || (Date.UTC(+m[3], +m[1] - 1, +m[2]) - now) / 86400000 >= 4; });
+  // Byron, Dec 11: leave out bids that close within 7 days of the send date.
+  const today = etToday(now).date;
+  const soon = report.bids.filter((b) => { const m = String(b.closes).match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return !m || daysBetween(today, `${m[3]}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`) > 7; });
   const pick = soon.slice(0, 4);
   if (pick.length < 2) return { skip: `only ${pick.length} open ${word} bid${pick.length === 1 ? "" : "s"} with time to bid` };
   const winter = [11, 12, 1, 2].includes(new Date(now).getUTCMonth() + 1) && trade === "mowing";
@@ -193,8 +203,11 @@ async function firstEmail(r, now, boardsCache) {
   const lines = pick.map((b) => "• " + bidLine(b, word));
   const intro = "I'm BJ, and I run ListingContent Co here in the Triad. Every Monday I check the state, local and federal bid boards and send small contractors only the jobs in their trade, with a short summary of each.";
   const ask = `Want this week's ${word} list free? Just reply "yes."`;
-  const text = [`${greetingOf(r)},`, "", opener, "", ...lines, "", intro, "", ask, "", FOOT].join("\n");
-  const html = plainHtml([`${greetingOf(r)},`, opener, lines, intro, ask]);
+  // Byron, Dec 11: one line on why them, from their own row only. No city on the row: no city in the line.
+  const city = cityOf(r);
+  const why = `Since your company does ${WHY_TRADE[trade] || word}${city ? " around " + city : ""}, I thought these might fit.`;
+  const text = [`${greetingOf(r)},`, "", why, "", opener, "", ...lines, "", intro, "", ask, "", FOOT].join("\n");
+  const html = plainHtml([`${greetingOf(r)},`, why, opener, lines, intro, ask]);
   return { subject, body: text, html };
 }
 
