@@ -257,6 +257,9 @@ async function plan(body, env) {
   const { date, weekday } = body.today ? { date: body.today, weekday: body.weekday || etToday(now).weekday } : etToday(now);
   const rows = Array.isArray(body.rows) ? body.rows : [];
   const dne = new Set((body.dne || []).flat().map(lc).filter(Boolean));
+  // Recent inbox mail (from the sender's own Zoho read): who has written to us.
+  const unread = new Map();
+  (Array.isArray(body.inbox) ? body.inbox : []).forEach((m) => { const f = lc(m && (m.fromAddress || m.from)); const id = String((m && m.messageId) || ""); if (f && id) unread.set(f, (unread.get(f) || []).concat(id)); });
   const out = { ok: true, date, weekday, sends: [], skipped: [] };
   if (["Sat", "Sun"].includes(weekday)) { out.note = "weekend: nothing goes out"; return out; }
   if (paused(date)) { out.note = "holiday pause: nothing goes out"; return out; }
@@ -269,6 +272,8 @@ async function plan(body, env) {
     const r = rows[i], rowNumber = i + 2, email = lc(cell(r, "email")), status = lc(cell(r, "status"));
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) continue;
     if (dne.has(email) || firstRowOf[email] !== i) continue;
+    // Byron, Dec 11: hold any send to someone whose reply is in the inbox and not handled yet.
+    if (unread.has(email) && !unread.get(email).every((id) => cell(r, "last_reply").includes("#" + id))) { out.skipped.push({ rowNumber, email, why: "their reply is waiting for the reply bot" }); continue; }
     // Rule 11: five days after a free list, if they've gone quiet, ask once whether they want it every week.
     if (status === "replied" && !has(r, "weekly-ask") && !has(r, "50off")) {
       const sent = tagDate(r, "2ndweek") || tagDate(r, "freelist");
@@ -290,7 +295,7 @@ async function plan(body, env) {
       }
       continue;
     }
-    if (["stopped", "bounced", "replied", "done", "customer", "hold"].includes(status)) continue;
+    if (["stopped", "bounced", "replied", "done", "customer", "hold", "not a fit"].includes(status)) continue;
     if (status === "queued" && !cell(r, "first_sent")) {
       if (newLeft <= 0) continue;
       const m = await firstEmail(r, now, boardsCache);
@@ -328,7 +333,7 @@ async function plan(body, env) {
 }
 
 // ---------- replies ----------
-const INTENTS = ["yes", "price", "second_free", "how", "trades", "state", "new_trade", "who", "bid_help", "guarantee", "later", "cancel", "call", "stop", "escalate", "auto_reply", "other"];
+const INTENTS = ["yes", "price", "second_free", "how", "trades", "state", "new_trade", "who", "bid_help", "guarantee", "later", "cancel", "call", "not_fit", "stop", "escalate", "auto_reply", "other"];
 const STATES = { AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut", DE: "Delaware", DC: "Washington DC", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa", KS: "Kansas", KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland", MA: "Massachusetts", MI: "Michigan", MN: "Minnesota", MS: "Mississippi", MO: "Missouri", MT: "Montana", NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey", NM: "New Mexico", NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio", OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota", TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont", VA: "Virginia", WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming" };
 // The AI's state guess -> [code, name], or null if it isn't a US state.
 function stateOf(s) {
@@ -349,7 +354,10 @@ const tagDate = (r, tag) => (tags(r).match(new RegExp("\\[" + tag + ":(\\d{4}-\\
 function guard(text, aiIntent) {
   // Plain-word rules that always win over the AI's guess.
   const t = " " + lc(text).replace(/\s+/g, " ") + " ";
-  if (/\b(unsubscribe|remove me|take me off|stop emailing|stop sending|do not (email|contact)|don't (email|contact))\b/.test(t) || /^\s*stop[.!]?\s*$/i.test(text.trim().split("\n")[0])) return "stop";
+  // Byron, Dec 11: anyone who asks to be removed is taken off every future send, with no step from him.
+  if (/\b(unsubscribe|opt ?out|remove (me|us|our|my|this)|take (me|us|our) off|off (your|the) (list|mailing)|stop (emailing|sending|contacting|messaging)|quit (emailing|sending)|do not (email|contact|send)|don'?t (email|contact|send)|no more emails?|not interested|no thanks?|no thank you|leave (me|us) alone|spam)\b/.test(t) || /^\s*(stop|no|remove)[.!]?\s*$/i.test(text.trim().split("\n")[0])) return "stop";
+  // "We don't do that work": not a fit, so no more emails either.
+  if (!/\?/.test(t) && /\b(we|i) (don'?t|do not|no longer) (do|offer|provide|perform|handle|work in|bid on|take on)\b|\bnot (in|our) (that|this) (line of )?(business|field|trade)\b|\bwrong (company|business|person|contractor)\b|\bnot a (good )?fit\b/.test(t)) return "not_fit";
   if (/\b(cancel|cancell?ation|end my (subscription|plan|membership)|stop (my )?(subscription|billing|payments?|charging))\b/.test(t)) return "cancel";
   if (/\b(refund|charge ?back|terms|lawyer|attorney|legal|sue|complain|complaint|scam|spam|reported)\b/.test(t) || /\b(sign|signed|signing) (a |the |your )?contract\b|\bcontract (with you|terms?|length|commitment)\b/.test(t)) return "escalate";
   if (/\b(out of (the )?office|auto(matic)? reply|autoreply|on vacation|away until|delivery (status|failure))\b/.test(t)) return "auto_reply";
@@ -435,6 +443,7 @@ async function replyCore(body, env) {
   // A prospect who isn't a customer has nothing to cancel: treat it as asking to stop.
   if (intent === "cancel") intent = "stop";
   if (intent === "stop") return { ...res, action: "stop", reason: "asked to stop", email: from, ...rowUpd(r, rowNumber, "stopped", "asked to stop", msgId), dne: [from, date, "asked to stop"] };
+  if (intent === "not_fit") return { ...res, action: "stop", reason: "not a fit", email: from, ...rowUpd(r, rowNumber, "not a fit", "marked not a fit (no reply sent)", msgId), dne: [from, date, "not a fit"] };
   if (intent === "escalate" || intent === "other" || conf < 0.7) {
     return { ...res, action: "escalate", notify: notify(intent === "escalate" ? "refund, contract or complaint" : conf < 0.7 && intent !== "other" ? "the bot wasn't sure what they meant" : "the bot has no approved answer for this"), ...rowUpd(r, rowNumber, "replied", "sent to Byron", msgId) };
   }
@@ -531,8 +540,8 @@ export async function onRequestPost({ request, env }) {
     .replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
   if (body.key !== KEY) return Response.json({ ok: false, error: "unauthorized" }, { status: 401 });
   // Make sends sheet rows as JSON text from its "Transform to JSON" module.
-  for (const k of ["rows", "dne", "waitlist"]) if (typeof body[k] === "string") { try { body[k] = JSON.parse(body[k]); } catch (e) { body[k] = []; } }
-  for (const k of ["rows", "dne", "waitlist"]) if (body[k] && !Array.isArray(body[k])) body[k] = Array.isArray(body[k].values) ? body[k].values : [];
+  for (const k of ["rows", "dne", "waitlist", "inbox"]) if (typeof body[k] === "string") { try { body[k] = JSON.parse(body[k]); } catch (e) { body[k] = []; } }
+  for (const k of ["rows", "dne", "waitlist", "inbox"]) if (body[k] && !Array.isArray(body[k])) body[k] = Array.isArray(body[k].values) ? body[k].values : [];
   try {
     const out = body.mode === "plan" ? await plan(body, env) : body.mode === "reply" ? await reply(body, env) : body.mode === "digest" ? digest(body) : null;
     if (out) {
