@@ -19,7 +19,7 @@ const PAUSE = [["2026-12-22", "2027-01-04"]]; // nothing at all goes out on thes
 const FU1_DAYS = 3;   // follow-up 1: 3 days after the first email
 const FU2_DAYS = 7;   // follow-up 2: a week after follow-up 1
 const FU3_DAYS = 17;  // follow-up 3: a short last note, 17 days after the first email
-const FU_DAILY_MAX = 40; // Byron, Dec 11: at most 40 follow-ups a weekday, oldest first; the rest roll to the next weekday
+const FU_DAILY_MAX = 50; // Byron, Dec 11: at most 50 follow-ups a weekday, oldest first; the rest roll to the next weekday
 // Byron's yes to the new follow-up 2 opener and follow-up 3 text (asked Dec 8). Until then follow-up 3
 // doesn't go out and follow-up 2 keeps the wording he already saw.
 const NEW_FU_TEXT_APPROVED = true; // Dec 8: Byron said to follow what the data says
