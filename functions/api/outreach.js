@@ -259,6 +259,7 @@ async function plan(body, env) {
   const dne = new Set((body.dne || []).flat().map(lc).filter(Boolean));
   // Recent inbox mail (from the sender's own Zoho read): who has written to us.
   const unread = new Map();
+  if (!Array.isArray(body.inbox) && Array.isArray(body.inboxFrom)) body.inbox = body.inboxFrom.map((f, i) => ({ fromAddress: f, messageId: (body.inboxIds || [])[i] }));
   (Array.isArray(body.inbox) ? body.inbox : []).forEach((m) => { const f = lc(m && (m.fromAddress || m.from)); const id = String((m && m.messageId) || ""); if (f && id) unread.set(f, (unread.get(f) || []).concat(id)); });
   const out = { ok: true, date, weekday, sends: [], skipped: [] };
   if (["Sat", "Sun"].includes(weekday)) { out.note = "weekend: nothing goes out"; return out; }
@@ -540,8 +541,8 @@ export async function onRequestPost({ request, env }) {
     .replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
   if (body.key !== KEY) return Response.json({ ok: false, error: "unauthorized" }, { status: 401 });
   // Make sends sheet rows as JSON text from its "Transform to JSON" module.
-  for (const k of ["rows", "dne", "waitlist", "inbox"]) if (typeof body[k] === "string") { try { body[k] = JSON.parse(body[k]); } catch (e) { body[k] = []; } }
-  for (const k of ["rows", "dne", "waitlist", "inbox"]) if (body[k] && !Array.isArray(body[k])) body[k] = Array.isArray(body[k].values) ? body[k].values : [];
+  for (const k of ["rows", "dne", "waitlist", "inbox", "inboxFrom", "inboxIds"]) if (typeof body[k] === "string") { try { body[k] = JSON.parse(body[k]); } catch (e) { body[k] = []; } }
+  for (const k of ["rows", "dne", "waitlist", "inbox", "inboxFrom", "inboxIds"]) if (body[k] && !Array.isArray(body[k])) body[k] = Array.isArray(body[k].values) ? body[k].values : [];
   try {
     const out = body.mode === "plan" ? await plan(body, env) : body.mode === "reply" ? await reply(body, env) : body.mode === "digest" ? digest(body) : null;
     if (out) {
