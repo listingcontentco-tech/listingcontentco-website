@@ -175,7 +175,7 @@ const WHY_TRADE = { cleaning: "cleaning", mowing: "mowing and grounds work", roo
 // City from the prospect's own row: column N, or a [city:...] tag in notes. Never guessed.
 function cityOf(r) {
   const raw = cell(r, "city") || (cell(r, "notes").match(/\[city:([^\]]+)\]/i) || [])[1] || "";
-  const c = String(raw).replace(/[^A-Za-z .'-]/g, "").replace(/\s+/g, " ").trim();
+  const c = String(raw).replace(/<[^>]*>/g, "").replace(/[^A-Za-z .'-]/g, "").replace(/\s+/g, " ").trim();
   return c.length >= 2 && c.length <= 30 ? c : "";
 }
 
