@@ -19,6 +19,7 @@ const PAUSE = [["2026-12-22", "2027-01-04"]]; // nothing at all goes out on thes
 const FU1_DAYS = 3;   // follow-up 1: 3 days after the first email
 const FU2_DAYS = 7;   // follow-up 2: a week after follow-up 1
 const FU3_DAYS = 17;  // follow-up 3: a short last note, 17 days after the first email
+const FU_DAILY_MAX = 40; // Byron, Dec 11: at most 40 follow-ups a weekday, oldest first; the rest roll to the next weekday
 // Byron's yes to the new follow-up 2 opener and follow-up 3 text (asked Dec 8). Until then follow-up 3
 // doesn't go out and follow-up 2 keeps the wording he already saw.
 const NEW_FU_TEXT_APPROVED = true; // Dec 8: Byron said to follow what the data says
@@ -324,6 +325,18 @@ async function plan(body, env) {
       out.sends.push({ rowNumber, kind: "fu3", to: email, subject: "Re: " + (cell(r, "first_subject") || "Government bids for your trade"), body: b, replyToMsgId: cell(r, "first_msg_id"),
         range: `Outreach!F${rowNumber}:M${rowNumber}`, values: ["done", cell(r, "first_sent"), cell(r, "first_msg_id"), cell(r, "first_subject"), cell(r, "fu1_sent"), cell(r, "fu2_sent"), cell(r, "last_reply"), (tags(r) + ` [fu3:${date}]`).trim()] });
     }
+  }
+  // Daily follow-up limit: keep the oldest (by first email date, then row), roll the rest to the next weekday.
+  const isFu = (x) => ["fu1", "fu2", "fu3"].includes(x.kind);
+  const fus = out.sends.filter(isFu);
+  if (fus.length > FU_DAILY_MAX) {
+    const firstOf = (x) => cell(rows[x.rowNumber - 2], "first_sent") || "9999";
+    const keep = new Set(fus.slice().sort((a, b) => firstOf(a).localeCompare(firstOf(b)) || a.rowNumber - b.rowNumber).slice(0, FU_DAILY_MAX));
+    out.sends = out.sends.filter((x) => {
+      if (!isFu(x) || keep.has(x)) return true;
+      out.skipped.push({ rowNumber: x.rowNumber, email: x.to, why: `daily follow-up limit (${FU_DAILY_MAX}): ${x.kind} goes next weekday` });
+      return false;
+    });
   }
   for (const x of out.sends) {
     x.zohoPath = x.replyToMsgId ? `/accounts/${ACC}/messages/${x.replyToMsgId}` : `/accounts/${ACC}/messages`;
