@@ -309,6 +309,18 @@ legend{font-family:var(--head);font-weight:500;font-size:14px;color:var(--ink);m
 .card-text,.tile-text{z-index:2}
 .card{isolation:auto}.tile{isolation:auto}
 @media (max-width:1000px){.cards .card{animation:none!important;opacity:1}.card:hover img,.tile:hover img{transform:none}.card,.tile{transition:none}}
+
+/* Dec 13 pass 3: on phones and tablets, photos sit in normal page flow with the caption in a
+   solid panel underneath. No absolute positioning, gradients or blend over the image. */
+@media (max-width:1000px){
+  .card,.tile{aspect-ratio:auto!important;height:auto!important;background:var(--plum-dark)!important;transform:none!important;box-shadow:none}
+  .card img,.tile img{position:static!important;display:block;width:100%;height:auto!important;aspect-ratio:3/2;object-fit:cover;transform:none!important;opacity:1!important;filter:none!important}
+  .card::before,.card::after,.tile::before,.tile::after{content:none!important;display:none!important}
+  .card-text,.tile-text{position:static!important;padding:16px 18px 18px;background:var(--plum-dark);color:#fff}
+  .tile p{max-height:none!important;opacity:.92!important}
+  .tiles{gap:14px;padding:0 24px}
+  .tile{border-radius:var(--radius);overflow:hidden}
+}
 </style>
 </head>
 <body>
@@ -513,9 +525,9 @@ legend{font-family:var(--head);font-weight:500;font-size:14px;color:var(--ink);m
   <section class="sample" id="sample">
     <div class="wrap">
       <h2 class="reveal">See what a bid report looks like</h2>
-      <p class="lede reveal">Three bids from a real report our system built for mowing in North Carolina only, week of December 12, 2026. That report found 14 bids; the 17 in the table above counts North and South Carolina together. Buyer contact names, phone numbers and emails are removed here. Your report comes the same way, with the official link on every bid.</p>
+      <p class="lede reveal">Three bids from a real report our system built for mowing in North Carolina only, run on December 12, 2026. That report found 14 bids; the 17 in the table above counts North and South Carolina together. Buyer contact names, phone numbers and emails are removed here. Your report comes the same way, with the official posting for every bid.</p>
       <div class="mail reveal">
-        <div class="mail-head"><b>ListingContent Co</b><span>Your bid list &middot; mowing &middot; week of December 12, 2026</span></div>
+        <div class="mail-head"><b>ListingContent Co</b><span>Your bid list &middot; mowing &middot; December 12, 2026</span></div>
         <div class="mail-body">
           <p>Hi there,<br>We found <b>14 open bids in North Carolina</b> that fit mowing. They're sorted by closing date, soonest first. Here are 3 of them.</p>
           <div class="bid">
@@ -524,7 +536,7 @@ legend{font-family:var(--head);font-weight:500;font-size:14px;color:var(--ink);m
             <dl><dt>Closes</dt><dd>12/18/2026 10:00 AM</dd></dl>
             <p><b>What it is:</b> Lawn mowing and grounds maintenance at Asheville High School and Isaac Dickson Elementary.</p>
             <p class="our"><b>Our note:</b> Tight timeline: closes in 6 days.</p>
-            <a href="https://evp.nc.gov/solicitations/details/?id=843d48e3-6bee-f111-84e9-001dd80bca2d" rel="noopener" target="_blank">Open the official posting &rarr;</a>
+            <a href="https://evp.nc.gov/solicitations/" rel="noopener" target="_blank">Find it on the NC eVP bid site: search 148-MAINT-059 &rarr;</a>
           </div>
           <div class="bid">
             <div class="ag">City of Greenville &middot; 311-26-27-12</div>
@@ -532,7 +544,7 @@ legend{font-family:var(--head);font-weight:500;font-size:14px;color:var(--ink);m
             <dl><dt>Closes</dt><dd>1/4/2027 9:00 AM</dd></dl>
             <p><b>What it is:</b> The City of Greenville, North Carolina is accepting bids for the City Park Mowing 2027 project. A mandatory pre-bid meeting is scheduled for Monday, December 21, 2026, at 9:00 am at the Facilities Maintenance Conference Room, 101 Hooker Road, Greenville. Questions about the bid package go to the purchasing manager (<span class="redact" title="Removed for this sample">removed</span>) and questions about the specifications go to the parks superintendent (<span class="redact" title="Removed for this sample">removed</span>).</p>
             <p class="our"><b>Our note:</b> 23 days to put a bid together.</p>
-            <a href="https://evp.nc.gov/solicitations/details/?id=d345f1ae-d3e8-f111-84e9-001dd803db57" rel="noopener" target="_blank">Open the official posting &rarr;</a>
+            <a href="https://evp.nc.gov/solicitations/" rel="noopener" target="_blank">Find it on the NC eVP bid site: search 311-26-27-12 &rarr;</a>
           </div>
           <div class="bid">
             <div class="ag">Winston-Salem / Forsyth County &middot; RFP27138</div>
@@ -559,7 +571,6 @@ legend{font-family:var(--head);font-weight:500;font-size:14px;color:var(--ink);m
         <p class="who">Byron Thomas, founder &middot; Piedmont Triad, North Carolina</p>
         <p>I built ListingContent Co because government bid sites are hard to work through: hundreds of listings, separate logins and pages of fine print. Small contractors shouldn't have to dig through all of that to find the few jobs that fit.</p>
         <p>Before this I spent years in sales, insurance and IT support, and I studied at UNC Chapel Hill. I'm based in the Triad, and I answer every email myself.</p>
-        <!-- phone: add a line here once Byron gives a business number -->
         <p>Questions before you sign up? Email <a href="mailto:byron@listingcontentco.com">byron@listingcontentco.com</a> or use the form below.</p>
       </div>
     </div>
