@@ -18,7 +18,7 @@ h1,h2,h3{font-family:var(--head);line-height:1.15;font-weight:600;letter-spacing
 .btn-pink{background:var(--pink);color:#fff;padding:15px 26px;font-size:16px}.btn-pink:hover{background:var(--pink-dark);transform:translateY(-2px);box-shadow:0 10px 24px rgba(218,0,116,.32)}
 .btn .arr{transition:transform .25s ease}.btn:hover .arr{transform:translateX(4px)}
 .top{background:var(--plum);padding:16px 0 64px;color:#fff;position:relative;overflow:hidden}
-.top::after{content:"";position:absolute;inset:-50%;background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 70px);animation:drift 30s linear infinite;pointer-events:none}
+.top::after{content:none}
 .nav-box{position:relative;z-index:2;background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(20,10,25,.12);display:flex;align-items:center;justify-content:space-between;padding:20px 30px;color:var(--ink);animation:dropIn .8s cubic-bezier(.2,.8,.2,1) both}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:700;font-size:22px;color:var(--plum);letter-spacing:-.02em}
 .logo-mark{width:30px;height:30px;border-radius:8px;background:var(--plum);position:relative;overflow:hidden;flex:none}
@@ -71,7 +71,7 @@ footer{border-top:1px solid var(--line);font-size:14px}
 <header class="top">
   <div class="wrap">
     <div class="nav-box">
-      <a class="logo" href="/"><span class="logo-mark" aria-hidden="true"></span><span>ListingContent Co<small>Bid finder for contractors</small></span></a>
+      <a class="logo" href="/"><span class="logo-mark" aria-hidden="true"></span><span>ListingContent Co<small>Government bid finder</small></span></a>
       <ul class="nav-links">
         <li><a href="/#how">How it works</a></li>
         <li><a href="/#plans">Plans</a></li>
@@ -84,9 +84,9 @@ footer{border-top:1px solid var(--line);font-size:14px}
 </header>
 <main class="wrap"><article class="doc">
 
-<div class="callout"><p><strong>No contract. Cancel anytime.</strong> Email <a href="mailto:byron@listingcontentco.com">byron@listingcontentco.com</a> and you won't be charged again.</p></div>
+<div class="callout"><p><strong>No contract. Cancel anytime.</strong> Cancel on your <a href="https://billing.stripe.com/p/login/28E9AUffR3lE2mr6ZvfrW00">billing page</a> or email <a href="mailto:byron@listingcontentco.com">byron@listingcontentco.com</a>, and you won't be charged again.</p></div>
 <h2>Canceling</h2>
-<p>You can cancel your plan whenever you like by emailing <a href="mailto:byron@listingcontentco.com">byron@listingcontentco.com</a>. Your plan stays active until the end of the month you've already paid for, and no further payments are taken.</p>
+<p>You can cancel your plan whenever you like on your <a href="https://billing.stripe.com/p/login/28E9AUffR3lE2mr6ZvfrW00">billing page</a> (enter the email you signed up with and Stripe sends you a link) or by emailing <a href="mailto:byron@listingcontentco.com">byron@listingcontentco.com</a>. Your plan stays active until the end of the month you've already paid for, and no further payments are taken.</p>
 <h2>Refunds</h2>
 <p>You can cancel anytime, and your next month won't be charged.</p>
 <p>A month that has already received its first bid report isn't refunded.</p>

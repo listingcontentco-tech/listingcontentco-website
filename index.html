@@ -140,7 +140,7 @@ form{background:#fff;border-radius:var(--radius);padding:36px;box-shadow:0 10px 
 label{font-family:var(--head);font-weight:500;font-size:14px;color:var(--ink);display:grid;gap:6px}
 input,textarea{font:inherit;font-size:16px;padding:14px 16px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);transition:border-color .2s ease,box-shadow .2s ease}
 input:focus,textarea:focus{outline:none;border-color:var(--plum);box-shadow:0 0 0 4px rgba(86,43,94,.12)}
-textarea{min-height:130px;resize:vertical}
+textarea{min-height:100px;resize:vertical}
 form .btn{justify-self:start;border:0;cursor:pointer}
 
 /* footer */
@@ -217,13 +217,96 @@ input.bad,textarea.bad{border-color:#b00045}
 .plan-note a{color:var(--plum);font-weight:600;text-decoration:underline}
 @media (max-width:1000px){.plan-track{grid-auto-columns:86%}}
 .foot-legal{display:flex;gap:22px;flex-wrap:wrap}.foot-legal a:hover{color:var(--pink)}
+
+/* Dec 13 fixes: image stacking (iOS showed black boxes), plum fallback behind photos */
+.card,.tile{background:var(--plum-dark)}
+.card img,.tile img{z-index:0}
+.card::before,.tile::before{z-index:1}
+.card-text,.tile-text{z-index:2}
+.tile::after{z-index:2}
+/* plans: three across on desktop, stacked on phones and tablets */
+.plan-track{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-columns:auto;overflow:visible;scroll-snap-type:none}
+.plan{position:relative}
+.plan .ribbon{position:absolute;top:18px;right:18px;background:var(--pink);color:#fff;font-family:var(--head);font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
+@media (max-width:1000px){.plan-track{grid-template-columns:1fr;grid-auto-columns:auto;max-width:560px;margin-inline:auto}.dots{display:none!important}}
+.plan-scope{font-size:14px;color:rgba(255,255,255,.72);margin:-14px 0 22px}
+.assure{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
+.assure div{background:var(--soft);border-radius:var(--radius);padding:20px 22px;border-left:4px solid var(--pink)}
+.assure b{display:block;font-family:var(--head);font-size:17px;color:var(--plum);margin-bottom:4px}
+.assure p{font-size:15px;color:var(--muted)}
+.assure a{color:var(--plum);font-weight:600;text-decoration:underline}
+@media (max-width:800px){.assure{grid-template-columns:1fr}}
+/* after you pay */
+.after{padding:20px 0 40px}
+.after ol{list-style:none;counter-reset:a;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;max-width:1100px;margin:0 auto}
+.after li{counter-increment:a;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 20px 20px;position:relative;color:var(--muted);font-size:15.5px}
+.after li::before{content:counter(a);display:flex;width:32px;height:32px;border-radius:50%;background:var(--pink);color:#fff;align-items:center;justify-content:center;font-family:var(--head);font-weight:600;margin-bottom:10px}
+.after li b{display:block;color:var(--ink);font-family:var(--head);font-size:17px;margin-bottom:4px}
+@media (max-width:900px){.after ol{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.after ol{grid-template-columns:1fr}}
+/* coverage */
+.coverage{background:var(--soft);padding:80px 0}
+.cov-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:50px;align-items:start}
+.cov-list{display:grid;gap:16px}
+.cov-list div{background:#fff;border-radius:var(--radius);padding:20px 22px;box-shadow:0 2px 8px rgba(40,15,50,.05)}
+.cov-list h3{font-size:18px;color:var(--plum);margin-bottom:6px}
+.cov-list p{font-size:15px;color:var(--muted)}
+.counts{background:#fff;border-radius:var(--radius);padding:26px 26px 20px;box-shadow:0 2px 8px rgba(40,15,50,.05)}
+.counts h3{font-size:19px;color:var(--ink)}
+.counts .sub{font-size:14px;color:var(--muted);margin:6px 0 14px}
+.counts table{width:100%;border-collapse:collapse;font-size:15.5px}
+.counts td{padding:9px 0;border-bottom:1px solid var(--line)}
+.counts td:last-child{text-align:right;font-family:var(--head);font-weight:600;color:var(--plum)}
+.counts .fine{font-size:13px;color:var(--muted);margin-top:12px}
+@media (max-width:1000px){.cov-grid{grid-template-columns:1fr}}
+/* sample report */
+.sample{padding:90px 0;background:var(--plum);color:#fff;position:relative}
+.sample .lede{max-width:720px;margin:0 auto 34px;text-align:center;color:rgba(255,255,255,.88)}
+.sample h2{text-align:center;font-size:clamp(28px,3vw,40px);margin-bottom:12px}
+.mail{max-width:760px;margin:0 auto;background:#fff;color:#222;border-radius:14px;overflow:hidden;box-shadow:0 24px 50px rgba(0,0,0,.3)}
+.mail-head{background:var(--plum-dark);color:#fff;padding:20px 26px}
+.mail-head b{display:block;font-family:var(--head);font-size:20px}
+.mail-head span{font-size:13px;opacity:.85}
+.mail-body{padding:22px 26px 10px}
+.mail-body>p{font-size:15px;margin-bottom:16px}
+.bid{border:1px solid #e3dce6;border-left:5px solid var(--pink);border-radius:8px;padding:16px 18px;margin-bottom:16px}
+.bid .ag{font:600 12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:#7a6a80}
+.bid h3{font-family:var(--head);font-size:18px;color:var(--plum-dark);margin:6px 0 8px}
+.bid dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px}
+.bid dt{color:#7a6a80}.bid dd{font-weight:600}
+.bid p{font-size:14px;line-height:1.55;margin-top:10px;color:#333}
+.bid .our{background:#f4eff6;border-radius:6px;padding:9px 12px;color:var(--plum-dark)}
+.bid .go{background:#fff4fa;border:1.5px dashed var(--pink);border-radius:6px;padding:12px 14px;color:#3a1730}
+.bid .go b{color:var(--pink-dark)}
+.bid a{color:var(--pink);font-weight:600;text-decoration:underline;font-size:14px;display:inline-block;margin-top:10px}
+.redact{display:inline-block;background:#2a2c2a;color:#2a2c2a;border-radius:3px;padding:0 4px;font-size:12px;user-select:none}
+.mail-foot{font-size:13px;color:#666;padding:6px 26px 22px}
+.sample .cta-row{text-align:center;margin-top:34px}
+/* about */
+.about{padding:90px 0}
+.about-grid{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center;max-width:900px;margin:0 auto}
+.avatar{width:150px;height:150px;border-radius:50%;background:var(--plum);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-size:52px;font-weight:600;box-shadow:0 0 0 6px #f3e6f0;object-fit:cover}
+.about h2{font-size:clamp(26px,2.6vw,34px);color:var(--plum)}
+.about p{color:var(--muted);margin-top:12px}
+.about .who{font-family:var(--head);font-weight:600;color:var(--ink);font-size:18px;margin-top:6px}
+.about a{color:var(--plum);font-weight:600;text-decoration:underline}
+@media (max-width:700px){.about-grid{grid-template-columns:1fr;text-align:center;justify-items:center}}
+/* form extras */
+.checks{display:flex;flex-wrap:wrap;gap:10px 20px;font-family:var(--body);font-weight:400;font-size:15px}
+.checks label{display:flex;align-items:center;gap:8px;font-family:var(--body);font-weight:400;font-size:15px}
+.checks input{width:18px;height:18px;padding:0}
+fieldset{border:0;display:grid;gap:8px}
+legend{font-family:var(--head);font-weight:500;font-size:14px;color:var(--ink);margin-bottom:6px}
+.promise{font-size:15px;background:#fff;border-radius:8px;padding:14px 16px;margin-top:22px;border:1px solid var(--line);color:var(--ink)}
+.promise b{color:var(--plum)}
+.eyebrow{display:inline-block;font-family:var(--head);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#ffb3d9;margin-bottom:12px;animation:fadeUp .9s .4s cubic-bezier(.2,.8,.2,1) both}
 </style>
 </head>
 <body>
 
 <header class="nav">
   <div class="wrap nav-box">
-    <a class="logo" href="#top"><span class="logo-mark" aria-hidden="true"></span><span>ListingContent Co<small>Bid finder for contractors</small></span></a>
+    <a class="logo" href="#top"><span class="logo-mark" aria-hidden="true"></span><span>ListingContent Co<small>Government bid finder</small></span></a>
     <ul class="nav-links">
       <li><a href="#how">How it works</a></li>
       <li><a href="#plans">Plans</a></li>
@@ -240,6 +323,7 @@ input.bad,textarea.bad{border-color:#b00045}
     </video>
     <div class="wrap hero-inner">
       <div class="hero-title">
+        <span class="eyebrow">Government bid finder for NC and SC contractors</span>
         <h1>Government bid listings, read for you</h1>
         <p>Every week we check the North Carolina and South Carolina state bid sites and local city and county boards, and send small contractors the bids that fit their trade, in plain English.</p>
       </div>
@@ -250,29 +334,29 @@ input.bad,textarea.bad{border-color:#b00045}
   <div class="wrap">
     <div class="cards">
       <a class="card" href="#how">
-        <img src="https://images.unsplash.com/photo-1607378861368-39c9fed81c2e?w=900&q=75&auto=format&fit=crop" alt="City hall building with a dome">
+        <img src="https://images.unsplash.com/photo-1607378861368-39c9fed81c2e?w=900&q=75&auto=format&fit=crop" decoding="async" alt="City hall building with a dome">
         <div class="card-text"><h3>City and county bids</h3><p>Cities, towns and counties across North and South Carolina</p></div>
       </a>
       <a class="card" href="#how">
-        <img src="https://images.unsplash.com/photo-1529792083865-d23889753466?w=900&q=75&auto=format&fit=crop" alt="Worker on a city street job">
+        <img src="https://images.unsplash.com/photo-1529792083865-d23889753466?w=900&q=75&auto=format&fit=crop" decoding="async" alt="Worker on a city street job">
         <div class="card-text"><h3>Schools and colleges</h3><p>School systems, community colleges and universities</p></div>
       </a>
       <a class="card" href="#how">
-        <img src="https://images.unsplash.com/photo-1759542878135-bc80368e74ef?w=900&q=75&auto=format&fit=crop" alt="Crew working together on a public works job">
+        <img src="https://images.unsplash.com/photo-1759542878135-bc80368e74ef?w=900&q=75&auto=format&fit=crop" decoding="async" alt="Crew working together on a public works job">
         <div class="card-text"><h3>One weekly email</h3><p>Every open bid that fits your trade, in one list</p></div>
       </a>
-      <a class="card" href="#contact">
-        <img src="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=900&q=75&auto=format&fit=crop" alt="Construction crew standing on a large job site">
-        <div class="card-text"><h3>More places on request</h3><p>Tell us a city or county near you to add</p></div>
+      <a class="card" href="#plans">
+        <img src="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=900&q=75&auto=format&fit=crop" decoding="async" alt="Construction crew standing on a large job site">
+        <div class="card-text"><h3>Add a local board</h3><p>On Pro and Done-with-you, ask us to add a city or county board near you</p></div>
       </a>
     </div>
 
     <section class="intro">
       <div class="facts">
-        <div class="fact reveal"><b>100s</b><span>Of open NC and SC bids we read every week</span></div>
-        <div class="fact reveal"><b>NC + SC</b><span>Both state bid sites plus local boards</span></div>
-        <div class="fact reveal"><b>1</b><span>Short list of the bids worth your time</span></div>
-        <div class="fact reveal"><b>0</b><span>Logins or bid portals to dig through</span></div>
+        <div class="fact reveal"><b>100s</b><span>open NC and SC bids read every week</span></div>
+        <div class="fact reveal"><b>NC + SC</b><span>both state bid sites, plus local boards</span></div>
+        <div class="fact reveal"><b>1</b><span>short list of the bids worth your time</span></div>
+        <div class="fact reveal"><b>0</b><span>logins or bid portals to dig through</span></div>
       </div>
       <div class="reveal">
         <h2>The bids that fit your trade, without the digging.</h2>
@@ -287,16 +371,45 @@ input.bad,textarea.bad{border-color:#b00045}
     <h2 class="section-title reveal">How it works</h2>
     <div class="tiles">
       <div class="tile" tabindex="0">
-        <img src="https://images.unsplash.com/photo-1591588582259-e675bd2e6088?w=1200&q=75&auto=format&fit=crop" alt="Two contractors in hard hats pointing at a job site">
+        <img src="https://images.unsplash.com/photo-1591588582259-e675bd2e6088?w=1200&q=75&auto=format&fit=crop" decoding="async" alt="Two contractors in hard hats pointing at a job site">
         <div class="tile-text"><span class="num">1</span><h3>Tell us your trade and area</h3><p>Two minutes on a short form.</p></div>
       </div>
       <div class="tile" tabindex="0">
-        <img src="https://images.unsplash.com/photo-1503387837-b154d5074bd2?w=1200&q=75&auto=format&fit=crop" alt="Person reading through building plans">
+        <img src="https://images.unsplash.com/photo-1503387837-b154d5074bd2?w=1200&q=75&auto=format&fit=crop" decoding="async" alt="Person reading through building plans">
         <div class="tile-text"><span class="num">2</span><h3>We read the bid listings</h3><p>The North and South Carolina state bid sites and local boards, checked every week.</p></div>
       </div>
       <div class="tile" tabindex="0">
-        <img src="https://images.unsplash.com/photo-1764740109279-c7a8abd78821?w=1200&q=75&auto=format&fit=crop" alt="Desk with a laptop, plans and tools">
+        <img src="https://images.unsplash.com/photo-1764740109279-c7a8abd78821?w=1200&q=75&auto=format&fit=crop" decoding="async" alt="Desk with a laptop, plans and tools">
         <div class="tile-text"><span class="num">3</span><h3>You get a short list</h3><p>What the job is, when it's due and what it takes to bid.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="coverage" id="coverage">
+    <div class="wrap cov-grid">
+      <div class="reveal">
+        <h2 class="section-title" style="text-align:left">What we check every week</h2>
+        <div class="cov-list">
+          <div><h3>North Carolina state bid site (eVP)</h3><p>Every open bid posted there. Cities, counties, school systems, community colleges, UNC campuses and state agencies all post on it, from Wake County Schools and the City of Raleigh to NCDOT.</p></div>
+          <div><h3>South Carolina state bid site (SCBO)</h3><p>State agencies, school districts, counties and towns, such as Greenville County Schools, Charleston County Schools and York County.</p></div>
+          <div><h3>Local boards in the Piedmont Triad</h3><p>City of Winston-Salem and Forsyth County, City of High Point, City of Burlington, Davidson County and the Village of Clemmons.</p></div>
+          <div><h3>Federal bids (SAM.gov)</h3><p>Federal notices where the work is in North or South Carolina.</p></div>
+        </div>
+      </div>
+      <div class="counts reveal">
+        <h3>Open bids we found, by trade</h3>
+        <p class="sub">North and South Carolina, from our report run on December 12, 2026</p>
+        <table>
+          <tr><td>Cleaning and janitorial</td><td>9</td></tr>
+          <tr><td>Mowing and grounds</td><td>17</td></tr>
+          <tr><td>Painting</td><td>6</td></tr>
+          <tr><td>Roofing</td><td>6</td></tr>
+          <tr><td>Fencing</td><td>2</td></tr>
+          <tr><td>Flooring</td><td>4</td></tr>
+          <tr><td>HVAC</td><td>25+</td></tr>
+          <tr><td>General repairs</td><td>25+</td></tr>
+        </table>
+        <p class="fine">One week's count, not an average. Counts change every week. Each report lists up to 25 bids, soonest closing first.</p>
       </div>
     </div>
   </section>
@@ -309,14 +422,15 @@ input.bad,textarea.bad{border-color:#b00045}
           <span class="tag">Starter</span>
           <div class="price"><b>$99</b><span>/month</span></div>
           <h3>One trade, weekly list</h3>
-          <ul class="plan-list"><li>1 trade</li><li>Weekly email of open government bids in North Carolina, South Carolina or both</li><li>A short summary of each bid: what it is, when it's due and what it takes to bid</li></ul>
+          <ul class="plan-list"><li>1 trade</li><li>Weekly email of open government bids in North Carolina, South Carolina or both</li><li>A short summary of each bid: what it is, when it's due and what it takes to bid</li><li>Covers the boards listed under "What we check" (adding a local board is on Pro)</li></ul>
           <a class="btn btn-pink" href="https://buy.stripe.com/6oU28s7Np4pIaSX83zfrW09">Choose Starter <span class="arr">&rarr;</span></a>
         </article>
         <article class="plan plan-feat">
+          <span class="ribbon">Recommended</span>
           <span class="tag">Pro</span>
           <div class="price"><b>$199</b><span>/month</span></div>
           <h3>More trades, plus a go/no-go note</h3>
-          <ul class="plan-list"><li>Up to 3 trades</li><li>Everything in Starter</li><li>A go/no-go note on every bid, written by a person</li><li>Ask us to add a local bid board near you</li></ul>
+          <ul class="plan-list"><li>Up to 3 trades</li><li>Everything in Starter</li><li>A go/no-go note on every bid, written by a person</li><li>Ask us to add a city or county bid board near you that we don't check yet</li></ul>
           <a class="btn btn-pink" href="https://buy.stripe.com/28E14o0kX2hAaSX4RnfrW0a">Choose Pro <span class="arr">&rarr;</span></a>
         </article>
         <article class="plan">
@@ -328,7 +442,26 @@ input.bad,textarea.bad{border-color:#b00045}
         </article>
       </div>
       <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-      <p class="plan-note reveal">No contract. Cancel anytime. <a href="#contact">Not sure yet? Get a free sample report first.</a></p>
+      <div class="assure reveal">
+        <div><b>No contract</b><p>Plans renew monthly. Cancel anytime and you won't be charged again.</p></div>
+        <div><b>Cancel in a few clicks</b><p>Use your <a href="https://billing.stripe.com/p/login/28E9AUffR3lE2mr6ZvfrW00">billing page</a> or email <a href="mailto:byron@listingcontentco.com">byron@listingcontentco.com</a>.</p></div>
+        <div><b>Refunds</b><p>A charge we make by mistake is refunded in full. A month that has already received its first report isn't refunded. <a href="/refunds.html">Full refund policy</a></p></div>
+      </div>
+      <p class="plan-note reveal">Secure checkout by Stripe. <a href="#contact">Not sure yet? Get a free sample report first.</a></p>
+    </div>
+  </section>
+
+
+  <section class="after" id="after-you-pay">
+    <div class="wrap">
+      <h2 class="section-title reveal">What happens after you pay</h2>
+      <ol class="reveal">
+        <li><b>Receipt</b>Stripe emails you a receipt right away.</li>
+        <li><b>Short setup form</b>The page after checkout asks for your trade, area and travel radius. It takes two minutes.</li>
+        <li><b>We confirm</b>We email you within 1 business day to confirm your trades and the boards we'll check.</li>
+        <li><b>Monday reports</b>Your first report arrives the Monday morning after we confirm, then every Monday.</li>
+      </ol>
+      <p class="plan-note reveal">Change your card, see invoices or cancel anytime on your <a href="https://billing.stripe.com/p/login/28E9AUffR3lE2mr6ZvfrW00">billing page</a>.</p>
     </div>
   </section>
 
@@ -349,6 +482,14 @@ input.bad,textarea.bad{border-color:#b00045}
           <p>We still email you that week, so you know we looked and nothing fit.</p>
         </details>
         <details>
+          <summary>Can I ask you to add a bid board near me?</summary>
+          <p>Yes, on Pro and Done-with-you. Starter covers the boards listed under "What we check," which already include both state bid sites.</p>
+        </details>
+        <details>
+          <summary>How do I cancel?</summary>
+          <p>Cancel anytime on your <a href="https://billing.stripe.com/p/login/28E9AUffR3lE2mr6ZvfrW00" style="color:var(--plum);font-weight:600;text-decoration:underline">billing page</a> or by email. Your plan runs to the end of the month you paid for and you won't be charged again.</p>
+        </details>
+        <details>
           <summary>Can I ask a question before I decide?</summary>
           <p>Of course. Send your question through the form and we'll get back to you the way you pick.</p>
         </details>
@@ -356,14 +497,64 @@ input.bad,textarea.bad{border-color:#b00045}
     </div>
   </section>
 
-  <section class="band">
-    <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
-      <source src="https://res.cloudinary.com/x1od7suy/video/upload/w_1600,q_auto:good,vc_h264,ac_none,du_15/f_mp4/v1796464538/listingcontent/site/band-cranes.mp4" type="video/mp4">
-    </video>
-    <div class="wrap reveal">
-      <h2>See what a bid report looks like</h2>
-      <p>Tell us your trade and area, and we'll send you a free sample report.</p>
-      <a class="btn btn-pink" href="#contact">Get a free sample report <span class="arr">&rarr;</span></a>
+  <section class="sample" id="sample">
+    <div class="wrap">
+      <h2 class="reveal">See what a bid report looks like</h2>
+      <p class="lede reveal">Three bids from a real report our system built for mowing, week of December 12, 2026. Buyer contact names, phone numbers and emails are removed here. Your report comes the same way, with the official link on every bid.</p>
+      <div class="mail reveal">
+        <div class="mail-head"><b>ListingContent Co</b><span>Your bid list &middot; mowing &middot; week of December 12, 2026</span></div>
+        <div class="mail-body">
+          <p>Hi there,<br>We found <b>14 open bids</b> that fit mowing. They're sorted by closing date, soonest first. Here are 3 of them.</p>
+          <div class="bid">
+            <div class="ag">Asheville City Schools &middot; 148-MAINT-059</div>
+            <h3>Lawn Mowing and Grounds Maintenance</h3>
+            <dl><dt>Closes</dt><dd>12/18/2026 10:00 AM</dd></dl>
+            <p><b>What it is:</b> Lawn mowing and grounds maintenance at Asheville High School and Isaac Dickson Elementary.</p>
+            <p class="our"><b>Our note:</b> Tight timeline: closes in 6 days.</p>
+            <a href="https://evp.nc.gov/solicitations/details/?id=843d48e3-6bee-f111-84e9-001dd80bca2d" rel="noopener" target="_blank">Open the official posting &rarr;</a>
+          </div>
+          <div class="bid">
+            <div class="ag">City of Greenville &middot; 311-26-27-12</div>
+            <h3>City Park Mowing 2027</h3>
+            <dl><dt>Closes</dt><dd>1/4/2027 9:00 AM</dd></dl>
+            <p><b>What it is:</b> The City of Greenville, North Carolina is accepting bids for the City Park Mowing 2027 project. A mandatory pre-bid meeting is scheduled for Monday, December 21, 2026, at 9:00 am at the Facilities Maintenance Conference Room, 101 Hooker Road, Greenville. Questions about the bid package go to the purchasing manager (<span class="redact" title="Removed for this sample">removed</span>) and questions about the specifications go to the parks superintendent (<span class="redact" title="Removed for this sample">removed</span>).</p>
+            <p class="our"><b>Our note:</b> 23 days to put a bid together.</p>
+            <a href="https://evp.nc.gov/solicitations/details/?id=d345f1ae-d3e8-f111-84e9-001dd803db57" rel="noopener" target="_blank">Open the official posting &rarr;</a>
+          </div>
+          <div class="bid">
+            <div class="ag">Winston-Salem / Forsyth County &middot; RFP27138</div>
+            <h3>Belews Lake Park Mowing Services</h3>
+            <dl><dt>Closes</dt><dd>1/13/2027 12:00 PM</dd><dt>Pre-bid meeting</dt><dd>December 18, 2026, 10:00 AM</dd></dl>
+            <p><b>What it is:</b> Forsyth County is seeking mowing services, and select other landscaping services, for Belews Lake Park. It is Forsyth County's intent to award the entire contract to a single vendor. The proposed term will be for one (1) year, with a term of March 1, 2027 - February 29, 2028.</p>
+            <p><b>How to get the bid packet:</b> Email the county's buyer (<span class="redact" title="Removed for this sample">removed</span>) and give your company's legal name, city and state, office phone, and a primary contact name and email.</p>
+            <p class="our"><b>Our note:</b> 32 days to put a bid together. There's a pre-bid meeting. Going is the best way to see the job and meet the buyer.</p>
+            <p class="go"><b>Pro plan go/no-go note (example written for this sample):</b> Go, if you run a mowing crew that can cover a whole park every week from March 2027 through February 2028. The county plans to give the full contract to one company, so you can't bid on part of it. Ask for the packet this week, go to the pre-bid meeting on December 18 at 10 AM, and check the packet's insurance and bond rules before you price it. Skip it if you can't commit a crew for the full year.</p>
+            <a href="https://www.cityofws.org/bids.aspx?bidID=1399" rel="noopener" target="_blank">Open the official posting &rarr;</a>
+          </div>
+        </div>
+        <p class="mail-foot">Summaries are for convenience. Always check the official posting and its addenda before you bid. Questions? Just reply to this email.</p>
+      </div>
+      <div class="cta-row reveal"><a class="btn btn-pink" href="#contact">Get a free sample for your trade <span class="arr">&rarr;</span></a></div>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="wrap about-grid reveal">
+      <div class="avatar" aria-hidden="true">BT</div>
+      <div>
+        <h2>Who runs ListingContent Co</h2>
+        <p class="who">Byron Thomas, founder &middot; Piedmont Triad, North Carolina</p>
+        <p>ListingContent Co is a small North Carolina business. When you email, you hear back from me, not a call center.</p>
+        <p>Questions before you sign up? Email <a href="mailto:byron@listingcontentco.com">byron@listingcontentco.com</a> or use the form below.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Proof section: kept hidden until Byron gives real results. Do not add made-up numbers or quotes. -->
+  <section class="proof" id="results" hidden>
+    <div class="wrap">
+      <h2 class="section-title">What contractors say</h2>
+      <!-- testimonials and results go here -->
     </div>
   </section>
 
@@ -371,7 +562,8 @@ input.bad,textarea.bad{border-color:#b00045}
     <div class="wrap contact-grid">
       <div class="contact-copy reveal">
         <h2>Get in touch</h2>
-        <p>Send ListingContent Co a message through the form. Tell us your trade and the area you work in, and we'll get back to you.</p>
+        <p>Tell us about your company and the work you want, and we'll send a free sample report built for your trade and area.</p>
+        <p class="promise"><b>Free sample within 1 business day.</b> Paid reports go out by email every Monday morning.</p>
         <p class="note">Summaries are for convenience. Always check the official posting and its addenda before you bid.</p>
       </div>
       <form class="reveal" id="contact-form" action="/api/contact" method="post" novalidate>
@@ -381,8 +573,22 @@ input.bad,textarea.bad{border-color:#b00045}
           <label><span>Phone <span class="opt">(optional)</span></span><input type="tel" name="phone" autocomplete="tel" inputmode="tel"></label>
           <label>Best way to reach you<select name="contact_by"><option>Email</option><option>Phone call</option><option>Text</option></select></label>
         </div>
+        <label>Company name<input type="text" name="company" autocomplete="organization"></label>
+        <div class="form-row">
+          <label>Main trade<select name="trade"><option value="">Pick one</option><option>Cleaning and janitorial</option><option>Mowing and grounds</option><option>Painting</option><option>Roofing</option><option>Fencing</option><option>Flooring</option><option>HVAC</option><option>General repairs</option><option>Plumbing</option><option>Electrical</option><option>Other</option></select></label>
+          <label>Typical job size<select name="job_size"><option value="">Pick one</option><option>Under $25,000</option><option>$25,000 to $100,000</option><option>$100,000 to $500,000</option><option>Over $500,000</option><option>Not sure</option></select></label>
+        </div>
+        <div class="form-row">
+          <label>City or county you work from<input type="text" name="area" placeholder="e.g. Greensboro, Guilford County"></label>
+          <label>How far will you travel?<select name="radius"><option value="">Pick one</option><option>Up to 25 miles</option><option>Up to 50 miles</option><option>Up to 100 miles</option><option>Anywhere in my state</option><option>Anywhere in NC and SC</option></select></label>
+        </div>
+        <fieldset><legend>You have (tick any)</legend><div class="checks">
+          <label><input type="checkbox" name="has_license" value="yes">State contractor license</label>
+          <label><input type="checkbox" name="has_insurance" value="yes">Liability insurance</label>
+          <label><input type="checkbox" name="has_bonding" value="yes">Bonding</label>
+        </div></fieldset>
         <label>What are you interested in?<select name="plan" id="plan-select"><option>Free sample report</option><option value="Starter">Starter plan ($99/month)</option><option value="Pro">Pro plan ($199/month)</option><option value="Done-with-you">Done-with-you plan ($349/month)</option><option>Just a question</option></select></label>
-        <label>Message<textarea name="message" placeholder="Your trade and the area you work in"></textarea></label>
+        <label><span>Anything else <span class="opt">(optional)</span></span><textarea name="message" placeholder="Other trades, places you want covered, or a question"></textarea></label>
         <label class="hp" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
         <input type="hidden" name="page" value="homepage">
         <button class="btn btn-pink" type="submit">Send <span class="arr">&rarr;</span></button>

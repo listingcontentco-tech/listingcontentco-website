@@ -32,6 +32,22 @@ export async function onRequestPost({ request }) {
     message: clip(data.message, 4000),
     page: clip(data.page, 100),
   };
+  // Structured fields (Dec 13). The Make scenario only maps the fields above,
+  // so these go at the top of the message the inbox email already shows.
+  const yes = (v) => /^(yes|on|true|1)$/i.test(String(v || "").trim());
+  const extra = [
+    ["Company", clip(data.company, 160)],
+    ["Trade", clip(data.trade, 80)],
+    ["Other trades", clip(data.trades_other, 200)],
+    ["Works from", clip(data.area, 160)],
+    ["Travel radius", clip(data.radius, 60)],
+    ["Job size", clip(data.job_size, 60)],
+    ["Has", ["has_license", "has_insurance", "has_bonding"].filter((k) => yes(data[k]))
+      .map((k) => ({ has_license: "state contractor license", has_insurance: "liability insurance", has_bonding: "bonding" })[k]).join(", ") || ""],
+  ].filter(([, v]) => v);
+  if (extra.length) {
+    lead.message = extra.map(([k, v]) => `${k}: ${v}`).join("\n") + (lead.message ? "\n\nMessage:\n" + lead.message : "");
+  }
   if (!lead.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) {
     return reply(false, "Please add your name and a valid email.", 400);
   }

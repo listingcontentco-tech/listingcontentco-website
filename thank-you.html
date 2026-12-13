@@ -18,7 +18,7 @@ h1,h2,h3{font-family:var(--head);line-height:1.15;font-weight:600;letter-spacing
 .btn-pink{background:var(--pink);color:#fff;padding:15px 26px;font-size:16px}.btn-pink:hover{background:var(--pink-dark);transform:translateY(-2px);box-shadow:0 10px 24px rgba(218,0,116,.32)}
 .btn .arr{transition:transform .25s ease}.btn:hover .arr{transform:translateX(4px)}
 .top{background:var(--plum);padding:16px 0 64px;color:#fff;position:relative;overflow:hidden}
-.top::after{content:"";position:absolute;inset:-50%;background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 70px);animation:drift 30s linear infinite;pointer-events:none}
+.top::after{content:none}
 .nav-box{position:relative;z-index:2;background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(20,10,25,.12);display:flex;align-items:center;justify-content:space-between;padding:20px 30px;color:var(--ink);animation:dropIn .8s cubic-bezier(.2,.8,.2,1) both}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:700;font-size:22px;color:var(--plum);letter-spacing:-.02em}
 .logo-mark{width:30px;height:30px;border-radius:8px;background:var(--plum);position:relative;overflow:hidden;flex:none}
@@ -66,13 +66,28 @@ footer{border-top:1px solid var(--line);font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (max-width:1000px){.nav-links li:not(:last-child){display:none}}
 @media (max-width:600px){body{font-size:16px}.nav-box{padding:14px 18px}.logo{font-size:19px}.logo small{display:none}.nav-links .btn{padding:10px 16px;font-size:14px}.page-title{padding-left:20px;margin-top:48px}.cards{grid-template-columns:1fr}.doc{padding:50px 0 70px}}
+.intake{display:grid;gap:16px;margin-top:18px;background:var(--soft);border-radius:10px;padding:28px}
+.intake .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.intake label{font-family:var(--head);font-weight:500;font-size:14px;color:var(--ink);display:grid;gap:6px}
+.intake input,.intake select,.intake textarea{font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.intake textarea{min-height:100px}
+.intake .opt{font-weight:400;color:var(--muted)}
+.intake fieldset{border:0}.intake legend{font-family:var(--head);font-weight:500;font-size:14px;margin-bottom:6px}
+.intake .checks{display:flex;flex-wrap:wrap;gap:10px 20px}
+.intake .checks label{display:flex;align-items:center;gap:8px;font-family:var(--body);font-weight:400;font-size:15px}
+.intake .checks input{width:18px;height:18px;padding:0}
+.intake .btn{justify-self:start;border:0;cursor:pointer}
+.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+.form-status.err{color:#b00045;font-weight:600}
+.form-done{background:#fff;border-left:5px solid var(--pink);border-radius:10px;padding:24px;margin-top:18px}
+@media (max-width:700px){.intake .row{grid-template-columns:1fr}.intake{padding:20px}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
     <div class="nav-box">
-      <a class="logo" href="/"><span class="logo-mark" aria-hidden="true"></span><span>ListingContent Co<small>Bid finder for contractors</small></span></a>
+      <a class="logo" href="/"><span class="logo-mark" aria-hidden="true"></span><span>ListingContent Co<small>Government bid finder</small></span></a>
       <ul class="nav-links">
         <li><a href="/#how">How it works</a></li>
         <li><a href="/#plans">Plans</a></li>
@@ -87,11 +102,39 @@ footer{border-top:1px solid var(--line);font-size:14px}
 
 <p class="lead">Thanks for choosing ListingContent Co. Here's what happens next.</p>
 <ol class="steps">
-<li>You'll get a receipt by email from Stripe.</li>
-<li>We'll email you to confirm your trade and the area you work in, if you haven't already told us.</li>
-<li>Your bid lists start arriving by email, each one with a plain-English summary.</li>
+<li><strong>Receipt.</strong> Stripe emails you a receipt right away.</li>
+<li><strong>Tell us what to look for.</strong> Fill in the short form below. It takes about two minutes.</li>
+<li><strong>We confirm.</strong> We email you within 1 business day to confirm your trades and the boards we'll check.</li>
+<li><strong>Monday reports.</strong> Your first report arrives the Monday morning after we confirm, then every Monday.</li>
 </ol>
+
+<h2 id="setup">Your setup form</h2>
+<form class="intake" id="intake-form" action="/api/contact" method="post" novalidate>
+  <div class="row"><label>Your name<input type="text" name="name" autocomplete="name" required></label>
+  <label>Email you signed up with<input type="email" name="email" autocomplete="email" inputmode="email" required></label></div>
+  <div class="row"><label>Company name<input type="text" name="company" autocomplete="organization"></label>
+  <label><span>Phone <span class="opt">(optional)</span></span><input type="tel" name="phone" autocomplete="tel" inputmode="tel"></label></div>
+  <div class="row"><label>Main trade<select name="trade"><option value="">Pick one</option><option>Cleaning and janitorial</option><option>Mowing and grounds</option><option>Painting</option><option>Roofing</option><option>Fencing</option><option>Flooring</option><option>HVAC</option><option>General repairs</option><option>Plumbing</option><option>Electrical</option><option>Other</option></select></label>
+  <label><span>Other trades <span class="opt">(Pro and Done-with-you: up to 3 in all)</span></span><input type="text" name="trades_other"></label></div>
+  <div class="row"><label>City or county you work from<input type="text" name="area" placeholder="e.g. Greensboro, Guilford County"></label>
+  <label>How far will you travel?<select name="radius"><option value="">Pick one</option><option>Up to 25 miles</option><option>Up to 50 miles</option><option>Up to 100 miles</option><option>Anywhere in my state</option><option>Anywhere in NC and SC</option></select></label></div>
+  <div class="row"><label>Typical job size<select name="job_size"><option value="">Pick one</option><option>Under $25,000</option><option>$25,000 to $100,000</option><option>$100,000 to $500,000</option><option>Over $500,000</option><option>Not sure</option></select></label>
+  <label>Best way to reach you<select name="contact_by"><option>Email</option><option>Phone call</option><option>Text</option></select></label></div>
+  <fieldset><legend>You have (tick any)</legend><div class="checks">
+    <label><input type="checkbox" name="has_license" value="yes">State contractor license</label>
+    <label><input type="checkbox" name="has_insurance" value="yes">Liability insurance</label>
+    <label><input type="checkbox" name="has_bonding" value="yes">Bonding</label>
+  </div></fieldset>
+  <label><span>Anything else <span class="opt">(optional)</span></span><textarea name="message" placeholder="Words to watch for or skip, a local board you want added (Pro), or a question"></textarea></label>
+  <label class="hp" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+  <input type="hidden" name="plan" value="New customer setup">
+  <input type="hidden" name="page" value="thank-you">
+  <button class="btn btn-pink" type="submit">Send my setup <span class="arr">&rarr;</span></button>
+  <p class="form-status" id="intake-status" role="status" aria-live="polite"></p>
+</form>
+
 <p style="margin-top:30px">Don't see our emails? Check your spam folder, and add byron@listingcontentco.com to your contacts.</p>
+<p>Need to change your card, see invoices or cancel? Use your <a href="https://billing.stripe.com/p/login/28E9AUffR3lE2mr6ZvfrW00">billing page</a>. Enter the email you signed up with and Stripe sends you a link.</p>
 <p class="cta"><a class="btn btn-pink" href="/">Back to home <span class="arr">&rarr;</span></a></p>
 
 </article></main>
@@ -109,5 +152,22 @@ footer{border-top:1px solid var(--line);font-size:14px}
     </div>
   </div>
 </footer>
+<script>
+(function(){
+  var f=document.getElementById('intake-form'), st=document.getElementById('intake-status');
+  if(!f) return;
+  var q=new URLSearchParams(location.search);
+  f.addEventListener('submit',function(e){
+    e.preventDefault(); st.className='form-status'; st.textContent='';
+    var name=f.name.value.trim(), email=f.email.value.trim();
+    if(!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ st.className='form-status err'; st.textContent='Please add your name and the email you signed up with.'; return; }
+    var b=f.querySelector('button'); b.disabled=true; b.firstChild.nodeValue='Sending ';
+    fetch(f.action,{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)})
+      .then(function(r){return r.json().then(function(j){return r.ok&&j.ok;});})
+      .then(function(ok){ if(!ok) throw 0; var d=document.createElement('div'); d.className='form-done'; d.innerHTML='<h3 style="color:var(--plum)">Got it, thanks.</h3><p>We\'ll email you within 1 business day to confirm your setup.</p>'; f.replaceWith(d); })
+      .catch(function(){ b.disabled=false; b.firstChild.nodeValue='Send my setup '; st.className='form-status err'; st.textContent='That didn\'t go through. Please try again or email byron@listingcontentco.com.'; });
+  });
+})();
+</script>
 </body>
 </html>
