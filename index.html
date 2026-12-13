@@ -300,6 +300,15 @@ legend{font-family:var(--head);font-weight:500;font-size:14px;color:var(--ink);m
 .promise{font-size:15px;background:#fff;border-radius:8px;padding:14px 16px;margin-top:22px;border:1px solid var(--line);color:var(--ink)}
 .promise b{color:var(--plum)}
 .eyebrow{display:inline-block;font-family:var(--head);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#ffb3d9;margin-bottom:12px;animation:fadeUp .9s .4s cubic-bezier(.2,.8,.2,1) both}
+
+/* Dec 13 pass 2: photos self-hosted as plain JPG on Cloudinary, also painted as the box background,
+   plain stacking, no entrance animation on phones */
+.card,.tile{background-color:#6d4a74;background-size:cover;background-position:center}
+.card img,.tile img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:auto;transform:none}
+.card::before,.tile::before{z-index:1}
+.card-text,.tile-text{z-index:2}
+.card{isolation:auto}.tile{isolation:auto}
+@media (max-width:1000px){.cards .card{animation:none!important;opacity:1}.card:hover img,.tile:hover img{transform:none}.card,.tile{transition:none}}
 </style>
 </head>
 <body>
@@ -333,20 +342,20 @@ legend{font-family:var(--head);font-weight:500;font-size:14px;color:var(--ink);m
 
   <div class="wrap">
     <div class="cards">
-      <a class="card" href="#how">
-        <img src="https://images.unsplash.com/photo-1607378861368-39c9fed81c2e?w=900&q=75&auto=format&fit=crop" decoding="async" alt="City hall building with a dome">
+      <a class="card" style="background-image:url('https://res.cloudinary.com/x1od7suy/image/upload/w_900,h_600,c_fill,q_auto:good,f_jpg/listingcontent/site/card-1-city-hall.jpg')" href="#how">
+        <img src="https://res.cloudinary.com/x1od7suy/image/upload/w_900,h_600,c_fill,q_auto:good,f_jpg/listingcontent/site/card-1-city-hall.jpg" width="900" height="600" loading="eager" alt="City hall building with a dome">
         <div class="card-text"><h3>City and county bids</h3><p>Cities, towns and counties across North and South Carolina</p></div>
       </a>
-      <a class="card" href="#how">
-        <img src="https://images.unsplash.com/photo-1529792083865-d23889753466?w=900&q=75&auto=format&fit=crop" decoding="async" alt="Worker on a city street job">
+      <a class="card" style="background-image:url('https://res.cloudinary.com/x1od7suy/image/upload/w_900,h_600,c_fill,q_auto:good,f_jpg/listingcontent/site/card-2-street-job.jpg')" href="#how">
+        <img src="https://res.cloudinary.com/x1od7suy/image/upload/w_900,h_600,c_fill,q_auto:good,f_jpg/listingcontent/site/card-2-street-job.jpg" width="900" height="600" loading="eager" alt="Worker on a city street job">
         <div class="card-text"><h3>Schools and colleges</h3><p>School systems, community colleges and universities</p></div>
       </a>
-      <a class="card" href="#how">
-        <img src="https://images.unsplash.com/photo-1759542878135-bc80368e74ef?w=900&q=75&auto=format&fit=crop" decoding="async" alt="Crew working together on a public works job">
+      <a class="card" style="background-image:url('https://res.cloudinary.com/x1od7suy/image/upload/w_900,h_600,c_fill,q_auto:good,f_jpg/listingcontent/site/card-3-crew.jpg')" href="#how">
+        <img src="https://res.cloudinary.com/x1od7suy/image/upload/w_900,h_600,c_fill,q_auto:good,f_jpg/listingcontent/site/card-3-crew.jpg" width="900" height="600" loading="eager" alt="Crew working together on a public works job">
         <div class="card-text"><h3>One weekly email</h3><p>Every open bid that fits your trade, in one list</p></div>
       </a>
-      <a class="card" href="#plans">
-        <img src="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=900&q=75&auto=format&fit=crop" decoding="async" alt="Construction crew standing on a large job site">
+      <a class="card" style="background-image:url('https://res.cloudinary.com/x1od7suy/image/upload/w_900,h_600,c_fill,q_auto:good,f_jpg/listingcontent/site/card-4-job-site.jpg')" href="#plans">
+        <img src="https://res.cloudinary.com/x1od7suy/image/upload/w_900,h_600,c_fill,q_auto:good,f_jpg/listingcontent/site/card-4-job-site.jpg" width="900" height="600" loading="eager" alt="Construction crew standing on a large job site">
         <div class="card-text"><h3>Add a local board</h3><p>On Pro and Done-with-you, ask us to add a city or county board near you</p></div>
       </a>
     </div>
@@ -370,16 +379,16 @@ legend{font-family:var(--head);font-weight:500;font-size:14px;color:var(--ink);m
   <section class="how" id="how">
     <h2 class="section-title reveal">How it works</h2>
     <div class="tiles">
-      <div class="tile" tabindex="0">
-        <img src="https://images.unsplash.com/photo-1591588582259-e675bd2e6088?w=1200&q=75&auto=format&fit=crop" decoding="async" alt="Two contractors in hard hats pointing at a job site">
+      <div class="tile" style="background-image:url('https://res.cloudinary.com/x1od7suy/image/upload/w_1200,h_900,c_fill,q_auto:good,f_jpg/listingcontent/site/tile-1-hard-hats.jpg')" tabindex="0">
+        <img src="https://res.cloudinary.com/x1od7suy/image/upload/w_1200,h_900,c_fill,q_auto:good,f_jpg/listingcontent/site/tile-1-hard-hats.jpg" width="1200" height="900" loading="eager" alt="Two contractors in hard hats pointing at a job site">
         <div class="tile-text"><span class="num">1</span><h3>Tell us your trade and area</h3><p>Two minutes on a short form.</p></div>
       </div>
-      <div class="tile" tabindex="0">
-        <img src="https://images.unsplash.com/photo-1503387837-b154d5074bd2?w=1200&q=75&auto=format&fit=crop" decoding="async" alt="Person reading through building plans">
+      <div class="tile" style="background-image:url('https://res.cloudinary.com/x1od7suy/image/upload/w_1200,h_900,c_fill,q_auto:good,f_jpg/listingcontent/site/tile-2-plans.jpg')" tabindex="0">
+        <img src="https://res.cloudinary.com/x1od7suy/image/upload/w_1200,h_900,c_fill,q_auto:good,f_jpg/listingcontent/site/tile-2-plans.jpg" width="1200" height="900" loading="eager" alt="Person reading through building plans">
         <div class="tile-text"><span class="num">2</span><h3>We read the bid listings</h3><p>The North and South Carolina state bid sites and local boards, checked every week.</p></div>
       </div>
-      <div class="tile" tabindex="0">
-        <img src="https://images.unsplash.com/photo-1764740109279-c7a8abd78821?w=1200&q=75&auto=format&fit=crop" decoding="async" alt="Desk with a laptop, plans and tools">
+      <div class="tile" style="background-image:url('https://res.cloudinary.com/x1od7suy/image/upload/w_1200,h_900,c_fill,q_auto:good,f_jpg/listingcontent/site/tile-3-desk.jpg')" tabindex="0">
+        <img src="https://res.cloudinary.com/x1od7suy/image/upload/w_1200,h_900,c_fill,q_auto:good,f_jpg/listingcontent/site/tile-3-desk.jpg" width="1200" height="900" loading="eager" alt="Desk with a laptop, plans and tools">
         <div class="tile-text"><span class="num">3</span><h3>You get a short list</h3><p>What the job is, when it's due and what it takes to bid.</p></div>
       </div>
     </div>
@@ -445,7 +454,7 @@ legend{font-family:var(--head);font-weight:500;font-size:14px;color:var(--ink);m
       <div class="assure reveal">
         <div><b>No contract</b><p>Plans renew monthly. Cancel anytime and you won't be charged again.</p></div>
         <div><b>Cancel in a few clicks</b><p>Use your <a href="https://billing.stripe.com/p/login/28E9AUffR3lE2mr6ZvfrW00">billing page</a> or email <a href="mailto:byron@listingcontentco.com">byron@listingcontentco.com</a>.</p></div>
-        <div><b>Refunds</b><p>A charge we make by mistake is refunded in full. A month that has already received its first report isn't refunded. <a href="/refunds.html">Full refund policy</a></p></div>
+        <div><b>7-day full refund</b><p>Not for you? Email us within 7 days of your first payment for a full refund. After that, a month that has already received its first report isn't refunded. <a href="/refunds.html">Refund policy</a></p></div>
       </div>
       <p class="plan-note reveal">Secure checkout by Stripe. <a href="#contact">Not sure yet? Get a free sample report first.</a></p>
     </div>
@@ -486,6 +495,10 @@ legend{font-family:var(--head);font-weight:500;font-size:14px;color:var(--ink);m
           <p>Yes, on Pro and Done-with-you. Starter covers the boards listed under "What we check," which already include both state bid sites.</p>
         </details>
         <details>
+          <summary>What if it's not for me?</summary>
+          <p>Email us within 7 days of your first payment and we'll refund it in full. After that, you can cancel anytime and won't be charged again.</p>
+        </details>
+        <details>
           <summary>How do I cancel?</summary>
           <p>Cancel anytime on your <a href="https://billing.stripe.com/p/login/28E9AUffR3lE2mr6ZvfrW00" style="color:var(--plum);font-weight:600;text-decoration:underline">billing page</a> or by email. Your plan runs to the end of the month you paid for and you won't be charged again.</p>
         </details>
@@ -500,11 +513,11 @@ legend{font-family:var(--head);font-weight:500;font-size:14px;color:var(--ink);m
   <section class="sample" id="sample">
     <div class="wrap">
       <h2 class="reveal">See what a bid report looks like</h2>
-      <p class="lede reveal">Three bids from a real report our system built for mowing, week of December 12, 2026. Buyer contact names, phone numbers and emails are removed here. Your report comes the same way, with the official link on every bid.</p>
+      <p class="lede reveal">Three bids from a real report our system built for mowing in North Carolina only, week of December 12, 2026. That report found 14 bids; the 17 in the table above counts North and South Carolina together. Buyer contact names, phone numbers and emails are removed here. Your report comes the same way, with the official link on every bid.</p>
       <div class="mail reveal">
         <div class="mail-head"><b>ListingContent Co</b><span>Your bid list &middot; mowing &middot; week of December 12, 2026</span></div>
         <div class="mail-body">
-          <p>Hi there,<br>We found <b>14 open bids</b> that fit mowing. They're sorted by closing date, soonest first. Here are 3 of them.</p>
+          <p>Hi there,<br>We found <b>14 open bids in North Carolina</b> that fit mowing. They're sorted by closing date, soonest first. Here are 3 of them.</p>
           <div class="bid">
             <div class="ag">Asheville City Schools &middot; 148-MAINT-059</div>
             <h3>Lawn Mowing and Grounds Maintenance</h3>
@@ -582,7 +595,7 @@ legend{font-family:var(--head);font-weight:500;font-size:14px;color:var(--ink);m
           <label>City or county you work from<input type="text" name="area" placeholder="e.g. Greensboro, Guilford County"></label>
           <label>How far will you travel?<select name="radius"><option value="">Pick one</option><option>Up to 25 miles</option><option>Up to 50 miles</option><option>Up to 100 miles</option><option>Anywhere in my state</option><option>Anywhere in NC and SC</option></select></label>
         </div>
-        <fieldset><legend>You have (tick any)</legend><div class="checks">
+        <fieldset><legend>Check all that apply</legend><div class="checks">
           <label><input type="checkbox" name="has_license" value="yes">State contractor license</label>
           <label><input type="checkbox" name="has_insurance" value="yes">Liability insurance</label>
           <label><input type="checkbox" name="has_bonding" value="yes">Bonding</label>
