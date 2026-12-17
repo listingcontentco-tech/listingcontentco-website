@@ -46,7 +46,7 @@ h1,h2,h3,h4{font-family:var(--head);line-height:1.15;font-weight:600;letter-spac
 .nav-links .btn{color:#fff;padding:12px 22px}
 
 /* hero */
-.hero{position:relative;height:clamp(520px,64vh,640px);overflow:hidden;background:#222 url("https://res.cloudinary.com/x1od7suy/video/upload/so_2,w_1600,q_auto/v1796464535/listingcontent/site/hero-aerial-site.jpg") center/cover no-repeat;color:#fff}
+.hero{position:relative;height:clamp(520px,64vh,640px);overflow:hidden;background:#222 url("/assets/site/hero-aerial-site.jpg") center/cover no-repeat;color:#fff}
 .hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:slowZoom 22s ease-in-out infinite alternate}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(25,15,30,.62) 0%,rgba(25,15,30,.35) 55%,rgba(25,15,30,.15) 100%)}
 .hero-inner{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;padding-top:110px}
@@ -339,8 +339,8 @@ legend{font-family:var(--head);font-weight:500;font-size:14px;color:var(--ink);m
 
 <main id="top">
   <section class="hero">
-    <video autoplay muted loop playsinline preload="auto" poster="https://res.cloudinary.com/x1od7suy/video/upload/so_2,w_1600,q_auto/v1796464535/listingcontent/site/hero-aerial-site.jpg">
-      <source src="https://res.cloudinary.com/x1od7suy/video/upload/w_1600,q_auto:good,vc_h264,ac_none,du_15/f_mp4/v1796464535/listingcontent/site/hero-aerial-site.mp4" type="video/mp4">
+    <video autoplay muted loop playsinline preload="auto" poster="/assets/site/hero-aerial-site.jpg">
+      <source src="/assets/site/hero-aerial-site.mp4" type="video/mp4">
     </video>
     <div class="wrap hero-inner">
       <div class="hero-title">
@@ -354,20 +354,20 @@ legend{font-family:var(--head);font-weight:500;font-size:14px;color:var(--ink);m
 
   <div class="wrap">
     <div class="cards">
-      <a class="card" style="background-image:url('https://res.cloudinary.com/x1od7suy/image/upload/w_900,h_600,c_fill,q_auto:good,f_jpg/listingcontent/site/card-1-city-hall.jpg')" href="#how">
-        <img src="https://res.cloudinary.com/x1od7suy/image/upload/w_900,h_600,c_fill,q_auto:good,f_jpg/listingcontent/site/card-1-city-hall.jpg" width="900" height="600" loading="eager" alt="City hall building with a dome">
+      <a class="card" style="background-image:url('/assets/site/card-1-city-hall.jpg')" href="#how">
+        <img src="/assets/site/card-1-city-hall.jpg" width="900" height="600" loading="eager" alt="City hall building with a dome">
         <div class="card-text"><h3>City and county bids</h3><p>Cities, towns and counties across North and South Carolina</p></div>
       </a>
-      <a class="card" style="background-image:url('https://res.cloudinary.com/x1od7suy/image/upload/w_900,h_600,c_fill,q_auto:good,f_jpg/listingcontent/site/card-2-street-job.jpg')" href="#how">
-        <img src="https://res.cloudinary.com/x1od7suy/image/upload/w_900,h_600,c_fill,q_auto:good,f_jpg/listingcontent/site/card-2-street-job.jpg" width="900" height="600" loading="eager" alt="Worker on a city street job">
+      <a class="card" style="background-image:url('/assets/site/card-2-street-job.jpg')" href="#how">
+        <img src="/assets/site/card-2-street-job.jpg" width="900" height="600" loading="eager" alt="Worker on a city street job">
         <div class="card-text"><h3>Schools and colleges</h3><p>School systems, community colleges and universities</p></div>
       </a>
-      <a class="card" style="background-image:url('https://res.cloudinary.com/x1od7suy/image/upload/w_900,h_600,c_fill,q_auto:good,f_jpg/listingcontent/site/card-3-crew.jpg')" href="#how">
-        <img src="https://res.cloudinary.com/x1od7suy/image/upload/w_900,h_600,c_fill,q_auto:good,f_jpg/listingcontent/site/card-3-crew.jpg" width="900" height="600" loading="eager" alt="Crew working together on a public works job">
+      <a class="card" style="background-image:url('/assets/site/card-3-crew.jpg')" href="#how">
+        <img src="/assets/site/card-3-crew.jpg" width="900" height="600" loading="eager" alt="Crew working together on a public works job">
         <div class="card-text"><h3>One weekly email</h3><p>Every open bid that fits your trade, in one list</p></div>
       </a>
-      <a class="card" style="background-image:url('https://res.cloudinary.com/x1od7suy/image/upload/w_900,h_600,c_fill,q_auto:good,f_jpg/listingcontent/site/card-4-job-site.jpg')" href="#plans">
-        <img src="https://res.cloudinary.com/x1od7suy/image/upload/w_900,h_600,c_fill,q_auto:good,f_jpg/listingcontent/site/card-4-job-site.jpg" width="900" height="600" loading="eager" alt="Construction crew standing on a large job site">
+      <a class="card" style="background-image:url('/assets/site/card-4-job-site.jpg')" href="#plans">
+        <img src="/assets/site/card-4-job-site.jpg" width="900" height="600" loading="eager" alt="Construction crew standing on a large job site">
         <div class="card-text"><h3>Add a local board</h3><p>On Pro and Done-with-you, ask us to add a city or county board near you</p></div>
       </a>
     </div>
@@ -391,16 +391,16 @@ legend{font-family:var(--head);font-weight:500;font-size:14px;color:var(--ink);m
   <section class="how" id="how">
     <h2 class="section-title reveal">How it works</h2>
     <div class="tiles">
-      <div class="tile" style="background-image:url('https://res.cloudinary.com/x1od7suy/image/upload/w_1200,h_900,c_fill,q_auto:good,f_jpg/listingcontent/site/tile-1-hard-hats.jpg')" tabindex="0">
-        <img src="https://res.cloudinary.com/x1od7suy/image/upload/w_1200,h_900,c_fill,q_auto:good,f_jpg/listingcontent/site/tile-1-hard-hats.jpg" width="1200" height="900" loading="eager" alt="Two contractors in hard hats pointing at a job site">
+      <div class="tile" style="background-image:url('/assets/site/tile-1-hard-hats.jpg')" tabindex="0">
+        <img src="/assets/site/tile-1-hard-hats.jpg" width="1200" height="900" loading="eager" alt="Two contractors in hard hats pointing at a job site">
         <div class="tile-text"><span class="num">1</span><h3>Tell us your trade and area</h3><p>Two minutes on a short form.</p></div>
       </div>
-      <div class="tile" style="background-image:url('https://res.cloudinary.com/x1od7suy/image/upload/w_1200,h_900,c_fill,q_auto:good,f_jpg/listingcontent/site/tile-2-plans.jpg')" tabindex="0">
-        <img src="https://res.cloudinary.com/x1od7suy/image/upload/w_1200,h_900,c_fill,q_auto:good,f_jpg/listingcontent/site/tile-2-plans.jpg" width="1200" height="900" loading="eager" alt="Person reading through building plans">
+      <div class="tile" style="background-image:url('/assets/site/tile-2-plans.jpg')" tabindex="0">
+        <img src="/assets/site/tile-2-plans.jpg" width="1200" height="900" loading="eager" alt="Person reading through building plans">
         <div class="tile-text"><span class="num">2</span><h3>We read the bid listings</h3><p>The North and South Carolina state bid sites and local boards, checked every week.</p></div>
       </div>
-      <div class="tile" style="background-image:url('https://res.cloudinary.com/x1od7suy/image/upload/w_1200,h_900,c_fill,q_auto:good,f_jpg/listingcontent/site/tile-3-desk.jpg')" tabindex="0">
-        <img src="https://res.cloudinary.com/x1od7suy/image/upload/w_1200,h_900,c_fill,q_auto:good,f_jpg/listingcontent/site/tile-3-desk.jpg" width="1200" height="900" loading="eager" alt="Desk with a laptop, plans and tools">
+      <div class="tile" style="background-image:url('/assets/site/tile-3-desk.jpg')" tabindex="0">
+        <img src="/assets/site/tile-3-desk.jpg" width="1200" height="900" loading="eager" alt="Desk with a laptop, plans and tools">
         <div class="tile-text"><span class="num">3</span><h3>You get a short list</h3><p>What the job is, when it's due and what it takes to bid.</p></div>
       </div>
     </div>
