@@ -75,15 +75,12 @@ th,td{text-align:left;vertical-align:top;padding:12px 14px;border:1px solid var(
 thead th{background:var(--navy);color:#fff}
 tbody th{width:20%}
 
-/* home: steps, bids, about, contact */
+/* home: steps, about, contact */
 .how{padding:80px 0}
 .steps{list-style:none;padding:0;counter-reset:s;margin-top:32px}
 .steps li{counter-increment:s;display:grid;grid-template-columns:62px 290px 1fr;gap:10px 24px;padding:24px 0;border-top:1px solid var(--line);align-items:baseline}
 .steps li::before{content:counter(s);font:700 42px/1 var(--head);color:var(--navy)}
 .steps h3{font-size:32px}.steps p{max-width:40em}
-.bids{border-block:1px solid var(--line);padding:44px 0}
-.bids .wrap{display:grid;grid-template-columns:1fr auto;gap:16px 48px;align-items:center}
-.bids h2{font-size:33px}.bids p{color:var(--muted);margin-top:8px;max-width:46em}
 .about{padding:80px 0}
 .about .wrap{display:grid;grid-template-columns:132px 1fr;gap:40px;max-width:900px}
 .bt{width:132px;height:132px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:700 48px var(--head)}
@@ -140,7 +137,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:2px 26px;margin-top:16px}footer nav a
  .samples{gap:40px}
 }
 @media(max-width:760px){
- .offer,.samples,.contact .wrap,.bids .wrap,.about .wrap,.pair{grid-template-columns:minmax(0,1fr)}
+ .offer,.samples,.contact .wrap,.about .wrap,.pair{grid-template-columns:minmax(0,1fr)}
  .hero{background:linear-gradient(rgba(9,22,44,.84),rgba(9,22,44,.8)),url(assets/crew.jpg) 46% 50%/cover}
  .hero-copy{padding:60px 0 64px}
  .facts dl{grid-template-columns:1fr 1fr;gap:22px 20px}
@@ -151,7 +148,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:2px 26px;margin-top:16px}footer nav a
  form{padding:20px}.title{padding:40px 0 36px}.doc{padding:38px 0 60px}
 }
 @media(max-width:520px){
- .hero .cta .btn,.bids .btn{width:100%}.duo{grid-template-columns:minmax(0,1fr)}
+ .hero .cta .btn{width:100%}.duo{grid-template-columns:minmax(0,1fr)}
  .nav .ph{display:none}.logo{font-size:18px;gap:9px}.logo i{width:30px;height:30px}.logo i::before{left:7px;top:8px;width:16px;box-shadow:0 5.5px 0 #fff,0 11px 0 var(--orange)}.nav{gap:12px;padding:11px 0}.nav .btn{padding-inline:13px;font-size:15px;min-height:44px}
  th,td{padding:10px 9px}table{font-size:15px}tbody th{width:25%}
 }
