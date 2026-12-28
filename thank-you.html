@@ -28,7 +28,14 @@
 <li><p><b>We keep it up.</b> Need a small change? Email or text us. Up to about an hour a month is included.</p></li>
 </ol>
 <h2>Your web address</h2>
-<p>Email <a href="mailto:byron@listingcontentco.com?subject=My%20web%20address">byron@listingcontentco.com</a> with your business name, the web address you want or already have, and any last changes.</p>
+<form action="/api/contact" method="post" novalidate data-done="Got it. We'll email you within 1 business day.">
+<div class="duo"><label>Your name<input id="w-name" name="name" autocomplete="name" required></label><label>Email you paid with<input id="w-email" name="email" type="email" autocomplete="email" required></label></div>
+<label>Business name<input id="w-biz" name="company" autocomplete="organization"></label>
+<label>Web address you want, or already have<input id="w-addr" name="web_address" placeholder="yourbusiness.com"></label>
+<label>Last changes before it goes live (optional)<textarea id="w-msg" name="message"></textarea></label>
+<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<input type="hidden" name="plan" value="Paid: Website Sprint"><input type="hidden" name="page" value="thank-you">
+<button class="btn">Send my details</button><output></output></form>
 </section>
 
 <section data-offer="google">
@@ -41,7 +48,14 @@
 <li><p><b>We keep it current.</b> New posts and photos, review replies for your OK, and a short report every month.</p></li>
 </ol>
 <h2>Your profile</h2>
-<p>Email <a href="mailto:byron@listingcontentco.com?subject=My%20Google%20profile">byron@listingcontentco.com</a> with your business name on Google, your town, and whether you can sign in to the profile today.</p>
+<form action="/api/contact" method="post" novalidate data-done="Got it. We'll email you the next step within 1 business day.">
+<div class="duo"><label>Your name<input id="g-name" name="name" autocomplete="name" required></label><label>Email you paid with<input id="g-email" name="email" type="email" autocomplete="email" required></label></div>
+<label>Your business name on Google, and your town<input id="g-prof" name="google_name"></label>
+<label>Can you sign in to your profile today?<select id="g-acc" name="profile_access"><option>Yes</option><option>No</option><option>Not sure</option></select></label>
+<label>Anything that's wrong on it now (optional)<textarea id="g-msg" name="message"></textarea></label>
+<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<input type="hidden" name="plan" value="Paid: Google Profile Rebuild"><input type="hidden" name="page" value="thank-you">
+<button class="btn">Send my details</button><output></output></form>
 </section>
 
 <section data-offer="other">

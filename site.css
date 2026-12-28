@@ -76,13 +76,14 @@ thead th{background:var(--navy);color:#fff}
 tbody th{width:20%}
 
 /* home: steps, about, contact */
-.how{padding:80px 0}
+.how{padding:80px 0 32px}
 .steps{list-style:none;padding:0;counter-reset:s;margin-top:32px}
 .steps li{counter-increment:s;display:grid;grid-template-columns:62px 290px 1fr;gap:10px 24px;padding:24px 0;border-top:1px solid var(--line);align-items:baseline}
 .steps li::before{content:counter(s);font:700 42px/1 var(--head);color:var(--navy)}
 .steps h3{font-size:32px}.steps p{max-width:40em}
-.about{padding:80px 0}
-.about .wrap{display:grid;grid-template-columns:132px 1fr;gap:40px;max-width:900px}
+.about{padding:0 0 80px}
+.about .wrap{display:grid;grid-template-columns:376px 1fr;gap:24px;border-top:1px solid var(--line);padding-top:56px}
+.about p{max-width:40em}
 .bt{width:132px;height:132px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:700 48px var(--head)}
 .about h2{font-size:42px}.about p{margin-top:13px}.about p.who{font-weight:700}
 .contact{background:var(--soft);padding:80px 0}
@@ -135,6 +136,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:2px 26px;margin-top:16px}footer nav a
  .offer{grid-template-columns:290px 1fr;gap:36px}.price .big b{font-size:68px}
  .steps li{grid-template-columns:50px 1fr}.steps p{grid-column:2}
  .samples{gap:40px}
+ .about .wrap{grid-template-columns:132px 1fr;gap:40px}
 }
 @media(max-width:760px){
  .offer,.samples,.contact .wrap,.about .wrap,.pair{grid-template-columns:minmax(0,1fr)}
@@ -142,9 +144,9 @@ footer nav{display:flex;flex-wrap:wrap;gap:2px 26px;margin-top:16px}footer nav a
  .hero-copy{padding:60px 0 64px}
  .facts dl{grid-template-columns:1fr 1fr;gap:22px 20px}
  .offers{padding:54px 0 0}.offer{padding-bottom:50px;gap:28px}.offer+.offer{padding-top:50px}.price{position:static}
- .work,.how,.about,.contact{padding:56px 0}
+ .work,.contact{padding:56px 0}.how{padding:56px 0 16px}.about{padding:0 0 56px}
  .samples,.contact .wrap{gap:38px}.phonecol{margin-inline:auto}
- .about .wrap{gap:22px}.bt{width:92px;height:92px;font-size:34px}
+ .about .wrap{gap:22px;padding-top:40px}.bt{width:92px;height:92px;font-size:34px}
  form{padding:20px}.title{padding:40px 0 36px}.doc{padding:38px 0 60px}
 }
 @media(max-width:520px){

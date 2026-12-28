@@ -1,12 +1,30 @@
-// Cloudflare Pages Function: receives the website contact form and passes it
-// to the Make scenario "LCC - Website contact form to inbox", which emails
-// byron@listingcontentco.com through Zoho. The visitor never needs an email app.
+// Cloudflare Pages Function: receives the website contact form and hands it to
+// the private Worker "lcc-form-mailer" (service binding FORM_MAILER), which
+// emails byron@listingcontentco.com. No key or password is involved.
+// If the binding is missing or a send is refused, the message goes to the Make
+// scenario "LCC - Website contact form to inbox" instead, so nothing is lost.
 const HOOK = "https://hook.us2.make.com/ofmq1dujlyxvk3qis2lwnj24o58jlssc";
 const TOKEN = "lcc-form-2026";
 
 const clip = (v, n) => String(v ?? "").trim().slice(0, n);
 
-export async function onRequestPost({ request }) {
+async function sendEmail(env, lead) {
+  if (!env.FORM_MAILER) return false;
+  try {
+    const r = await env.FORM_MAILER.fetch("https://form-mailer/", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(lead), signal: AbortSignal.timeout(10000),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) console.log("Form mailer said no", r.status, j.code || "");
+    return j.ok === true;
+  } catch (e) {
+    console.log("Form mailer failed", String(e));
+    return false;
+  }
+}
+
+export async function onRequestPost({ request, env }) {
   const wantsJson = (request.headers.get("accept") || "").includes("application/json");
   let data = {};
   try {
@@ -23,7 +41,6 @@ export async function onRequestPost({ request }) {
   if (clip(data.website, 200)) return reply(true, null, 200);
 
   const lead = {
-    token: TOKEN,
     name: clip(data.name, 120),
     email: clip(data.email, 200),
     phone: clip(data.phone, 40),
@@ -55,8 +72,10 @@ export async function onRequestPost({ request }) {
     return reply(false, "Please add your name and a valid email.", 400);
   }
 
+  if (await sendEmail(env, lead)) return reply(true, null, 200);
+
   try {
-    const r = await fetch(HOOK, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(lead) });
+    const r = await fetch(HOOK, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: TOKEN, ...lead }) });
     if (!r.ok) return reply(false, "Something went wrong. Please email us instead.", 502);
   } catch (e) {
     return reply(false, "Something went wrong. Please email us instead.", 502);
