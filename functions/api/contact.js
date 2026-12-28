@@ -37,6 +37,9 @@ export async function onRequestPost({ request }) {
   const yes = (v) => /^(yes|on|true|1)$/i.test(String(v || "").trim());
   const extra = [
     ["Company", clip(data.company, 160)],
+    ["Web address", clip(data.web_address, 200)],
+    ["Name on Google", clip(data.google_name, 200)],
+    ["Can sign in to the profile", clip(data.profile_access, 40)],
     ["Trade", clip(data.trade, 80)],
     ["Other trades", clip(data.trades_other, 200)],
     ["Works from", clip(data.area, 160)],

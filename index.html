@@ -3,678 +3,158 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ListingContent Co · Government bid listings, read for you</title>
-<meta name="description" content="Every week we check the North Carolina and South Carolina state bid sites and local city and county boards, and send small contractors the bids that fit their trade, in plain English.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{
-  --plum:#562b5e; --plum-dark:#3f1f46; --pink:#da0074; --pink-dark:#b80062;
-  --ink:#2a2c2a; --muted:#5b5d5b; --line:#e7e3e8; --soft:#f6f4f7; --white:#fff;
-  --radius:10px; --wrap:1220px;
-  --head:'Outfit',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:var(--body);color:var(--ink);background:var(--white);line-height:1.6;font-size:17px;-webkit-font-smoothing:antialiased}
-img,video{display:block;max-width:100%}
-a{color:inherit;text-decoration:none}
-.wrap{width:min(var(--wrap),100% - 48px);margin-inline:auto}
-h1,h2,h3,h4{font-family:var(--head);line-height:1.15;font-weight:600;letter-spacing:-.01em}
-
-/* buttons */
-.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;font-family:var(--head);font-weight:500;font-size:16px;transition:background .25s ease,transform .25s ease,box-shadow .25s ease}
-.btn-pink{background:var(--pink);color:#fff}
-.btn-pink:hover{background:var(--pink-dark);transform:translateY(-2px);box-shadow:0 10px 24px rgba(218,0,116,.32)}
-.btn-plum{background:var(--plum);color:#fff;padding:12px 22px}
-.btn-plum:hover{background:var(--plum-dark);transform:translateY(-2px)}
-.btn .arr{display:inline-block;transition:transform .25s ease}
-.btn:hover .arr{transform:translateX(4px)}
-
-/* nav */
-.nav{position:absolute;top:16px;left:0;right:0;z-index:20;animation:dropIn .8s cubic-bezier(.2,.8,.2,1) both}
-.nav-box{background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(20,10,25,.12);display:flex;align-items:center;justify-content:space-between;padding:20px 30px}
-.logo{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:700;font-size:22px;color:var(--plum);letter-spacing:-.02em}
-.logo-mark{width:30px;height:30px;border-radius:8px;background:var(--plum);position:relative;overflow:hidden;flex:none}
-.logo-mark::before{content:"";position:absolute;left:7px;top:7px;width:16px;height:3px;background:#fff;border-radius:2px;box-shadow:0 6px 0 #fff,0 12px 0 var(--pink)}
-.logo small{display:block;font-family:var(--body);font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:-2px}
-.nav-links{display:flex;align-items:center;gap:34px;list-style:none}
-.nav-links a{font-family:var(--head);font-weight:500;font-size:15px;color:var(--ink);position:relative;padding:4px 0}
-.nav-links a:not(.btn)::after{content:"";position:absolute;left:0;bottom:-4px;height:2px;width:100%;background:var(--pink);transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
-.nav-links a:not(.btn):hover::after{transform:scaleX(1)}
-.nav-links .btn{color:#fff;padding:12px 22px}
-
-/* hero */
-.hero{position:relative;height:clamp(520px,64vh,640px);overflow:hidden;background:#222 url("/assets/site/hero-aerial-site.jpg") center/cover no-repeat;color:#fff}
-.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:slowZoom 22s ease-in-out infinite alternate}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(25,15,30,.62) 0%,rgba(25,15,30,.35) 55%,rgba(25,15,30,.15) 100%)}
-.hero-inner{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;padding-top:110px}
-.hero-title{position:relative;padding-left:30px;max-width:720px}
-.hero-title::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:4px;background:var(--pink);border-radius:2px;transform-origin:top;animation:barGrow .9s .3s cubic-bezier(.2,.8,.2,1) both}
-.hero h1{font-size:clamp(36px,4.4vw,56px);font-weight:600;animation:fadeUp .9s .45s cubic-bezier(.2,.8,.2,1) both}
-.hero p{font-size:clamp(17px,1.4vw,20px);max-width:600px;margin-top:18px;color:rgba(255,255,255,.92);animation:fadeUp .9s .6s cubic-bezier(.2,.8,.2,1) both}
-.hero .btn{margin-top:34px;align-self:flex-start;animation:fadeUp .9s .75s cubic-bezier(.2,.8,.2,1) both}
-
-/* feature cards */
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:32px}
-.card{position:relative;border-radius:var(--radius);overflow:hidden;aspect-ratio:3/2;color:#fff;isolation:isolate;box-shadow:0 2px 6px rgba(0,0,0,.06);transition:transform .35s ease,box-shadow .35s ease}
-.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1);z-index:-2}
-.card::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(20,10,25,.78) 100%);z-index:-1;transition:background .35s ease}
-.card:hover{transform:translateY(-6px);box-shadow:0 18px 36px rgba(40,15,50,.22)}
-.card:hover img{transform:scale(1.08)}
-.card:hover::before{background:linear-gradient(180deg,rgba(86,43,94,.15) 20%,rgba(63,31,70,.88) 100%)}
-.card-text{position:absolute;left:18px;right:18px;bottom:18px}
-.card h3{font-size:20px}
-.card p{font-size:14px;opacity:.9;margin-top:4px;line-height:1.4}
-
-/* facts + intro */
-.intro{display:grid;grid-template-columns:1.05fr 1fr;gap:60px;padding:90px 0 80px;align-items:start}
-.facts{display:grid;grid-template-columns:1fr 1fr;gap:46px 40px}
-.fact b{display:block;font-family:var(--head);font-weight:500;font-size:clamp(52px,6vw,84px);line-height:1;color:var(--plum);letter-spacing:-.03em}
-.fact b sup{font-size:.5em;vertical-align:top;position:relative;top:.15em}
-.fact span{display:block;margin-top:12px;font-family:var(--head);font-weight:600;font-size:15px;color:var(--plum)}
-.intro h2{font-size:clamp(24px,2.3vw,30px);color:var(--ink);margin-bottom:18px}
-.intro p{color:var(--muted);margin-bottom:16px}
-.intro p strong{color:var(--ink);font-weight:600}
-
-/* how it works tiles */
-.section-title{text-align:center;font-size:clamp(24px,2.2vw,28px);font-weight:600;margin-bottom:28px}
-.how{padding:30px 0 0}
-.tiles{display:grid;grid-template-columns:repeat(3,1fr)}
-.tile{position:relative;height:clamp(300px,30vw,420px);overflow:hidden;color:#fff;isolation:isolate}
-.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
-.tile::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(15,8,20,.82) 100%);z-index:-1}
-.tile::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--pink);transform:scaleX(0);transform-origin:left;transition:transform .45s ease}
-.tile:hover img{transform:scale(1.07)}
-.tile:hover::after{transform:scaleX(1)}
-.tile-text{position:absolute;left:28px;right:28px;bottom:26px}
-.tile .num{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--pink);align-items:center;justify-content:center;font-family:var(--head);font-weight:600;font-size:15px;margin-bottom:12px}
-.tile h3{font-size:21px}
-.tile p{font-size:15px;opacity:.9;margin-top:6px;max-width:360px;line-height:1.45;max-height:0;overflow:hidden;transition:max-height .5s ease,opacity .5s ease;opacity:0}
-.tile:hover p,.tile:focus-within p{max-height:120px;opacity:.92}
-
-/* plans (plum cards, swipeable) */
-.plans{padding:90px 0 40px}
-.plan-track{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:none}
-.plan-track::-webkit-scrollbar{display:none}
-.plan{scroll-snap-align:start;background:var(--plum);color:#fff;border-radius:var(--radius);padding:56px 48px;min-height:330px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;transition:transform .35s ease,box-shadow .35s ease}
-.plan::after{content:"";position:absolute;right:-90px;top:-90px;width:280px;height:280px;border-radius:50%;border:40px solid rgba(255,255,255,.05);transition:transform .8s ease}
-.plan:hover{transform:translateY(-6px);box-shadow:0 22px 40px rgba(63,31,70,.35)}
-.plan:hover::after{transform:scale(1.25) rotate(20deg)}
-.plan .tag{font-family:var(--head);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#ff9ccd}
-.plan h3{font-size:30px;margin:10px 0 14px}
-.plan p{color:rgba(255,255,255,.88);max-width:440px;margin-bottom:28px}
-.plan .btn{align-self:flex-start;padding:12px 22px;font-size:15px}
-.dots{display:flex;gap:8px;justify-content:center;margin-top:22px}
-.dots i{width:9px;height:9px;border-radius:50%;background:#d9d4db}
-.dots i:first-child{background:var(--plum)}
-
-/* questions */
-.faq{padding:70px 0 90px}
-.faq-list{max-width:860px;margin:0 auto;border-top:1px solid var(--line)}
-.faq details{border-bottom:1px solid var(--line);padding:22px 4px}
-.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;font-family:var(--head);font-weight:600;font-size:19px;color:var(--ink)}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"";width:12px;height:12px;border-right:2.5px solid var(--pink);border-bottom:2.5px solid var(--pink);transform:rotate(45deg);transition:transform .3s ease;flex:none;margin-top:-6px}
-.faq details[open] summary::after{transform:rotate(-135deg);margin-top:6px}
-.faq summary:hover{color:var(--plum)}
-.faq details p{color:var(--muted);margin-top:12px;max-width:760px;animation:fadeUp .4s ease both}
-
-/* plum video band */
-.band{position:relative;overflow:hidden;color:#fff;text-align:center;padding:120px 0;background:var(--plum)}
-.band video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;mix-blend-mode:luminosity}
-.band::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(86,43,94,.92),rgba(63,31,70,.78))}
-.band::after{content:"";position:absolute;inset:-50%;background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 70px);animation:drift 30s linear infinite}
-.band .wrap{position:relative;z-index:2}
-.band h2{font-size:clamp(30px,3.4vw,44px)}
-.band p{max-width:600px;margin:16px auto 30px;color:rgba(255,255,255,.88)}
-
-/* contact */
-.contact{background:var(--soft);padding:90px 0}
-.contact-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:60px;align-items:start}
-.contact h2{font-size:clamp(28px,2.8vw,36px);color:var(--plum)}
-.contact-copy p{color:var(--muted);margin-top:14px;max-width:420px}
-.contact-copy .note{font-size:14px;margin-top:26px;padding-left:16px;border-left:3px solid var(--pink)}
-form{background:#fff;border-radius:var(--radius);padding:36px;box-shadow:0 10px 30px rgba(40,15,50,.08);display:grid;gap:16px}
-label{font-family:var(--head);font-weight:500;font-size:14px;color:var(--ink);display:grid;gap:6px}
-input,textarea{font:inherit;font-size:16px;padding:14px 16px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);transition:border-color .2s ease,box-shadow .2s ease}
-input:focus,textarea:focus{outline:none;border-color:var(--plum);box-shadow:0 0 0 4px rgba(86,43,94,.12)}
-textarea{min-height:100px;resize:vertical}
-form .btn{justify-self:start;border:0;cursor:pointer}
-
-/* footer */
-footer{border-top:1px solid var(--line);font-size:14px}
-.foot-top{display:flex;flex-wrap:wrap;gap:16px 46px;padding:26px 0;border-bottom:1px solid var(--line)}
-.foot-top a{font-family:var(--head);font-weight:500;color:var(--ink)}
-.foot-top a:hover{color:var(--pink)}
-.foot-bottom{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 0 36px;color:var(--muted);flex-wrap:wrap}
-
-/* motion */
-@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
-@keyframes dropIn{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
-@keyframes barGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-@keyframes slowZoom{from{transform:scale(1)}to{transform:scale(1.08)}}
-@keyframes drift{from{transform:translateX(0)}to{transform:translateX(140px)}}
-.cards .card{animation:fadeUp .9s cubic-bezier(.2,.8,.2,1) both}
-.cards .card:nth-child(1){animation-delay:.85s}.cards .card:nth-child(2){animation-delay:.95s}.cards .card:nth-child(3){animation-delay:1.05s}.cards .card:nth-child(4){animation-delay:1.15s}
-@supports (animation-timeline: view()){
-  .reveal{animation:fadeUp linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
-  .fact b{animation:popIn linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
-  @keyframes popIn{from{opacity:0;transform:translateY(30px) scale(.92)}to{opacity:1;transform:none}}
-}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
-
-/* responsive */
-@media (max-width:1000px){
-  .nav-links li:not(:last-child){display:none}
-  .cards{grid-template-columns:repeat(2,1fr)}
-  .intro,.contact-grid{grid-template-columns:1fr;gap:44px}
-  .tiles{grid-template-columns:1fr}
-  .tile p{max-height:none;opacity:.9}
-  .plan-track{grid-auto-columns:88%}
-}
-@media (max-width:600px){
-  body{font-size:16px}
-  .nav-box{padding:14px 18px}
-  .logo{font-size:19px}
-  .logo small{display:none}
-  .nav-links .btn{padding:10px 16px;font-size:14px}
-  .hero-title{padding-left:20px}
-  .cards{grid-template-columns:1fr;gap:14px}
-  .facts{gap:34px 20px}
-  .plan{padding:40px 28px}
-  form{padding:24px}
-}
-.dots{display:none}
-.plan{justify-content:flex-start;padding-top:60px}
-@media (max-width:1000px){.dots{display:flex}}
-@media (max-width:700px){.hero::after{background:linear-gradient(180deg,rgba(25,15,30,.45) 0%,rgba(25,15,30,.62) 60%,rgba(25,15,30,.55) 100%)}.cards .card{aspect-ratio:16/9}}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media (max-width:700px){.form-row{grid-template-columns:1fr}}
-select{font:inherit;font-size:16px;padding:14px 16px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--plum) 50%),linear-gradient(135deg,var(--plum) 50%,transparent 50%);background-position:calc(100% - 22px) 52%,calc(100% - 16px) 52%;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
-select:focus{outline:none;border-color:var(--plum);box-shadow:0 0 0 4px rgba(86,43,94,.12)}
-.opt{font-weight:400;color:var(--muted)}
-.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
-.form-status{font-size:15px;min-height:0}
-.form-status.err{color:#b00045;font-weight:600}
-.form-done{background:#fff;border-radius:var(--radius);padding:36px;box-shadow:0 10px 30px rgba(40,15,50,.08);border-left:5px solid var(--pink)}
-.form-done h3{font-family:var(--head);font-size:24px;color:var(--plum)}
-.form-done p{color:var(--muted);margin-top:10px}
-input.bad,textarea.bad{border-color:#b00045}
-.form-alt{font-size:14px;color:var(--muted)}.form-alt a{color:var(--plum);font-weight:600;text-decoration:underline}
-.plan-track{grid-auto-columns:minmax(0,1fr)}
-.plan{padding:44px 34px;min-height:0}
-.plan .price{display:flex;align-items:baseline;gap:6px;margin-top:14px;font-family:var(--head)}
-.plan .price b{font-size:52px;font-weight:600;line-height:1;letter-spacing:-.02em}
-.plan .price span{font-size:16px;color:rgba(255,255,255,.75)}
-.plan h3{font-size:22px;margin:14px 0 6px}
-.plan-list{list-style:none;margin:6px 0 30px;padding:0;flex:1}
-.plan-list li{position:relative;padding-left:26px;margin-top:10px;color:rgba(255,255,255,.9);font-size:15.5px;line-height:1.45}
-.plan-list li::before{content:"";position:absolute;left:2px;top:6px;width:11px;height:6px;border-left:2.5px solid #ff9ccd;border-bottom:2.5px solid #ff9ccd;transform:rotate(-45deg)}
-.plan-feat{background:var(--plum-dark);box-shadow:0 0 0 3px var(--pink) inset}
-.plan-note{text-align:center;margin-top:26px;color:var(--muted);font-size:15px}
-.plan-note a{color:var(--plum);font-weight:600;text-decoration:underline}
-@media (max-width:1000px){.plan-track{grid-auto-columns:86%}}
-.foot-legal{display:flex;gap:22px;flex-wrap:wrap}.foot-legal a:hover{color:var(--pink)}
-
-/* Dec 13 fixes: image stacking (iOS showed black boxes), plum fallback behind photos */
-.card,.tile{background:var(--plum-dark)}
-.card img,.tile img{z-index:0}
-.card::before,.tile::before{z-index:1}
-.card-text,.tile-text{z-index:2}
-.tile::after{z-index:2}
-/* plans: three across on desktop, stacked on phones and tablets */
-.plan-track{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-columns:auto;overflow:visible;scroll-snap-type:none}
-.plan{position:relative}
-.plan .ribbon{position:absolute;top:18px;right:18px;background:var(--pink);color:#fff;font-family:var(--head);font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
-@media (max-width:1000px){.plan-track{grid-template-columns:1fr;grid-auto-columns:auto;max-width:560px;margin-inline:auto}.dots{display:none!important}}
-.plan-scope{font-size:14px;color:rgba(255,255,255,.72);margin:-14px 0 22px}
-.assure{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
-.assure div{background:var(--soft);border-radius:var(--radius);padding:20px 22px;border-left:4px solid var(--pink)}
-.assure b{display:block;font-family:var(--head);font-size:17px;color:var(--plum);margin-bottom:4px}
-.assure p{font-size:15px;color:var(--muted)}
-.assure a{color:var(--plum);font-weight:600;text-decoration:underline}
-@media (max-width:800px){.assure{grid-template-columns:1fr}}
-/* after you pay */
-.after{padding:20px 0 40px}
-.after ol{list-style:none;counter-reset:a;display:grid;grid-template-columns:repeat(4,1fr);gap:18px;max-width:1100px;margin:0 auto}
-.after li{counter-increment:a;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 20px 20px;position:relative;color:var(--muted);font-size:15.5px}
-.after li::before{content:counter(a);display:flex;width:32px;height:32px;border-radius:50%;background:var(--pink);color:#fff;align-items:center;justify-content:center;font-family:var(--head);font-weight:600;margin-bottom:10px}
-.after li b{display:block;color:var(--ink);font-family:var(--head);font-size:17px;margin-bottom:4px}
-@media (max-width:900px){.after ol{grid-template-columns:1fr 1fr}}
-@media (max-width:560px){.after ol{grid-template-columns:1fr}}
-/* coverage */
-.coverage{background:var(--soft);padding:80px 0}
-.cov-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:50px;align-items:start}
-.cov-list{display:grid;gap:16px}
-.cov-list div{background:#fff;border-radius:var(--radius);padding:20px 22px;box-shadow:0 2px 8px rgba(40,15,50,.05)}
-.cov-list h3{font-size:18px;color:var(--plum);margin-bottom:6px}
-.cov-list p{font-size:15px;color:var(--muted)}
-.counts{background:#fff;border-radius:var(--radius);padding:26px 26px 20px;box-shadow:0 2px 8px rgba(40,15,50,.05)}
-.counts h3{font-size:19px;color:var(--ink)}
-.counts .sub{font-size:14px;color:var(--muted);margin:6px 0 14px}
-.counts table{width:100%;border-collapse:collapse;font-size:15.5px}
-.counts td{padding:9px 0;border-bottom:1px solid var(--line)}
-.counts td:last-child{text-align:right;font-family:var(--head);font-weight:600;color:var(--plum)}
-.counts .fine{font-size:13px;color:var(--muted);margin-top:12px}
-@media (max-width:1000px){.cov-grid{grid-template-columns:1fr}}
-/* sample report */
-.sample{padding:90px 0;background:var(--plum);color:#fff;position:relative}
-.sample .lede{max-width:720px;margin:0 auto 34px;text-align:center;color:rgba(255,255,255,.88)}
-.sample h2{text-align:center;font-size:clamp(28px,3vw,40px);margin-bottom:12px}
-.mail{max-width:760px;margin:0 auto;background:#fff;color:#222;border-radius:14px;overflow:hidden;box-shadow:0 24px 50px rgba(0,0,0,.3)}
-.mail-head{background:var(--plum-dark);color:#fff;padding:20px 26px}
-.mail-head b{display:block;font-family:var(--head);font-size:20px}
-.mail-head span{font-size:13px;opacity:.85}
-.mail-body{padding:22px 26px 10px}
-.mail-body>p{font-size:15px;margin-bottom:16px}
-.bid{border:1px solid #e3dce6;border-left:5px solid var(--pink);border-radius:8px;padding:16px 18px;margin-bottom:16px}
-.bid .ag{font:600 12px var(--body);letter-spacing:.06em;text-transform:uppercase;color:#7a6a80}
-.bid h3{font-family:var(--head);font-size:18px;color:var(--plum-dark);margin:6px 0 8px}
-.bid dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px}
-.bid dt{color:#7a6a80}.bid dd{font-weight:600}
-.bid p{font-size:14px;line-height:1.55;margin-top:10px;color:#333}
-.bid .our{background:#f4eff6;border-radius:6px;padding:9px 12px;color:var(--plum-dark)}
-.bid .go{background:#fff4fa;border:1.5px dashed var(--pink);border-radius:6px;padding:12px 14px;color:#3a1730}
-.bid .go b{color:var(--pink-dark)}
-.bid a{color:var(--pink);font-weight:600;text-decoration:underline;font-size:14px;display:inline-block;margin-top:10px}
-.redact{display:inline-block;background:#2a2c2a;color:#2a2c2a;border-radius:3px;padding:0 4px;font-size:12px;user-select:none}
-.mail-foot{font-size:13px;color:#666;padding:6px 26px 22px}
-.sample .cta-row{text-align:center;margin-top:34px}
-/* about */
-.about{padding:90px 0}
-.about-grid{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center;max-width:900px;margin:0 auto}
-.avatar{width:150px;height:150px;border-radius:50%;background:var(--plum);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-size:52px;font-weight:600;box-shadow:0 0 0 6px #f3e6f0;object-fit:cover}
-.about h2{font-size:clamp(26px,2.6vw,34px);color:var(--plum)}
-.about p{color:var(--muted);margin-top:12px}
-.about .who{font-family:var(--head);font-weight:600;color:var(--ink);font-size:18px;margin-top:6px}
-.about a{color:var(--plum);font-weight:600;text-decoration:underline}
-@media (max-width:700px){.about-grid{grid-template-columns:1fr;text-align:center;justify-items:center}}
-/* form extras */
-.checks{display:flex;flex-wrap:wrap;gap:10px 20px;font-family:var(--body);font-weight:400;font-size:15px}
-.checks label{display:flex;align-items:center;gap:8px;font-family:var(--body);font-weight:400;font-size:15px}
-.checks input{width:18px;height:18px;padding:0}
-fieldset{border:0;display:grid;gap:8px}
-legend{font-family:var(--head);font-weight:500;font-size:14px;color:var(--ink);margin-bottom:6px}
-.promise{font-size:15px;background:#fff;border-radius:8px;padding:14px 16px;margin-top:22px;border:1px solid var(--line);color:var(--ink)}
-.promise b{color:var(--plum)}
-.eyebrow{display:inline-block;font-family:var(--head);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#ffb3d9;margin-bottom:12px;animation:fadeUp .9s .4s cubic-bezier(.2,.8,.2,1) both}
-
-/* Dec 13 pass 2: photos self-hosted as plain JPG on Cloudinary, also painted as the box background,
-   plain stacking, no entrance animation on phones */
-.card,.tile{background-color:#6d4a74;background-size:cover;background-position:center}
-.card img,.tile img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:auto;transform:none}
-.card::before,.tile::before{z-index:1}
-.card-text,.tile-text{z-index:2}
-.card{isolation:auto}.tile{isolation:auto}
-@media (max-width:1000px){.cards .card{animation:none!important;opacity:1}.card:hover img,.tile:hover img{transform:none}.card,.tile{transition:none}}
-
-/* Dec 13 pass 3: on phones and tablets, photos sit in normal page flow with the caption in a
-   solid panel underneath. No absolute positioning, gradients or blend over the image. */
-@media (max-width:1000px){
-  .card,.tile{aspect-ratio:auto!important;height:auto!important;background:var(--plum-dark)!important;transform:none!important;box-shadow:none}
-  .card img,.tile img{position:static!important;display:block;width:100%;height:auto!important;aspect-ratio:3/2;object-fit:cover;transform:none!important;opacity:1!important;filter:none!important}
-  .card::before,.card::after,.tile::before,.tile::after{content:none!important;display:none!important}
-  .card-text,.tile-text{position:static!important;padding:16px 18px 18px;background:var(--plum-dark);color:#fff}
-  .tile p{max-height:none!important;opacity:.92!important}
-  .tiles{gap:14px;padding:0 24px}
-  .tile{border-radius:var(--radius);overflow:hidden}
-}
-</style>
+<title>ListingContent Co | Websites and Google profiles for local businesses</title>
+<meta name="description" content="We build your one-page website and fix your Google Business Profile, then keep both up to date. See your website before you pay. Based in the Piedmont Triad, NC.">
+<link rel="canonical" href="https://listingcontentco.com/">
+<meta property="og:title" content="ListingContent Co | Websites and Google profiles for local businesses">
+<meta property="og:description" content="We build your one-page website and fix your Google Business Profile, then keep both up to date. See your website before you pay. Based in the Piedmont Triad, NC.">
+<meta property="og:image" content="https://listingcontentco.com/assets/share.png">
+<meta property="og:url" content="https://listingcontentco.com/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
 </head>
 <body>
+<header><div class="wrap nav">
+  <a class="logo" href="/"><i aria-hidden="true"></i>ListingContent Co</a>
+  <a class="l" href="/#website">Websites</a><a class="l" href="/#google">Google profiles</a><a class="l" href="/#work">Samples</a>
+  <a class="l ph" href="tel:+13367776075">(336) 777-6075</a>
+  <a class="btn" href="/#contact" data-want="A free website preview">Free preview</a>
+</div></header>
+<section class="hero"><div class="wrap"><div class="hero-copy">
+  <h1>Your customers are Googling you. What do they find?</h1>
+  <p class="sub">We build your website and fix your Google profile for you. It's done, hosted and kept up to date, so people who look you up get the right details and can call you.</p>
+  <div class="cta"><a class="btn" href="tel:+13367776075">Call (336) 777-6075</a><a class="plain" href="/#work">See a sample site</a></div>
+</div></div></section>
 
-<header class="nav">
-  <div class="wrap nav-box">
-    <a class="logo" href="#top"><span class="logo-mark" aria-hidden="true"></span><span>ListingContent Co<small>Government bid finder</small></span></a>
-    <ul class="nav-links">
-      <li><a href="#how">How it works</a></li>
-      <li><a href="#plans">Plans</a></li>
-      <li><a href="#questions">Questions</a></li>
-      <li><a class="btn btn-plum" href="#contact">Free sample report</a></li>
-    </ul>
+<section class="facts"><div class="wrap"><dl>
+  <div><dt>1 page</dt><dd>Your whole business, built to load fast on a phone</dd></div>
+  <div><dt>$199</dt><dd>One-time setup for your website, then $49 a month</dd></div>
+  <div><dt>0</dt><dd>Things you have to build or figure out yourself</dd></div>
+  <div><dt>NC-based</dt><dd>You deal with Byron, not a call center</dd></div>
+</dl></div></section>
+
+<main>
+<section class="offers"><div class="wrap">
+  <article class="offer" id="website">
+    <div class="price">
+      <h2>Website Sprint</h2>
+      <p class="big"><b>$199</b>setup, then $49 a month</p>
+      <dl class="day1"><div><dt>Setup, one time</dt><dd>$199</dd></div><div><dt>Your first month</dt><dd>$49</dd></div><div class="tot"><dt>First payment</dt><dd>$248</dd></div></dl>
+      <p class="note">Nothing to pay until you've seen your site. No contract. Cancel anytime.</p>
+      <a class="btn" href="/#contact" data-want="A free website preview">Build my free preview</a>
+      <a class="plain" href="https://buy.stripe.com/eVqaEY0kX1dw8KP4RnfrW0c">Seen it and like it? Pay and go live</a>
+    </div>
+    <div>
+      <h2>No website? We'll build it first. You decide after you see it.</h2>
+      <p class="lead">Plenty of small shops have a Facebook page or a Google listing and no website. So we do it backwards. We build your finished one-page website, send you the link, and you only pay if you like what you see.</p>
+      <h3>What's included</h3>
+      <ul class="list">
+        <li>A finished one-page website with your services, hours, photos and reviews</li>
+        <li>A tap-to-call button that rings your shop, since most people will be on a phone</li>
+        <li>Your own domain name (yourbusiness.com), registered to you</li>
+        <li>Hosting, security and keeping the site up</li>
+        <li>Up to about an hour a month of small changes, like new hours, prices or photos. Bigger jobs get a quote first.</li>
+        <li>The same phone number and details on your site and your Google listing</li>
+      </ul>
+    </div>
+  </article>
+  <article class="offer" id="google">
+    <div class="price">
+      <h2>Google Profile Rebuild</h2>
+      <p class="big"><b>$297</b>one-time rebuild, then $147 a month</p>
+      <dl class="day1"><div><dt>Rebuild, one time</dt><dd>$297</dd></div><div><dt>Your first month</dt><dd>$147</dd></div><div class="tot"><dt>First payment</dt><dd>$444</dd></div></dl>
+      <p class="note">You stay the owner of your profile. No contract. Cancel anytime.</p>
+      <a class="btn" href="/#contact" data-want="A free Google profile check">Check my profile free</a>
+      <a class="plain" href="https://buy.stripe.com/9B67sMgjVaO65yD4RnfrW0d">Had your check? Pay and start the rebuild</a>
+    </div>
+    <div>
+      <h2>Your Google profile is your front door. We rebuild it and keep it swept.</h2>
+      <p class="lead">When someone nearby searches for your trade, they often see your Google profile before your website. If the hours are wrong, the photos are old and the reviews sit unanswered, the call can go to the next name down.</p>
+      <h3>The rebuild</h3>
+      <ul class="list">
+        <li>Correct categories and services, so Google and customers know what you do</li>
+        <li>Hours fixed, including holidays, so you don't show as closed when you're open</li>
+        <li>Your photos added and organized</li>
+        <li>Services and descriptions written out in plain English</li>
+        <li>A reply written for every old review, posted once you OK it</li>
+      </ul>
+      <h3>Every month</h3>
+      <ul class="list">
+        <li>New posts and photos added</li>
+        <li>A reply written for every new review, posted once you OK it</li>
+        <li>Your name, address and phone checked on the main listing sites</li>
+        <li>A short report on how many people found you, called you or asked for directions</li>
+      </ul>
+      <p class="fine">Google provides Business Profiles at no cost, and our price is for the work. Nobody can promise you a spot on Google, and we don't. <a href="https://support.google.com/business/answer/7163406?hl=en">Google's advice on working with a company like ours</a>.</p>
+    </div>
+  </article>
+</div></section>
+
+<section class="work" id="work"><div class="wrap">
+  <h2>Don't take our word for it. Look at the work.</h2>
+  <p class="intro">You won't find customer quotes here, because we only post real ones. Here's a sample of each job instead. Both use Dunmarrow Concrete, a business we made up.</p>
+  <div class="samples">
+    <div class="phonecol"><div class="phone"><div class="screen" tabindex="0" role="group" aria-label="The sample website on a phone. Scroll to see all of it."><img src="/assets/sample-phone.jpg" alt="The sample website for Dunmarrow Concrete on a phone" width="780" height="7852" loading="lazy"></div></div>
+      <a class="btn" href="/sample">Open the sample website</a><p>A working one-page site for a made-up business. Yours would have your name, photos and reviews.</p></div>
+    <div>
+      <h3>Sample profile, before and after</h3>
+      <p>A made-up example of what a rebuild changes, and why it matters.</p>
+      <table>
+        <thead><tr><td style="background:var(--navy)"></td><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Category</th><td>Contractor</td><td>Concrete contractor, so the trade is clear</td></tr>
+          <tr><th scope="row">Hours</th><td>None listed</td><td>Monday to Friday 7 to 5, Saturday 8 to noon, holidays set</td></tr>
+          <tr><th scope="row">Services</th><td>None</td><td>Driveways, walkways, patios, slabs and repairs, each with a plain description</td></tr>
+          <tr><th scope="row">Photos</th><td>One, blurry</td><td>Clear photos of finished jobs, sorted by type</td></tr>
+          <tr><th scope="row">Reviews</th><td>Four with no reply</td><td>Four replies, each OK'd by the owner</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
-</header>
+</div></section>
 
-<main id="top">
-  <section class="hero">
-    <video autoplay muted loop playsinline preload="auto" poster="/assets/site/hero-aerial-site.jpg">
-      <source src="/assets/site/hero-aerial-site.mp4" type="video/mp4">
-    </video>
-    <div class="wrap hero-inner">
-      <div class="hero-title">
-        <span class="eyebrow">Government bid finder for NC and SC contractors</span>
-        <h1>Government bid listings, read for you</h1>
-        <p>Every week we check the North Carolina and South Carolina state bid sites and local city and county boards, and send small contractors the bids that fit their trade, in plain English.</p>
-      </div>
-      <a class="btn btn-pink" href="#contact">Get a free sample report <span class="arr">&rarr;</span></a>
-    </div>
-  </section>
+<section class="how" id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><h3>We build it</h3><p>For a website, we build your finished page and send you the link. For a Google profile, we check yours and show you exactly what's wrong. You see that before you pay for anything.</p></li>
+    <li><h3>You approve it</h3><p>Look it over, ask for changes, and say yes or no. Nothing goes live under your name until you approve it. If it's a no, you owe nothing for the website preview.</p></li>
+    <li><h3>We keep it running</h3><p>Hosting, updates, review replies and a current profile, handled every month while you run your business.</p></li>
+  </ol>
+</div></section>
 
-  <div class="wrap">
-    <div class="cards">
-      <a class="card" style="background-image:url('/assets/site/card-1-city-hall.jpg')" href="#how">
-        <img src="/assets/site/card-1-city-hall.jpg" width="900" height="600" loading="eager" alt="City hall building with a dome">
-        <div class="card-text"><h3>City and county bids</h3><p>Cities, towns and counties across North and South Carolina</p></div>
-      </a>
-      <a class="card" style="background-image:url('/assets/site/card-2-street-job.jpg')" href="#how">
-        <img src="/assets/site/card-2-street-job.jpg" width="900" height="600" loading="eager" alt="Worker on a city street job">
-        <div class="card-text"><h3>Schools and colleges</h3><p>School systems, community colleges and universities</p></div>
-      </a>
-      <a class="card" style="background-image:url('/assets/site/card-3-crew.jpg')" href="#how">
-        <img src="/assets/site/card-3-crew.jpg" width="900" height="600" loading="eager" alt="Crew working together on a public works job">
-        <div class="card-text"><h3>One weekly email</h3><p>Every open bid that fits your trade, in one list</p></div>
-      </a>
-      <a class="card" style="background-image:url('/assets/site/card-4-job-site.jpg')" href="#plans">
-        <img src="/assets/site/card-4-job-site.jpg" width="900" height="600" loading="eager" alt="Construction crew standing on a large job site">
-        <div class="card-text"><h3>Add a local board</h3><p>On Pro and Done-with-you, ask us to add a city or county board near you</p></div>
-      </a>
-    </div>
+<section class="bids" id="bids"><div class="wrap">
+  <div><h2>Here from one of our bid emails? That service is still here.</h2><p>We still read the North and South Carolina bid sites every week and send small contractors the bids that fit their trade, in plain English: what the job is, when it's due and what it takes to bid. See one real report before you pay for anything.</p></div>
+  <a class="btn" href="/#contact" data-want="A free sample bid report">Get a free sample report</a>
+</div></section>
 
-    <section class="intro">
-      <div class="facts">
-        <div class="fact reveal"><b>100s</b><span>open NC and SC bids read every week</span></div>
-        <div class="fact reveal"><b>NC + SC</b><span>both state bid sites, plus local boards</span></div>
-        <div class="fact reveal"><b>1</b><span>short list of the bids worth your time</span></div>
-        <div class="fact reveal"><b>0</b><span>logins or bid portals to dig through</span></div>
-      </div>
-      <div class="reveal">
-        <h2>The bids that fit your trade, without the digging.</h2>
-        <p>We find government bid listings that fit small contractors and send them a plain-English summary of each one.</p>
-        <p>Bid websites hand you hundreds of results and a login. <strong>We hand you the ones worth your time, and we read the fine print first.</strong></p>
-        <p>Each summary covers what the job is, when it's due and what it takes to bid, like a pre-bid meeting, insurance or a bond, so you can <strong>spend your time on the work instead of the search.</strong></p>
-      </div>
-    </section>
+<section class="about" id="about"><div class="wrap">
+  <div class="bt" aria-hidden="true">BT</div>
+  <div>
+    <h2>Who runs ListingContent Co</h2>
+    <p class="who">Byron Thomas, founder, Piedmont Triad, North Carolina</p>
+    <p>I started ListingContent Co after watching good local businesses lose customers to worse ones with better Google listings. The work isn't complicated. It's tedious, and owners are busy running the actual business. So we do the tedious part.</p>
+    <p>Before this I spent years in sales, insurance and IT support, and I studied at UNC Chapel Hill. I'm based in the Triad, and I answer every email myself.</p>
+    <p>Questions before you decide? Call or text <a href="tel:+13367776075">(336) 777-6075</a> or email me. If I can't pick up, leave a voicemail and I'll call you back.</p>
+  </div>
+</div></section>
+
+<section class="contact" id="contact"><div class="wrap">
+  <div><h2>Talk to a person</h2><p><a class="tel" href="tel:+13367776075">(336) 777-6075</a></p><p>Call, text or email. We answer within 1 business day.</p></div>
+  <div class="reach">
+    <h3 id="reach-h">Email us what you'd like</h3>
+    <p>Tell us your business name, your trade and your town. If you have a website or a Google profile now, add the link.</p>
+    <p><a class="btn" id="mail" href="mailto:byron@listingcontentco.com?subject=Question%20for%20ListingContent%20Co">Email byron@listingcontentco.com</a></p>
+    <p>Rather text? <a href="sms:+13367776075">Text (336) 777-6075</a></p>
   </div>
 
-  <section class="how" id="how">
-    <h2 class="section-title reveal">How it works</h2>
-    <div class="tiles">
-      <div class="tile" style="background-image:url('/assets/site/tile-1-hard-hats.jpg')" tabindex="0">
-        <img src="/assets/site/tile-1-hard-hats.jpg" width="1200" height="900" loading="eager" alt="Two contractors in hard hats pointing at a job site">
-        <div class="tile-text"><span class="num">1</span><h3>Tell us your trade and area</h3><p>Two minutes on a short form.</p></div>
-      </div>
-      <div class="tile" style="background-image:url('/assets/site/tile-2-plans.jpg')" tabindex="0">
-        <img src="/assets/site/tile-2-plans.jpg" width="1200" height="900" loading="eager" alt="Person reading through building plans">
-        <div class="tile-text"><span class="num">2</span><h3>We read the bid listings</h3><p>The North and South Carolina state bid sites and local boards, checked every week.</p></div>
-      </div>
-      <div class="tile" style="background-image:url('/assets/site/tile-3-desk.jpg')" tabindex="0">
-        <img src="/assets/site/tile-3-desk.jpg" width="1200" height="900" loading="eager" alt="Desk with a laptop, plans and tools">
-        <div class="tile-text"><span class="num">3</span><h3>You get a short list</h3><p>What the job is, when it's due and what it takes to bid.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="coverage" id="coverage">
-    <div class="wrap cov-grid">
-      <div class="reveal">
-        <h2 class="section-title" style="text-align:left">What we check every week</h2>
-        <div class="cov-list">
-          <div><h3>North Carolina state bid site (eVP)</h3><p>Every open bid posted there. Cities, counties, school systems, community colleges, UNC campuses and state agencies all post on it, from Wake County Schools and the City of Raleigh to NCDOT.</p></div>
-          <div><h3>South Carolina state bid site (SCBO)</h3><p>State agencies, school districts, counties and towns, such as Greenville County Schools, Charleston County Schools and York County.</p></div>
-          <div><h3>Local boards in the Piedmont Triad</h3><p>City of Winston-Salem and Forsyth County, City of High Point, City of Burlington, Davidson County and the Village of Clemmons.</p></div>
-          <div><h3>Federal bids (SAM.gov)</h3><p>Federal notices where the work is in North or South Carolina.</p></div>
-        </div>
-      </div>
-      <div class="counts reveal">
-        <h3>Open bids we found, by trade</h3>
-        <p class="sub">North and South Carolina, from our report run on December 12, 2026</p>
-        <table>
-          <tr><td>Cleaning and janitorial</td><td>9</td></tr>
-          <tr><td>Mowing and grounds</td><td>17</td></tr>
-          <tr><td>Painting</td><td>6</td></tr>
-          <tr><td>Roofing</td><td>6</td></tr>
-          <tr><td>Fencing</td><td>2</td></tr>
-          <tr><td>Flooring</td><td>4</td></tr>
-          <tr><td>HVAC</td><td>25+</td></tr>
-          <tr><td>General repairs</td><td>25+</td></tr>
-        </table>
-        <p class="fine">One week's count, not an average. Counts change every week. Each report lists up to 25 bids, soonest closing first.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="plans" id="plans">
-    <div class="wrap">
-      <h2 class="section-title reveal">Plans</h2>
-      <div class="plan-track reveal">
-        <article class="plan">
-          <span class="tag">Starter</span>
-          <div class="price"><b>$99</b><span>/month</span></div>
-          <h3>One trade, weekly list</h3>
-          <ul class="plan-list"><li>1 trade</li><li>Weekly email of open government bids in North Carolina, South Carolina or both</li><li>A short summary of each bid: what it is, when it's due and what it takes to bid</li><li>Covers the boards listed under "What we check" (adding a local board is on Pro)</li></ul>
-          <a class="btn btn-pink" href="https://buy.stripe.com/6oU28s7Np4pIaSX83zfrW09">Choose Starter <span class="arr">&rarr;</span></a>
-        </article>
-        <article class="plan plan-feat">
-          <span class="ribbon">Recommended</span>
-          <span class="tag">Pro</span>
-          <div class="price"><b>$199</b><span>/month</span></div>
-          <h3>More trades, plus a go/no-go note</h3>
-          <ul class="plan-list"><li>Up to 3 trades</li><li>Everything in Starter</li><li>A go/no-go note on every bid, written by a person</li><li>Ask us to add a city or county bid board near you that we don't check yet</li></ul>
-          <a class="btn btn-pink" href="https://buy.stripe.com/28E14o0kX2hAaSX4RnfrW0a">Choose Pro <span class="arr">&rarr;</span></a>
-        </article>
-        <article class="plan">
-          <span class="tag">Done-with-you</span>
-          <div class="price"><b>$349</b><span>/month</span></div>
-          <h3>Everything in Pro, plus hands-on help</h3>
-          <ul class="plan-list"><li>Everything in Pro</li><li>Help registering with each buyer's bid site</li><li>A checklist for every bid packet you go after</li><li>Answers to your bid questions by email or phone</li></ul>
-          <a class="btn btn-pink" href="https://buy.stripe.com/6oU5kE5Fh5tMaSX0B7frW0b">Choose Done-with-you <span class="arr">&rarr;</span></a>
-        </article>
-      </div>
-      <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="assure reveal">
-        <div><b>No contract</b><p>Plans renew monthly. Cancel anytime and you won't be charged again.</p></div>
-        <div><b>Cancel in a few clicks</b><p>Use your <a href="https://billing.stripe.com/p/login/28E9AUffR3lE2mr6ZvfrW00">billing page</a> or email <a href="mailto:byron@listingcontentco.com">byron@listingcontentco.com</a>.</p></div>
-        <div><b>7-day full refund</b><p>Not for you? Email us within 7 days of your first payment for a full refund. After that, a month that has already received its first report isn't refunded. <a href="/refunds.html">Refund policy</a></p></div>
-      </div>
-      <p class="plan-note reveal">Secure checkout by Stripe. <a href="#contact">Not sure yet? Get a free sample report first.</a></p>
-    </div>
-  </section>
-
-
-  <section class="after" id="after-you-pay">
-    <div class="wrap">
-      <h2 class="section-title reveal">What happens after you pay</h2>
-      <ol class="reveal">
-        <li><b>Receipt</b>Stripe emails you a receipt right away.</li>
-        <li><b>Short setup form</b>The page after checkout asks for your trade, area and travel radius. It takes two minutes.</li>
-        <li><b>We confirm</b>We email you within 1 business day to confirm your trades and the boards we'll check.</li>
-        <li><b>Monday reports</b>Your first report arrives the Monday morning after we confirm, then every Monday.</li>
-      </ol>
-      <p class="plan-note reveal">Change your card, see invoices or cancel anytime on your <a href="https://billing.stripe.com/p/login/28E9AUffR3lE2mr6ZvfrW00">billing page</a>.</p>
-    </div>
-  </section>
-
-  <section class="faq" id="questions">
-    <div class="wrap">
-      <h2 class="section-title reveal">Questions</h2>
-      <div class="faq-list reveal">
-        <details open>
-          <summary>Are you the government?</summary>
-          <p>No. We're an independent service. Always check the official posting and any updates before you bid.</p>
-        </details>
-        <details>
-          <summary>What trades do you cover?</summary>
-          <p>Cleaning, mowing and grounds, painting, roofing, fencing, flooring, HVAC and general repairs. Ask about others.</p>
-        </details>
-        <details>
-          <summary>What if there are no bids for me that week?</summary>
-          <p>We still email you that week, so you know we looked and nothing fit.</p>
-        </details>
-        <details>
-          <summary>Can I ask you to add a bid board near me?</summary>
-          <p>Yes, on Pro and Done-with-you. Starter covers the boards listed under "What we check," which already include both state bid sites.</p>
-        </details>
-        <details>
-          <summary>What if it's not for me?</summary>
-          <p>Email us within 7 days of your first payment and we'll refund it in full. After that, you can cancel anytime and won't be charged again.</p>
-        </details>
-        <details>
-          <summary>How do I cancel?</summary>
-          <p>Cancel anytime on your <a href="https://billing.stripe.com/p/login/28E9AUffR3lE2mr6ZvfrW00" style="color:var(--plum);font-weight:600;text-decoration:underline">billing page</a> or by email. Your plan runs to the end of the month you paid for and you won't be charged again.</p>
-        </details>
-        <details>
-          <summary>Can I ask a question before I decide?</summary>
-          <p>Of course. Send your question through the form and we'll get back to you the way you pick.</p>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <section class="sample" id="sample">
-    <div class="wrap">
-      <h2 class="reveal">See what a bid report looks like</h2>
-      <p class="lede reveal">Three bids from a real report our system built for mowing in North Carolina only, run on December 12, 2026. That report found 14 bids; the 17 in the table above counts North and South Carolina together. Buyer contact names, phone numbers and emails are removed here. Your report comes the same way, with the official posting for every bid.</p>
-      <div class="mail reveal">
-        <div class="mail-head"><b>ListingContent Co</b><span>Your bid list &middot; mowing &middot; December 12, 2026</span></div>
-        <div class="mail-body">
-          <p>Hi there,<br>We found <b>14 open bids in North Carolina</b> that fit mowing. They're sorted by closing date, soonest first. Here are 3 of them.</p>
-          <div class="bid">
-            <div class="ag">Asheville City Schools &middot; 148-MAINT-059</div>
-            <h3>Lawn Mowing and Grounds Maintenance</h3>
-            <dl><dt>Closes</dt><dd>12/18/2026 10:00 AM</dd></dl>
-            <p><b>What it is:</b> Lawn mowing and grounds maintenance at Asheville High School and Isaac Dickson Elementary.</p>
-            <p class="our"><b>Our note:</b> Tight timeline: closes in 6 days.</p>
-            <a href="https://evp.nc.gov/solicitations/" rel="noopener" target="_blank">Find it on the NC eVP bid site: search 148-MAINT-059 &rarr;</a>
-          </div>
-          <div class="bid">
-            <div class="ag">City of Greenville &middot; 311-26-27-12</div>
-            <h3>City Park Mowing 2027</h3>
-            <dl><dt>Closes</dt><dd>1/4/2027 9:00 AM</dd></dl>
-            <p><b>What it is:</b> The City of Greenville, North Carolina is accepting bids for the City Park Mowing 2027 project. A mandatory pre-bid meeting is scheduled for Monday, December 21, 2026, at 9:00 am at the Facilities Maintenance Conference Room, 101 Hooker Road, Greenville. Questions about the bid package go to the purchasing manager (<span class="redact" title="Removed for this sample">removed</span>) and questions about the specifications go to the parks superintendent (<span class="redact" title="Removed for this sample">removed</span>).</p>
-            <p class="our"><b>Our note:</b> 23 days to put a bid together.</p>
-            <a href="https://evp.nc.gov/solicitations/" rel="noopener" target="_blank">Find it on the NC eVP bid site: search 311-26-27-12 &rarr;</a>
-          </div>
-          <div class="bid">
-            <div class="ag">Winston-Salem / Forsyth County &middot; RFP27138</div>
-            <h3>Belews Lake Park Mowing Services</h3>
-            <dl><dt>Closes</dt><dd>1/13/2027 12:00 PM</dd><dt>Pre-bid meeting</dt><dd>December 18, 2026, 10:00 AM</dd></dl>
-            <p><b>What it is:</b> Forsyth County is seeking mowing services, and select other landscaping services, for Belews Lake Park. It is Forsyth County's intent to award the entire contract to a single vendor. The proposed term will be for one (1) year, with a term of March 1, 2027 - February 29, 2028.</p>
-            <p><b>How to get the bid packet:</b> Email the county's buyer (<span class="redact" title="Removed for this sample">removed</span>) and give your company's legal name, city and state, office phone, and a primary contact name and email.</p>
-            <p class="our"><b>Our note:</b> 32 days to put a bid together. There's a pre-bid meeting. Going is the best way to see the job and meet the buyer.</p>
-            <p class="go"><b>Pro plan go/no-go note (example written for this sample):</b> Go, if you run a mowing crew that can cover a whole park every week from March 2027 through February 2028. The county plans to give the full contract to one company, so you can't bid on part of it. Ask for the packet this week, go to the pre-bid meeting on December 18 at 10 AM, and check the packet's insurance and bond rules before you price it. Skip it if you can't commit a crew for the full year.</p>
-            <a href="https://www.cityofws.org/bids.aspx?bidID=1399" rel="noopener" target="_blank">Open the official posting &rarr;</a>
-          </div>
-        </div>
-        <p class="mail-foot">Summaries are for convenience. Always check the official posting and its addenda before you bid. Questions? Just reply to this email.</p>
-      </div>
-      <div class="cta-row reveal"><a class="btn btn-pink" href="#contact">Get a free sample for your trade <span class="arr">&rarr;</span></a></div>
-    </div>
-  </section>
-
-  <section class="about" id="about">
-    <div class="wrap about-grid reveal">
-      <div class="avatar" aria-hidden="true">BT</div>
-      <div>
-        <h2>Who runs ListingContent Co</h2>
-        <p class="who">Byron Thomas, founder &middot; Piedmont Triad, North Carolina</p>
-        <p>I built ListingContent Co because government bid sites are hard to work through: hundreds of listings, separate logins and pages of fine print. Small contractors shouldn't have to dig through all of that to find the few jobs that fit.</p>
-        <p>Before this I spent years in sales, insurance and IT support, and I studied at UNC Chapel Hill. I'm based in the Triad, and I answer every email myself.</p>
-        <p>Questions before you sign up? Call or text <a href="tel:+13367776075">(336) 777-6075</a>, email <a href="mailto:byron@listingcontentco.com">byron@listingcontentco.com</a> or use the form below. If I can't pick up, leave a voicemail and I'll call you back.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Proof section: kept hidden until Byron gives real results. Do not add made-up numbers or quotes. -->
-  <section class="proof" id="results" hidden>
-    <div class="wrap">
-      <h2 class="section-title">What contractors say</h2>
-      <!-- testimonials and results go here -->
-    </div>
-  </section>
-
-  <section class="contact" id="contact">
-    <div class="wrap contact-grid">
-      <div class="contact-copy reveal">
-        <h2>Get in touch</h2>
-        <p>Tell us about your company and the work you want, and we'll send a free sample report built for your trade and area.</p>
-        <p class="promise"><b>Free sample within 1 business day.</b> Paid reports go out by email every Monday morning.</p>
-        <p class="note">Summaries are for convenience. Always check the official posting and its addenda before you bid.</p>
-      </div>
-      <form class="reveal" id="contact-form" action="/api/contact" method="post" novalidate>
-        <label>Your name<input type="text" name="name" autocomplete="name" required></label>
-        <label>Email<input type="email" name="email" autocomplete="email" inputmode="email" required></label>
-        <div class="form-row">
-          <label><span>Phone <span class="opt">(optional)</span></span><input type="tel" name="phone" autocomplete="tel" inputmode="tel"></label>
-          <label>Best way to reach you<select name="contact_by"><option>Email</option><option>Phone call</option><option>Text</option></select></label>
-        </div>
-        <label>Company name<input type="text" name="company" autocomplete="organization"></label>
-        <div class="form-row">
-          <label>Main trade<select name="trade"><option value="">Pick one</option><option>Cleaning and janitorial</option><option>Mowing and grounds</option><option>Painting</option><option>Roofing</option><option>Fencing</option><option>Flooring</option><option>HVAC</option><option>General repairs</option><option>Plumbing</option><option>Electrical</option><option>Other</option></select></label>
-          <label>Typical job size<select name="job_size"><option value="">Pick one</option><option>Under $25,000</option><option>$25,000 to $100,000</option><option>$100,000 to $500,000</option><option>Over $500,000</option><option>Not sure</option></select></label>
-        </div>
-        <div class="form-row">
-          <label>City or county you work from<input type="text" name="area" placeholder="e.g. Greensboro, Guilford County"></label>
-          <label>How far will you travel?<select name="radius"><option value="">Pick one</option><option>Up to 25 miles</option><option>Up to 50 miles</option><option>Up to 100 miles</option><option>Anywhere in my state</option><option>Anywhere in NC and SC</option></select></label>
-        </div>
-        <fieldset><legend>Check all that apply</legend><div class="checks">
-          <label><input type="checkbox" name="has_license" value="yes">State contractor license</label>
-          <label><input type="checkbox" name="has_insurance" value="yes">Liability insurance</label>
-          <label><input type="checkbox" name="has_bonding" value="yes">Bonding</label>
-        </div></fieldset>
-        <label>What are you interested in?<select name="plan" id="plan-select"><option>Free sample report</option><option value="Starter">Starter plan ($99/month)</option><option value="Pro">Pro plan ($199/month)</option><option value="Done-with-you">Done-with-you plan ($349/month)</option><option>Just a question</option></select></label>
-        <label><span>Anything else <span class="opt">(optional)</span></span><textarea name="message" placeholder="Other trades, places you want covered, or a question"></textarea></label>
-        <label class="hp" aria-hidden="true">Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
-        <input type="hidden" name="page" value="homepage">
-        <button class="btn btn-pink" type="submit">Send <span class="arr">&rarr;</span></button>
-        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-        <p class="form-alt">Or email us at <a href="mailto:byron@listingcontentco.com">byron@listingcontentco.com</a></p>
-      </form>
-    </div>
-  </section>
+</div></section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <nav class="foot-top">
-      <a href="#how">How it works</a>
-      <a href="#plans">Plans</a>
-      <a href="#questions">Questions</a>
-      <a href="#contact">Contact</a>
-    </nav>
-    <div class="foot-bottom">
-      <span>&copy; 2026 ListingContent Co</span>
-      <nav class="foot-legal"><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/refunds.html">Refunds</a></nav>
-    </div>
-  </div>
-</footer>
-
-<script>
-(function(){
-  var f=document.getElementById('contact-form'), st=document.getElementById('form-status'), sel=document.getElementById('plan-select');
-  document.querySelectorAll('a[data-plan]').forEach(function(a){
-    a.addEventListener('click',function(){ sel.value=a.getAttribute('data-plan'); });
-  });
-  function done(name){
-    var d=document.createElement('div'); d.className='form-done'; d.setAttribute('role','status');
-    d.innerHTML='<h3>Thanks'+(name?', '+name.replace(/[<>&"]/g,''):'')+'. We got your message.</h3><p>We\'ll get back to you the way you asked. If you don\'t hear from us, email <a href="mailto:byron@listingcontentco.com">byron@listingcontentco.com</a>.</p>';
-    f.replaceWith(d);
-  }
-  var q=new URLSearchParams(location.search);
-  if(q.get('sent')==='1'){ done(''); }
-  else if(q.get('sent')==='0'){ st.className='form-status err'; st.textContent='That didn\'t go through. Please try again or email us.'; }
-  f.addEventListener('submit',function(e){
-    e.preventDefault();
-    st.className='form-status'; st.textContent='';
-    var name=f.name.value.trim(), email=f.email.value.trim(), bad=false;
-    [f.name,f.email].forEach(function(i){i.classList.remove('bad');});
-    if(!name){f.name.classList.add('bad');bad=true;}
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){f.email.classList.add('bad');bad=true;}
-    if(bad){ st.className='form-status err'; st.textContent='Please add your name and a valid email.'; return; }
-    var btn=f.querySelector('button'); btn.disabled=true; btn.firstChild.nodeValue='Sending ';
-    fetch(f.action,{method:'POST',headers:{'Accept':'application/json'},body:new FormData(f)})
-      .then(function(r){return r.json().then(function(j){return {ok:r.ok&&j.ok,j:j};});})
-      .then(function(res){
-        if(res.ok){ done(name); }
-        else { throw new Error(res.j&&res.j.error); }
-      })
-      .catch(function(err){
-        btn.disabled=false; btn.firstChild.nodeValue='Send ';
-        st.className='form-status err'; st.textContent=(err&&err.message)||'That didn\'t go through. Please try again or email us.';
-      });
-  });
-})();
-</script>
+<footer><div class="wrap"><p><strong>ListingContent Co</strong></p><p>5164 Reidsville Rd, Walkertown, NC 27051</p><p>(336) 777-6075</p><p>Websites and Google profiles for local businesses, done for you.</p><nav aria-label="Footer"><a href="/contact">Contact</a><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refunds">Refunds</a></nav></div></footer>
+<script src="/site.js"></script>
 </body>
 </html>

@@ -383,28 +383,28 @@ async function buildReport(c, boards, now) {
   const fmtCloses = (s) => s ? s.replace(/\s+/g, " ") : "See posting";
   const card = (b, i) => `
 <tr><td style="padding:0 0 18px 0">
- <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e3dce6;border-left:5px solid #DA0074;border-radius:8px">
+ <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #d5dae1;border-top:5px solid #12305C">
   <tr><td style="padding:16px 18px">
-   <div style="font:600 12px Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#7a6a80">${esc(b.agency)}${b.number ? " &middot; " + esc(b.number) : ""}</div>
-   <div style="font:700 18px Arial,sans-serif;color:#3F1F46;margin:6px 0 10px">${i + 1}. ${esc(b.title)}</div>
+   <div style="font:600 12px Arial,sans-serif;color:#4b5563">${esc(b.agency)}${b.number ? " &middot; " + esc(b.number) : ""}</div>
+   <div style="font:700 18px Arial,sans-serif;color:#12305C;margin:6px 0 10px">${i + 1}. ${esc(b.title)}</div>
    <table role="presentation" cellpadding="0" cellspacing="0" style="font:14px Arial,sans-serif;color:#222">
-    <tr><td style="padding:2px 12px 2px 0;color:#7a6a80;white-space:nowrap">Closes</td><td style="padding:2px 0"><b>${esc(fmtCloses(b.closes))}</b></td></tr>
-    ${b.prebid ? `<tr><td style="padding:2px 12px 2px 0;color:#7a6a80;white-space:nowrap">Pre-bid meeting</td><td style="padding:2px 0">${esc(b.prebid)}</td></tr>` : ""}
+    <tr><td style="padding:2px 12px 2px 0;color:#4b5563;white-space:nowrap">Closes</td><td style="padding:2px 0"><b>${esc(fmtCloses(b.closes))}</b></td></tr>
+    ${b.prebid ? `<tr><td style="padding:2px 12px 2px 0;color:#4b5563;white-space:nowrap">Pre-bid meeting</td><td style="padding:2px 0">${esc(b.prebid)}</td></tr>` : ""}
    </table>
    <p style="font:14px/1.55 Arial,sans-serif;color:#333;margin:12px 0 0"><b>What it is:</b> ${esc((b.description || b.summary || "See the posting.").slice(0, 600))}</p>
    ${b.howToGet ? `<p style="font:14px/1.55 Arial,sans-serif;color:#333;margin:8px 0 0"><b>How to get the bid packet:</b> ${esc(b.howToGet.replace(/\n/g, " ").slice(0, 400))}</p>` : ""}
-   ${b.note ? `<p style="font:14px/1.55 Arial,sans-serif;color:#3F1F46;margin:8px 0 0;background:#f6f1f7;padding:8px 10px;border-radius:6px"><b>Our note:</b> ${esc(b.note)}</p>` : ""}
-   <p style="margin:12px 0 0"><a href="${esc(b.url)}" style="font:600 14px Arial,sans-serif;color:#DA0074">Open the official posting &rarr;</a></p>
+   ${b.note ? `<p style="font:14px/1.55 Arial,sans-serif;color:#12305C;margin:8px 0 0;background:#fdf0e8;padding:8px 10px"><b>Our note:</b> ${esc(b.note)}</p>` : ""}
+   <p style="margin:12px 0 0"><a href="${esc(b.url)}" style="font:600 14px Arial,sans-serif;color:#C94A0A">Open the official posting &rarr;</a></p>
   </td></tr>
  </table>
 </td></tr>`;
 
-  const html = `<!doctype html><html><body style="margin:0;background:#f4f1f5">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1f5"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#ffffff;border-radius:10px">
- <tr><td style="background:#3F1F46;border-radius:10px 10px 0 0;padding:22px 24px">
+  const html = `<!doctype html><html><body style="margin:0;background:#f2f4f7">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f4f7"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#ffffff">
+ <tr><td style="background:#12305C;border-bottom:5px solid #F0671F;padding:22px 24px">
   <div style="font:700 20px Arial,sans-serif;color:#ffffff">ListingContent Co</div>
-  <div style="font:13px Arial,sans-serif;color:#e8d8ec;margin-top:4px">Your bid list &middot; ${esc(tradeText)} &middot; week of ${esc(week)}</div>
+  <div style="font:13px Arial,sans-serif;color:#d3dcea;margin-top:4px">Your bid list &middot; ${esc(tradeText)} &middot; week of ${esc(week)}</div>
  </td></tr>
  <tr><td style="padding:22px 24px 6px">
   <p style="font:16px/1.5 Arial,sans-serif;color:#222;margin:0">Hi ${esc(name)},</p>
@@ -414,9 +414,9 @@ async function buildReport(c, boards, now) {
  </td></tr>
  <tr><td style="padding:0 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${bids.map(card).join("")}</table></td></tr>
  <tr><td style="padding:6px 24px 22px">
-  <p style="font:12px/1.5 Arial,sans-serif;color:#7a6a80;margin:0">Boards checked: ${esc(checked.join(", ") || "none")}${failed.length ? `. Couldn't reach: ${esc(failed.join(", "))}.` : "."}</p>
-  <p style="font:12px/1.5 Arial,sans-serif;color:#7a6a80;margin:8px 0 0">Summaries are for convenience. Always check the official posting and its addenda before you bid. Questions? Just reply to this email.</p>
-  <p style="font:12px/1.5 Arial,sans-serif;color:#7a6a80;margin:8px 0 0">ListingContent Co &middot; listingcontentco.com</p>
+  <p style="font:12px/1.5 Arial,sans-serif;color:#4b5563;margin:0">Boards checked: ${esc(checked.join(", ") || "none")}${failed.length ? `. Couldn't reach: ${esc(failed.join(", "))}.` : "."}</p>
+  <p style="font:12px/1.5 Arial,sans-serif;color:#4b5563;margin:8px 0 0">Summaries are for convenience. Always check the official posting and its addenda before you bid. Questions? Just reply to this email.</p>
+  <p style="font:12px/1.5 Arial,sans-serif;color:#4b5563;margin:8px 0 0">ListingContent Co &middot; listingcontentco.com</p>
  </td></tr>
 </table></td></tr></table></body></html>`;
 

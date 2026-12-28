@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample website: Dunmarrow Concrete</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A sample one-page website for a made-up concrete business, built by ListingContent Co to show what a customer gets.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Libre+Franklin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--brick:#8c3221;--dark:#2a2a28;--ink:#242422;--muted:#575650;--stone:#e6e3dc;--line:#cfcbc2;--h:'Zilla Slab',Georgia,serif;--b:'Libre Franklin',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{scroll-behavior:smooth}
+body{font:17px/1.6 var(--b);color:var(--ink);background:#fff;overflow-x:clip}
+img{display:block;width:100%;object-fit:cover}
+a{color:inherit}
+h1,h2,h3{font-family:var(--h);line-height:1.08;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(30px,3.6vw,44px)}
+.w{width:min(1120px,100% - 40px);margin-inline:auto}
+:focus-visible{outline:3px solid #1d6fd6;outline-offset:3px}
+.strip{background:#fff3c9;color:#3a2c00;font-size:15px;line-height:1.4;border-bottom:1px solid #e2cd80}
+.strip .w{padding:9px 0;display:flex;flex-wrap:wrap;gap:2px 18px;align-items:center;justify-content:space-between}
+.strip a{font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+.call{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 24px;background:var(--brick);color:#fff;font:700 17px/1.2 var(--b);border:0;border-radius:2px;cursor:pointer;text-decoration:none}
+.call:hover{background:#6f2518}
+.top .w{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0}
+.name{font:700 25px/1 var(--h);text-decoration:none}
+.top nav{display:flex;gap:26px;align-items:center;font-weight:600;font-size:16px}
+.top nav a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}.top nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.hero{background:var(--stone)}
+.hero .w{display:grid;grid-template-columns:1.05fr 1fr;gap:0 56px;align-items:center}
+.hero .t{padding:72px 0}
+.hero h1{font-size:clamp(38px,5vw,62px)}
+.hero p{margin:18px 0 26px;font-size:19px;max-width:30em}
+.hero img{height:100%;min-height:460px;max-height:560px}
+.hero small{display:block;font-size:15.5px;margin-top:14px;color:var(--muted)}
+section{padding:72px 0}
+.svc{display:grid;grid-template-columns:1fr 1.6fr;gap:30px 64px}
+.svc dl{border-top:3px solid var(--dark)}
+.svc dl div{display:grid;grid-template-columns:200px 1fr;gap:4px 24px;padding:17px 0;border-bottom:1px solid var(--line)}
+.svc dt{font:600 21px/1.25 var(--h)}
+.svc dd{margin:0;color:var(--muted)}
+.jobs{background:var(--dark);color:#fff}
+.jobs .g{display:grid;grid-template-columns:1.6fr 1fr;grid-template-rows:230px 230px;gap:12px;margin-top:28px}
+.jobs img{height:100%}.jobs .g img:first-child{grid-row:1/3}
+.jobs p{margin-top:16px;color:#d8d5cd;font-size:16px}
+.quote ol{list-style:none;padding:0;margin-top:26px;display:grid;grid-template-columns:repeat(3,1fr);gap:36px;counter-reset:q}
+.quote li{counter-increment:q;border-top:3px solid var(--brick);padding-top:14px}
+.quote h3{font-size:23px;margin-bottom:6px}.quote h3::before{content:counter(q) ". "}
+.quote li p{color:var(--muted)}
+.rev{background:var(--stone);padding:52px 0}
+.rev p{max-width:42em;margin-top:12px}
+.info .w{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.info table{width:100%;border-collapse:collapse;margin-top:16px}
+.info th,.info td{text-align:left;padding:11px 0;border-bottom:1px solid var(--line);font-weight:500}.info td{text-align:right}
+.info p{margin-top:12px}
+form{display:grid;gap:14px;margin-top:18px}
+label{display:grid;gap:5px;font-weight:600;font-size:16px}
+input,textarea{font:16px var(--b);padding:12px;border:1.5px solid #85827a;border-radius:2px;min-height:50px;width:100%}
+textarea{min-height:90px}
+form .call{justify-self:start}
+footer{background:var(--dark);color:#fff;padding:32px 0 36px;font-size:16px}
+footer p+p{margin-top:4px}
+.bar{display:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(430px,100% - 32px);background:#fff3c9;color:#3a2c00;border:1px solid #c9ae4d;padding:14px 18px;font-weight:600;font-size:16px;line-height:1.4;z-index:9}
+.toast[hidden]{display:none}
+@media(max-width:820px){
+ .top nav a{display:none}.top .call{min-height:46px;padding:9px 13px;font-size:16px;white-space:nowrap;flex:none}.name{font-size:23px;width:min-content}
+ .hero .w{grid-template-columns:minmax(0,1fr);width:100%}.hero .t{padding:44px 20px 34px}.hero img{min-height:0;height:260px;max-height:none}
+ .svc,.info .w,.quote ol{grid-template-columns:minmax(0,1fr)}.svc dl div{grid-template-columns:minmax(0,1fr)}
+ section{padding:52px 0}.quote ol{gap:26px}
+ .jobs .g{grid-template-columns:1fr 1fr;grid-template-rows:220px 140px;gap:8px}.jobs .g img:first-child{grid-row:1;grid-column:1/3}
+ .bar{display:block;position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:9px 20px}.bar .call{width:100%}
+ .toast{bottom:86px}
+}
+@media(max-width:350px){.name{font-size:20px}.top .w{gap:8px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="strip"><div class="w"><span><b>Sample website.</b> Dunmarrow Concrete is made up. ListingContent Co built this page to show what you'd get.</span><a href="/#website">Get one for your business</a></div></div>
+<div class="top"><div class="w"><a class="name" href="#top">Dunmarrow Concrete</a><nav><a href="#services">Services</a><a href="#work">Our work</a><a href="#hours">Hours</a><button class="call" type="button" data-call>Call (336) 555-0142</button></nav></div></div>
+<div class="hero" id="top"><div class="w">
+  <div class="t"><h1>Driveways, walkways and slabs, poured right the first time</h1><p>We break out the old concrete, prep the ground, pour and finish. You get one price in writing before any work starts.</p><button class="call" type="button" data-call>Call (336) 555-0142</button><small>Serving Forsyth and Guilford counties</small></div>
+  <img src="assets/pour.jpg" alt="Seven workers in hard hats standing on a new concrete slab" width="900" height="600">
+</div></div>
+<section id="services"><div class="w svc"><div><h2>What we pour</h2></div>
+<dl>
+<div><dt>Driveways</dt><dd>New driveways, and tear-out and replacement of cracked ones.</dd></div>
+<div><dt>Walkways and steps</dt><dd>Front walks, side paths and steps with a brushed finish for grip.</dd></div>
+<div><dt>Patios</dt><dd>Plain, brushed or stamped, sloped so water runs away from the house.</dd></div>
+<div><dt>Slabs</dt><dd>Garages, sheds and workshops, at the thickness the job needs.</dd></div>
+<div><dt>Curbs and small repairs</dt><dd>Broken curbs, trip hazards and sunken sections.</dd></div>
+</dl></div></section>
+<section class="jobs" id="work"><div class="w"><h2>Recent work</h2><div class="g"><img src="assets/slab.jpg" alt="Fresh concrete floor seen from above"><img src="assets/crew.jpg" alt="Three workers moving a curb stone"><img src="assets/street.jpg" alt="Crew breaking out old pavement"></div><p>Stock photos for this sample. On your site, these are your own jobs.</p></div></section>
+<section class="quote"><div class="w"><h2>How a job goes</h2><ol>
+<li><h3>We come and look</h3><p>We measure, check the ground and ask how you'll use it.</p></li>
+<li><h3>You get a price</h3><p>One written price that covers tear-out, the pour and cleanup.</p></li>
+<li><h3>We pour</h3><p>We tell you the day, and when you can walk and drive on it.</p></li>
+</ol></div></section>
+<section class="rev"><div class="w"><h2>Reviews</h2><p>This business is made up, so it has no reviews. On your site, the reviews your customers left on Google go here, in their own words.</p></div></section>
+<section class="info" id="hours"><div class="w">
+<div><h2>Hours</h2><table><tbody><tr><th scope="row">Monday to Friday</th><td>7 AM to 5 PM</td></tr><tr><th scope="row">Saturday</th><td>8 AM to noon</td></tr><tr><th scope="row">Sunday</th><td>Closed</td></tr></tbody></table><p>The hours and phone number here would match your Google profile.</p></div>
+<div><h2>Ask for a price</h2><form><label>Your name<input id="n" autocomplete="off"></label><label>Phone<input id="p" type="tel" autocomplete="off"></label><label>What do you need poured?<textarea id="w"></textarea></label><button class="call">Send</button></form></div>
+</div></section>
+<footer><div class="w"><p><b>Dunmarrow Concrete</b>, a made-up business</p><p>Sample website by <a href="/">ListingContent Co</a></p></div></footer>
+<div class="bar"><button class="call" type="button" data-call>Call (336) 555-0142</button></div>
+<div class="toast" role="status" hidden></div>
+<script>
+{
+const t=document.querySelector('.toast');let k;
+const say=m=>{t.textContent=m;t.hidden=false;clearTimeout(k);k=setTimeout(()=>t.hidden=true,6000)};
+document.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>say('This is a sample. On your site, this button calls your shop.'));
+document.querySelector('form').onsubmit=e=>{e.preventDefault();say('This is a sample, so nothing was sent. On your site, this comes to your email.')};
+}
+</script>
+</body>
+</html>
