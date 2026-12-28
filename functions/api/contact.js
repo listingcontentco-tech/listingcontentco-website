@@ -86,6 +86,11 @@ export async function onRequestPost({ request, env }) {
   return reply(true, null, 200);
 }
 
-export function onRequestGet() {
-  return new Response("Method not allowed", { status: 405 });
+// TEST BRANCH ONLY: says whether the mail helper is connected. Sends nothing.
+export async function onRequestGet({ env }) {
+  let helper = null;
+  if (env.FORM_MAILER) {
+    try { helper = (await env.FORM_MAILER.fetch("https://form-mailer/")).status; } catch (e) { helper = "no answer"; }
+  }
+  return Response.json({ connected: Boolean(env.FORM_MAILER), helper });
 }
