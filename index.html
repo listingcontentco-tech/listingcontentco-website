@@ -138,18 +138,22 @@
     <p class="who">Byron Thomas, founder, Piedmont Triad, North Carolina</p>
     <p>I started ListingContent Co after watching good local businesses lose customers to worse ones with better Google listings. The work isn't complicated. It's tedious, and owners are busy running the actual business. So we do the tedious part.</p>
     <p>Before this I spent years in sales, insurance and IT support, and I studied at UNC Chapel Hill. I'm based in the Triad, and I answer every email myself.</p>
-    <p>Questions before you decide? Call or text <a href="tel:+13367776075">(336) 777-6075</a> or email me. If I can't pick up, leave a voicemail and I'll call you back.</p>
+    <p>Questions before you decide? Call or text <a href="tel:+13367776075">(336) 777-6075</a> or use the form below. If I can't pick up, leave a voicemail and I'll call you back.</p>
   </div>
 </div></section>
 
 <section class="contact" id="contact"><div class="wrap">
-  <div><h2>Talk to a person</h2><p><a class="tel" href="tel:+13367776075">(336) 777-6075</a></p><p>Call, text or email. We answer within 1 business day.</p></div>
-  <div class="reach">
-    <h3 id="reach-h">Email us what you'd like</h3>
-    <p>Tell us your business name, your trade and your town. If you have a website or a Google profile now, add the link.</p>
-    <p><a class="btn" id="mail" href="mailto:byron@listingcontentco.com?subject=Question%20for%20ListingContent%20Co">Email byron@listingcontentco.com</a></p>
-    <p>Rather text? <a href="sms:+13367776075">Text (336) 777-6075</a></p>
-  </div>
+  <div><h2>Talk to a person</h2><p><a class="tel" href="tel:+13367776075">(336) 777-6075</a></p><p>Call, text, email <a href="mailto:byron@listingcontentco.com">byron@listingcontentco.com</a> or use the form. We answer within 1 business day.</p></div>
+  <form id="ask" action="/api/contact" method="post" novalidate>
+    <label>What would you like?<select id="want" name="plan"><option>A free website preview</option><option>A free Google profile check</option><option>Both</option><option>A free sample bid report</option><option>Just a question</option></select></label>
+    <div class="duo"><label>Your name<input id="a-name" name="name" autocomplete="name" required></label><label>Email<input id="a-email" name="email" type="email" autocomplete="email" required></label></div>
+    <div class="duo"><label>Business name<input id="a-biz" name="company" autocomplete="organization"></label><label>Phone (optional)<input id="a-phone" name="phone" type="tel" autocomplete="tel"></label></div>
+    <label>Trade and town<input id="a-trade" name="trade" placeholder="Roofing, Kernersville"></label>
+    <label>Anything else (optional)<textarea id="a-msg" name="message"></textarea></label>
+    <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+    <input type="hidden" name="page" value="home">
+    <button class="btn">Send</button><output></output>
+  </form>
 
 </div></section>
 </main>

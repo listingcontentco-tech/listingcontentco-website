@@ -28,7 +28,14 @@
 <li><p><b>We keep it up.</b> Need a small change? Email or text us. Up to about an hour a month is included.</p></li>
 </ol>
 <h2>Your web address</h2>
-<p>Email <a href="mailto:byron@listingcontentco.com?subject=My%20web%20address">byron@listingcontentco.com</a> with your business name, the web address you want or already have, and any last changes.</p>
+<form action="/api/contact" method="post" novalidate data-done="Got it. We'll email you within 1 business day.">
+<div class="duo"><label>Your name<input id="w-name" name="name" autocomplete="name" required></label><label>Email you paid with<input id="w-email" name="email" type="email" autocomplete="email" required></label></div>
+<label>Business name<input id="w-biz" name="company" autocomplete="organization"></label>
+<label>Web address you want, or already have<input id="w-addr" name="web_address" placeholder="yourbusiness.com"></label>
+<label>Last changes before it goes live (optional)<textarea id="w-msg" name="message"></textarea></label>
+<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<input type="hidden" name="plan" value="Paid: Website Sprint"><input type="hidden" name="page" value="thank-you">
+<button class="btn">Send my details</button><output></output></form>
 </section>
 
 <section data-offer="google">
@@ -41,7 +48,14 @@
 <li><p><b>We keep it current.</b> New posts and photos, review replies for your OK, and a short report every month.</p></li>
 </ol>
 <h2>Your profile</h2>
-<p>Email <a href="mailto:byron@listingcontentco.com?subject=My%20Google%20profile">byron@listingcontentco.com</a> with your business name on Google, your town, and whether you can sign in to the profile today.</p>
+<form action="/api/contact" method="post" novalidate data-done="Got it. We'll email you the next step within 1 business day.">
+<div class="duo"><label>Your name<input id="g-name" name="name" autocomplete="name" required></label><label>Email you paid with<input id="g-email" name="email" type="email" autocomplete="email" required></label></div>
+<label>Your business name on Google, and your town<input id="g-prof" name="google_name"></label>
+<label>Can you sign in to your profile today?<select id="g-acc" name="profile_access"><option>Yes</option><option>No</option><option>Not sure</option></select></label>
+<label>Anything that's wrong on it now (optional)<textarea id="g-msg" name="message"></textarea></label>
+<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<input type="hidden" name="plan" value="Paid: Google Profile Rebuild"><input type="hidden" name="page" value="thank-you">
+<button class="btn">Send my details</button><output></output></form>
 </section>
 
 <section data-offer="bids">
@@ -53,7 +67,17 @@
 <li><p><b>Monday reports.</b> Your first report arrives the Monday morning after we confirm, then every Monday.</p></li>
 </ol>
 <h2>Your setup</h2>
-<p>Email <a href="mailto:byron@listingcontentco.com?subject=My%20bid%20finder%20setup">byron@listingcontentco.com</a> with your company name, your trades, the city or county you work from, how far you travel, your usual job size, and whether you have a license, insurance or bonding.</p>
+<form action="/api/contact" method="post" novalidate data-done="Got it. We'll email you within 1 business day to confirm your setup.">
+<div class="duo"><label>Your name<input id="b-name" name="name" autocomplete="name" required></label><label>Email you signed up with<input id="b-email" name="email" type="email" autocomplete="email" required></label></div>
+<div class="duo"><label>Company name<input id="b-co" name="company" autocomplete="organization"></label><label>Phone (optional)<input id="b-ph" name="phone" type="tel" autocomplete="tel"></label></div>
+<div class="duo"><label>Main trade<select id="b-tr" name="trade"><option value="">Pick one</option><option>Cleaning and janitorial</option><option>Mowing and grounds</option><option>Painting</option><option>Roofing</option><option>Fencing</option><option>Flooring</option><option>HVAC</option><option>General repairs</option><option>Plumbing</option><option>Electrical</option><option>Other</option></select></label><label>Other trades (Pro and Done-with-you: up to 3 in all)<input id="b-tr2" name="trades_other"></label></div>
+<div class="duo"><label>City or county you work from<input id="b-ar" name="area" placeholder="Greensboro, Guilford County"></label><label>How far will you travel?<select id="b-ra" name="radius"><option value="">Pick one</option><option>Up to 25 miles</option><option>Up to 50 miles</option><option>Up to 100 miles</option><option>Anywhere in my state</option><option>Anywhere in NC and SC</option></select></label></div>
+<div class="duo"><label>Typical job size<select id="b-js" name="job_size"><option value="">Pick one</option><option>Under $25,000</option><option>$25,000 to $100,000</option><option>$100,000 to $500,000</option><option>Over $500,000</option><option>Not sure</option></select></label><label>Best way to reach you<select id="b-by" name="contact_by"><option>Email</option><option>Phone call</option><option>Text</option></select></label></div>
+<fieldset><legend>Check all that apply</legend><div class="checks"><label><input id="b-l" type="checkbox" name="has_license" value="yes">State contractor license</label><label><input id="b-i" type="checkbox" name="has_insurance" value="yes">Liability insurance</label><label><input id="b-b" type="checkbox" name="has_bonding" value="yes">Bonding</label></div></fieldset>
+<label>Anything else (optional)<textarea id="b-msg" name="message" placeholder="Words to watch for or skip, a local board you want added (Pro), or a question"></textarea></label>
+<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<input type="hidden" name="plan" value="New customer setup"><input type="hidden" name="page" value="thank-you">
+<button class="btn">Send my setup</button><output></output></form>
 </section>
 
 <h2>Good to know</h2>
