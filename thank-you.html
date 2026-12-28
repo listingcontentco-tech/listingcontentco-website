@@ -44,16 +44,9 @@
 <p>Email <a href="mailto:byron@listingcontentco.com?subject=My%20Google%20profile">byron@listingcontentco.com</a> with your business name on Google, your town, and whether you can sign in to the profile today.</p>
 </section>
 
-<section data-offer="bids">
-<p class="lead">Your bid finder plan is set up. Here's what happens next.</p>
-<ol class="next">
-<li><p><b>Receipt.</b> Stripe emails it right away.</p></li>
-<li><p><b>Tell us what to look for.</b> The details we need are below.</p></li>
-<li><p><b>We confirm.</b> We email you within 1 business day to confirm your trades and the boards we'll check.</p></li>
-<li><p><b>Monday reports.</b> Your first report arrives the Monday morning after we confirm, then every Monday.</p></li>
-</ol>
-<h2>Your setup</h2>
-<p>Email <a href="mailto:byron@listingcontentco.com?subject=My%20bid%20finder%20setup">byron@listingcontentco.com</a> with your company name, your trades, the city or county you work from, how far you travel, your usual job size, and whether you have a license, insurance or bonding.</p>
+<section data-offer="other">
+<p class="lead">Your payment went through. Stripe emails your receipt right away, and we'll email you within 1 business day about what happens next.</p>
+<p>Want to talk sooner? Call or text <a href="tel:+13367776075">(336) 777-6075</a>, or email <a href="mailto:byron@listingcontentco.com">byron@listingcontentco.com</a>.</p>
 </section>
 
 <h2>Good to know</h2>
@@ -61,7 +54,7 @@
 <p>Changed your mind? See our <a href="/refunds">refund policy</a>.</p>
 <p>Need to change your card, see invoices or cancel? Use your <a href="https://billing.stripe.com/p/login/28E9AUffR3lE2mr6ZvfrW00">billing page</a>. Enter the email you paid with and Stripe sends you a link.</p>
 <script>
-{const q=new URLSearchParams(location.search).get('offer')||location.hash.slice(1)||document.documentElement.dataset.offerNow,k=['website','google'].includes(q)?q:'bids';
+{const q=new URLSearchParams(location.search).get('offer')||location.hash.slice(1)||document.documentElement.dataset.offerNow,k=['website','google'].includes(q)?q:'other';
 document.querySelectorAll('[data-offer]').forEach(s=>s.hidden=s.dataset.offer!==k)}
 </script>
 </article></main>
