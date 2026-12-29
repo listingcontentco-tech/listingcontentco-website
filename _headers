@@ -1,0 +1,4 @@
+# Sample pages made for single shops: unlisted, kept out of search results.
+/for/*
+  X-Robots-Tag: noindex, nofollow, noarchive
+  Referrer-Policy: no-referrer
