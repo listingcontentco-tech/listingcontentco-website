@@ -15,10 +15,8 @@ h2{font-size:clamp(35px,4.1vw,54px)}
 
 /* header */
 header{border-bottom:1px solid var(--line);background:#fff}
-.nav{display:flex;align-items:center;gap:26px;padding:15px 0}
-.logo{display:flex;align-items:center;gap:11px;font:800 21px/1 var(--body);letter-spacing:-.015em;text-decoration:none;margin-right:auto;white-space:nowrap}
-.logo i{width:34px;height:34px;border-radius:4px;background:var(--navy);position:relative;flex:none}
-.logo i::before{content:"";position:absolute;left:8px;top:9px;width:18px;height:3px;background:#fff;box-shadow:0 6.5px 0 #fff,0 13px 0 var(--orange)}
+.nav{display:flex;align-items:center;gap:26px;padding:13px 0}
+.logo{display:block;flex:none;margin-right:auto}.logo img{width:auto;height:50px}
 .nav a.l{text-decoration:none;font-weight:600;font-size:16px}.nav a.l:hover{text-decoration:underline;text-underline-offset:5px}
 .nav .btn{min-height:46px;padding:9px 18px;font-size:16px}
 
@@ -128,6 +126,7 @@ fieldset{border:0;padding:0}legend{font-weight:600;font-size:16px;padding:0}
 .doc form{margin-top:18px}
 
 footer{background:var(--deep);color:#fff;padding:40px 0 46px;font-size:16px}
+.flogo{width:auto;height:60px;margin-bottom:18px}
 footer p+p{margin-top:6px}
 footer nav{display:flex;flex-wrap:wrap;gap:2px 26px;margin-top:16px}footer nav a{display:inline-flex;align-items:center;min-height:44px}
 
@@ -151,7 +150,7 @@ footer nav{display:flex;flex-wrap:wrap;gap:2px 26px;margin-top:16px}footer nav a
 }
 @media(max-width:520px){
  .hero .cta .btn{width:100%}.duo{grid-template-columns:minmax(0,1fr)}
- .nav .ph{display:none}.logo{font-size:18px;gap:9px}.logo i{width:30px;height:30px}.logo i::before{left:7px;top:8px;width:16px;box-shadow:0 5.5px 0 #fff,0 11px 0 var(--orange)}.nav{gap:12px;padding:11px 0}.nav .btn{padding-inline:13px;font-size:15px;min-height:44px}
+ .nav .ph{display:none}.logo img{height:44px}.nav{gap:12px;padding:11px 0}.nav .btn{padding-inline:13px;font-size:15px;min-height:44px}
  th,td{padding:10px 9px}table{font-size:15px}tbody th{width:25%}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
